@@ -369,6 +369,45 @@ footer{padding-bottom:26px}
 .installNote{margin-top:16px;padding:12px;border-radius:13px;background:var(--surface2)}
 @media(max-width:390px){.installSteps{grid-template-columns:1fr}.installStep{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:10px}.installVisual{height:170px}.miniPhone{transform:scale(.9)}}
 
+
+/* Responsive layout hardening for iOS and narrow screens */
+*,*::before,*::after{box-sizing:border-box}
+html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}
+body{width:100%;max-width:100%;overflow-x:hidden}
+.shell,.page,.card,.zikrCard,.empty,.row,.actions,.settingsGrid,.installStep{min-width:0;max-width:100%}
+.card,.zikrCard,.empty{overflow-wrap:anywhere}
+input,select,textarea,button{max-width:100%;min-width:0;font:inherit}
+input,select,textarea{width:100%;box-sizing:border-box}
+input[type=time]{display:block;width:100%;min-width:0;max-width:100%;height:54px;padding:10px 14px;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:center}
+.actions{display:flex;flex-wrap:wrap;width:100%;min-width:0;gap:8px}
+.actions>.btn,.actions>.grow{flex:1 1 180px;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.btn{min-height:44px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+select{white-space:normal;text-overflow:ellipsis}
+img,svg,video,canvas{max-width:100%;height:auto}
+@media(max-width:600px){
+ .shell{width:100%;padding-left:12px;padding-right:12px}
+ .card,.zikrCard,.empty{padding:15px}
+ .actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .actions>.btn,.actions>.grow{width:100%;min-width:0}
+ .grid2,.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .row:not(.wrap){min-width:0}
+ .row:not(.wrap)>*{min-width:0}
+ .settingsGrid{grid-template-columns:minmax(0,1fr)}
+ .bottom{max-width:calc(100vw - 20px)}
+ .bottomTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .bottomTabs button{min-width:0;overflow:hidden}
+}
+@media(max-width:360px){
+ .shell{padding-left:9px;padding-right:9px}
+ .card,.zikrCard,.empty{padding:12px}
+ .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
+ .bottomTabs button{font-size:8px;padding-left:0;padding-right:0}
+ .btn{font-size:13px;padding:10px}
+}
+@supports(padding:max(0px)){
+ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+}
+
 </style></head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
