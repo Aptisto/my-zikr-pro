@@ -703,7 +703,7 @@ try{
 }catch(error){console.warn('Saved settings backup could not be restored',error)}
 
 let currentPage='home', cloudClient=null, cloudUser=null, lastReminderDate=null, freeTasbihCount=Math.max(0,Number(localStorage.getItem('mzp_free_tasbih_count'))||0);
-function periodKey(){let d=new Date(),[h,m]=String(db.maghrib||'18:00').split(':').map(Number);if(d.getHours()*60+d.getMinutes()<h*60+m)d.setDate(d.getDate()-1);return d.toLocaleDateString('en-CA')}
+function periodKey(){return communityDateKey()}
 function getCount(x){return Number(x.counts?.[periodKey()]||0)}
 function pct(x){return Math.min(100,Math.round(getCount(x)/Math.max(1,x.target)*100))}
 const COMMUNITY_STATS_URL='https://npuzokbkpkabsccxazkq.supabase.co/rest/v1/rpc/';
@@ -715,7 +715,7 @@ const COMMUNITY_TIME_ZONE='Europe/Moscow';
 function communityDateKey(){return new Intl.DateTimeFormat('en-CA',{timeZone:COMMUNITY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 let lastCommunityDate=communityDateKey();
 setInterval(()=>{const key=communityDateKey();if(key!==lastCommunityDate){lastCommunityDate=key;loadCommunityStats()}},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){const key=communityDateKey();if(key!==lastCommunityDate)lastCommunityDate=key;loadCommunityStats()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDailyPeriod();const key=communityDateKey();if(key!==lastCommunityDate)lastCommunityDate=key;loadCommunityStats()}});
 
 const SETTINGS_BACKUP_KEY='mzp_settings_backup_v1';
 function saveSettingsBackup(){
@@ -735,7 +735,8 @@ function persist(renderNow=true){
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function syncDailyHistory(k=periodKey()){db.history=db.history||{};db.history[k]=db.items.reduce((sum,item)=>sum+(Number(item.counts?.[k])||0),0)}
-function addToHistory(n){let k=periodKey();syncDailyHistory(k);if(n>0&&db.lastActive!==k){let y=new Date();y.setDate(y.getDate()-1);let yesterday=y.toLocaleDateString('en-CA');db.streak=db.lastActive===yesterday?(db.streak||0)+1:1;db.lastActive=k}}
+function previousPeriodKey(k=periodKey()){let [year,month,day]=k.split('-').map(Number);return new Date(Date.UTC(year,month-1,day-1)).toISOString().slice(0,10)}
+function addToHistory(n){let k=periodKey();syncDailyHistory(k);if(n>0&&db.lastActive!==k){let yesterday=previousPeriodKey(k);db.streak=db.lastActive===yesterday?(db.streak||0)+1:1;db.lastActive=k}}
 function currentZikr(){return db.items.find(z=>getCount(z)<z.target)||null}
 function changeCount(id,n){let x=db.items.find(z=>String(z.id)===String(id));if(!x)return;let amount=Number(n)||0;if(amount>0&&currentZikr()?.id!==x.id){toast("Сначала заверши предыдущий зикр");return}let k=periodKey();x.counts=x.counts||{};let old=Number(x.counts[k])||0,next=Math.max(0,old+amount),actual=next-old;x.counts[k]=next;syncDailyHistory(k);if(actual>0){addToHistory(actual);recordCommunityActivity('zikr_repeat',actual)}persist();if(actual>0&&navigator.vibrate)navigator.vibrate(12);if(amount<0&&actual===0)toast("Счётчик уже равен нулю")}
 function deleteZikr(id){if(!confirm('Удалить этот зикр и его счётчики?'))return;db.items=db.items.filter(x=>x.id!==id);persist()}
@@ -983,5 +984,6 @@ loadCommunityStats();
 setInterval(loadCommunityStats,60000);
 const requestedAzkar=new URLSearchParams(location.search).get('azkar');
 if(requestedAzkar==='morning'||requestedAzkar==='evening'){navigate('adhkar');setAdhkarTab(requestedAzkar)}
-setInterval(()=>{let k=periodKey();if(k!==window.__period){window.__period=k;render()}},15000);window.__period=periodKey();
+function refreshDailyPeriod(){let k=periodKey();if(k!==window.__period){window.__period=k;render()}}
+setInterval(refreshDailyPeriod,15000);window.__period=periodKey();
 </script></body></html>
