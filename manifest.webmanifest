@@ -10,21 +10,15 @@
   "lang": "ru",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "./icons/icon-180.png",
+      "src": "./icons/icon-180.png?v=18",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.webp",
-      "sizes": "512x512",
-      "type": "image/webp",
+      "src": "./icon.svg?v=18",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
