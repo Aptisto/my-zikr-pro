@@ -929,7 +929,9 @@ async function enableAutomaticPush(){
   if(!prayerTimes||!/^\\d{2}:\\d{2}$/.test(String(prayerTimes.Fajr||''))||!/^\\d{2}:\\d{2}$/.test(String(prayerTimes.Maghrib||''))){
    throw new Error('Сначала загрузи расписание во вкладке «Намаз». Не найдены времена Фаджра и Магриба.');
   }
-  const prayerDate=new Intl.DateTimeFormat('en-CA',{timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const now=new Date(),todayKey=String(now.getDate()).padStart(2,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+now.getFullYear();
+  if(db.prayerDate!==todayKey)throw new Error('Расписание намазов устарело. Открой вкладку «Намаз» и обнови расписание, затем включи уведомления.');
+  const prayerDate=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
   stage='разрешение уведомлений';status.textContent='Запрашиваем разрешение на уведомления…';
   const permission=await Notification.requestPermission();
   if(permission!=='granted'){status.textContent='Разрешение на уведомления не получено. Разреши их в настройках браузера.';return}
