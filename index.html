@@ -926,7 +926,7 @@ async function enableAutomaticPush(){
   const latitude=Number(db.coords.lat),longitude=Number(db.coords.lon);
   stage='проверка расписания внутри приложения';
   const prayerTimes=db.prayerTimes;
-  if(!prayerTimes||!/^\\d{2}:\\d{2}$/.test(String(prayerTimes.Fajr||''))||!/^\\d{2}:\\d{2}$/.test(String(prayerTimes.Maghrib||''))){
+  if(!prayerTimes||!/^\d{2}:\d{2}$/.test(String(prayerTimes.Fajr||''))||!/^\d{2}:\d{2}$/.test(String(prayerTimes.Maghrib||''))){
    throw new Error('Сначала загрузи расписание во вкладке «Намаз». Не найдены времена Фаджра и Магриба.');
   }
   const now=new Date(),todayKey=String(now.getDate()).padStart(2,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+now.getFullYear();
