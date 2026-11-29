@@ -925,8 +925,11 @@ async function enableAutomaticPush(){
   if(!db.coords||!Number.isFinite(Number(db.coords.lat))||!Number.isFinite(Number(db.coords.lon))){status.textContent='Сначала открой вкладку «Намаз» и один раз определи расписание по GPS. Затем включи уведомления.';return;}
   const latitude=Number(db.coords.lat),longitude=Number(db.coords.lon);
   stage='проверка расписания внутри приложения';
-  const now=new Date(),today=String(now.getDate()).padStart(2,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+now.getFullYear();
-  if(!db.prayerTimes||db.prayerDate!==today){status.textContent='Обновляем расписание намазов, уже сохранённое в приложении…';await loadPrayer(latitude,longitude);if(!db.prayerTimes||db.prayerDate!==today)throw new Error('Не удалось обновить расписание намазов. Проверь интернет во вкладке «Намаз».');}
+  const prayerTimes=db.prayerTimes;
+  if(!prayerTimes||!/^\\d{2}:\\d{2}$/.test(String(prayerTimes.Fajr||''))||!/^\\d{2}:\\d{2}$/.test(String(prayerTimes.Maghrib||''))){
+   throw new Error('Сначала загрузи расписание во вкладке «Намаз». Не найдены времена Фаджра и Магриба.');
+  }
+  const prayerDate=new Intl.DateTimeFormat('en-CA',{timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   stage='разрешение уведомлений';status.textContent='Запрашиваем разрешение на уведомления…';
   const permission=await Notification.requestPermission();
   if(permission!=='granted'){status.textContent='Разрешение на уведомления не получено. Разреши их в настройках браузера.';return}
@@ -948,7 +951,7 @@ async function enableAutomaticPush(){
   stage='регистрация устройства';status.textContent='Регистрируем устройство на сервере…';
   const response=await fetch(PUSH_PROJECT_URL+'/functions/v1/push',{
    method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
-   body:JSON.stringify({action:'register',installationId:getInstallationId(),subscription:subscription.toJSON(),latitude,longitude,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',method:Number(db.method||14),school:0,latitudeAdjustmentMethod:Number(db.latitudeAdjustmentMethod||1)})
+   body:JSON.stringify({action:'register',installationId:getInstallationId(),subscription:subscription.toJSON(),latitude,longitude,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',method:Number(db.method||14),school:0,latitudeAdjustmentMethod:Number(db.latitudeAdjustmentMethod||1),prayerDate,fajrTime:prayerTimes.Fajr,maghribTime:prayerTimes.Maghrib})
   });
   const responseText=await response.text();let result={};try{result=responseText?JSON.parse(responseText):{}}catch(_){result={error:responseText}}
   if(!response.ok)throw new Error(pushErrorText(result.error||result)||('HTTP '+response.status));
