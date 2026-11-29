@@ -925,7 +925,7 @@ async function enableAutomaticPush(){
   if(!db.coords||!Number.isFinite(Number(db.coords.lat))||!Number.isFinite(Number(db.coords.lon))){status.textContent='Сначала открой вкладку «Намаз» и один раз определи расписание по GPS. Затем включи уведомления.';return;}
   const latitude=Number(db.coords.lat),longitude=Number(db.coords.lon);
   stage='проверка расписания внутри приложения';
-  const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  const now=new Date(),today=String(now.getDate()).padStart(2,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+now.getFullYear();
   if(!db.prayerTimes||db.prayerDate!==today){status.textContent='Обновляем расписание намазов, уже сохранённое в приложении…';await loadPrayer(latitude,longitude);if(!db.prayerTimes||db.prayerDate!==today)throw new Error('Не удалось обновить расписание намазов. Проверь интернет во вкладке «Намаз».');}
   stage='разрешение уведомлений';status.textContent='Запрашиваем разрешение на уведомления…';
   const permission=await Notification.requestPermission();
