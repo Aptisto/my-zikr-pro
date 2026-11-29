@@ -409,72 +409,50 @@ img,svg,video,canvas{max-width:100%;height:auto}
 }
 
 
-/* Navigation bar: equal, compact frame and consistent 3D-style emoji icons */
+/* Compact monochrome navigation icons with restrained depth */
 .bottom{
-  height:calc(92px + env(safe-area-inset-bottom));
-  min-height:calc(92px + env(safe-area-inset-bottom));
+  height:calc(82px + env(safe-area-inset-bottom));
+  min-height:calc(82px + env(safe-area-inset-bottom));
   box-sizing:border-box;
-  padding:7px 8px calc(7px + env(safe-area-inset-bottom)) !important;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom)) !important;
   display:flex;
   align-items:stretch;
   overflow:hidden;
 }
 .bottomTabs{
-  width:100%;
-  height:100%;
-  min-height:0;
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  align-items:stretch;
-  gap:4px;
-  margin:0 auto;
+  width:100%;height:100%;min-height:0;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:stretch;gap:4px;margin:0 auto;
 }
 .bottomTabs button{
-  width:100%;
-  height:100%;
-  min-height:0;
-  max-height:100%;
-  box-sizing:border-box;
-  margin:0;
-  padding:7px 2px !important;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:5px;
-  overflow:hidden;
-  line-height:1.15;
-  white-space:nowrap;
-  border-radius:15px;
+  width:100%;height:100%;min-height:0;max-height:100%;
+  box-sizing:border-box;margin:0;padding:5px 2px !important;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;overflow:hidden;line-height:1.15;white-space:nowrap;border-radius:15px;
 }
 .bottomTabs .tabIcon{
-  display:block;
-  flex:0 0 auto;
-  font-family:Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif;
-  font-size:clamp(21px,5.8vw,27px);
-  line-height:1;
-  height:30px;
-  width:100%;
-  text-align:center;
-  filter:drop-shadow(0 1px 1px rgba(0,0,0,.12));
+  display:flex;align-items:center;justify-content:center;flex:0 0 22px;
+  width:100%;height:22px;color:#8b929b;
 }
+.bottomTabs .tabIcon svg{
+  display:block;width:19px;height:19px;fill:none;stroke:currentColor;
+  stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.8)) drop-shadow(0 1px 1px rgba(35,45,55,.12));
+}
+.bottomTabs button.active .tabIcon{color:#4385d5}
 .bottomTabs button>span:last-child{
-  display:block;
-  max-width:100%;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  font-size:clamp(9px,2.5vw,12px);
+  display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  font-size:clamp(9px,2.4vw,12px);
 }
 @media(min-width:650px){
- .bottom{height:88px;min-height:88px;padding:7px 8px !important}
- .bottomTabs button{padding:7px 4px !important}
- .bottomTabs .tabIcon{font-size:24px}
+ .bottom{height:82px;min-height:82px;padding:6px 8px !important}
+ .bottomTabs button{padding:5px 4px !important}
 }
 @media(max-width:360px){
- .bottom{left:6px;right:6px;width:auto;height:84px;min-height:84px}
- .bottomTabs{gap:2px}
- .bottomTabs button{border-radius:13px}
- .bottomTabs .tabIcon{font-size:21px;height:26px}
+ .bottom{left:6px;right:6px;width:auto;height:78px;min-height:78px}
+ .bottomTabs{gap:2px}.bottomTabs button{border-radius:13px}
+ .bottomTabs .tabIcon{flex-basis:20px;height:20px}
+ .bottomTabs .tabIcon svg{width:17px;height:17px}
  .bottomTabs button>span:last-child{font-size:8px}
 }
 
@@ -537,7 +515,7 @@ img,svg,video,canvas{max-width:100%;height:auto}
 </div></section>
 <footer class="small">Мой Зикр Pro · Личные данные хранятся под твоим контролем</footer>
 </main>
-<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="home" class="active"><span class="tabIcon" aria-hidden="true">🏠</span><span>Главная</span></button><button type="button" data-page="adhkar"><span class="tabIcon" aria-hidden="true">🕌</span><span>Азкары</span></button><button type="button" data-page="tasbih"><span class="tabIcon" aria-hidden="true">📿</span><span>Тасбих</span></button><button type="button" data-page="settings"><span class="tabIcon" aria-hidden="true">⚙️</span><span>Настройки</span></button></nav></div><div class="toast" id="toast"></div>
+<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="home" class="active"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.8 10.8 12 4l8.2 6.8v9H4z"/><path d="M9 19.8v-6h6v6"/></svg></span><span>Главная</span></button><button type="button" data-page="adhkar"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2 14.2 8l5 1.8-5 2.2-2.2 5-2.2-5-5-2.2 5-1.8z"/><path d="m12 17 1.5 2.2L12 21l-1.5-1.8z"/></svg></span><span>Азкары</span></button><button type="button" data-page="tasbih"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.1"/><path d="M12 2v2M12 20v2"/></svg></span><span>Тасбих</span></button><button type="button" data-page="settings"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5v2M12 18.5v2M3.5 12h2m13 0h2M6 6l1.5 1.5m9 9L18 18m0-12-1.5 1.5m-9 9L6 18"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.8"/></svg></span><span>Настройки</span></button></nav></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
