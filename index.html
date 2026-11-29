@@ -249,6 +249,99 @@ input,select,textarea{border-radius:13px;padding:12px;background:var(--surface)}
 .startupLoaderText{font-size:13px;font-weight:700;letter-spacing:.2px;color:var(--muted)}
 @keyframes mzpSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.startupSpinner{animation-duration:1.8s}#startupLoader{transition:none}}
+
+/* MY ZIKR PRO — unified soft iOS settings style */
+:root{
+ --bg:#f5f5f5;--surface:#fff;--surface2:#f0f1f2;--ink:#111318;--muted:#92969b;
+ --line:#e8e9eb;--green:#249b70;--green2:#36b985;--greenSoft:#e6f5ee;
+ --shadow:0 12px 30px rgba(20,25,30,.075);
+}
+[data-theme=dark]{
+ --bg:#111416;--surface:#1b2024;--surface2:#252c31;--ink:#f3f5f6;--muted:#a1a8ae;
+ --line:#30383e;--green:#55c99a;--green2:#38ad80;--greenSoft:#203b30;
+ --shadow:0 12px 30px rgba(0,0,0,.24);
+}
+html,body{background:var(--bg)}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.18px}
+.hero{background:transparent;border:0;padding:calc(16px + env(safe-area-inset-top)) 18px 8px}
+.hero .shell,.shell{max-width:900px}
+.brand{font-size:25px;font-weight:750;letter-spacing:-.9px}
+.sub{font-size:13px}
+.themeQuick,.menuToggle{width:48px;height:48px;border-radius:50%;background:var(--surface);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.035)}
+.dateLine{margin-top:17px;font-size:13px}
+.metrics{gap:9px;margin-top:14px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:13px 12px;box-shadow:0 4px 14px rgba(0,0,0,.025)}
+.metric b{font-size:23px;font-weight:750}
+.metric span{font-size:10px;line-height:1.35}
+.heroFoot{font-size:11px;margin:9px 2px 0}
+.page{min-height:45vh}
+h2{font-size:23px;line-height:1.2;font-weight:700;letter-spacing:-.65px;margin:22px 2px 16px}
+h3{font-size:19px;font-weight:700;letter-spacing:-.4px}
+.sectionHead{margin:8px 2px 14px}
+.sectionHead h2{margin:12px 0}
+.card,.zikrCard,.empty,.adhkarItem{
+ background:var(--surface);border:1px solid var(--line);border-radius:23px;
+ padding:18px;margin-bottom:14px;box-shadow:var(--shadow)
+}
+.zikrCard{padding:18px;margin-bottom:12px}
+.zikrCard.is-current{border:1.5px solid var(--green);background:var(--greenSoft)}
+.name{font-size:18px;font-weight:700}
+.count{font-size:34px;font-weight:750}
+.small{font-size:13px;line-height:1.5}
+.desc{font-size:13px}
+.pill{border-radius:30px;padding:6px 11px;font-size:11px}
+.btn{border-radius:14px;padding:12px 15px;font-size:14px;font-weight:650}
+.btn.primary{background:#3487f6;color:#fff;border-color:#3487f6}
+.btn.soft{background:var(--surface2)}
+input,select,textarea{border-radius:14px;padding:13px 14px;border-color:var(--line);font-size:14px}
+label{font-size:12px;font-weight:650}
+.filters{margin:12px 2px 15px}
+.filters select{border-radius:13px}
+.prayerGrid{gap:9px}
+.prayer{background:var(--surface2);border:0;border-radius:16px;padding:13px}
+.prayer b{font-size:16px}
+.adhkarTabs{display:flex;gap:8px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:17px;margin:14px 0}
+.adhkarTabs button{flex:1;border:0;border-radius:13px;padding:12px;background:transparent;color:var(--muted);font-weight:650}
+.adhkarTabs button.active{background:#3487f6;color:#fff}
+.adhkarItem{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:19px;margin-bottom:13px}
+.bigCounter{border-radius:28px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);padding:28px 20px}
+.tapCircle{border:7px solid var(--surface2);box-shadow:0 8px 22px rgba(0,0,0,.07)}
+.taskRow{padding:15px 3px}
+.taskRow input{accent-color:#3487f6}
+.settingsGrid{grid-template-columns:1fr;gap:13px}
+.settingsGrid>.card{border-radius:23px;padding:20px}
+.settingsGrid>.card>b{font-size:18px;font-weight:700}
+.settingsGrid>.card .row>b{font-size:18px}
+.settingLine{padding:14px 2px}
+.bottom{
+ left:10px;right:10px;bottom:calc(7px + env(safe-area-inset-bottom));
+ padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+ border:1px solid var(--line);border-radius:23px;background:color-mix(in srgb,var(--surface) 94%,transparent);
+ box-shadow:0 8px 30px rgba(0,0,0,.09);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)
+}
+.bottomTabs{gap:4px}
+.bottomTabs button{border-radius:16px;padding:8px 2px 7px;gap:4px;font-size:10px;font-weight:650;color:var(--muted)}
+.bottomTabs button.active{background:#e8f2ff;color:#2879db}
+[data-theme=dark] .bottomTabs button.active{background:#20364c;color:#8ebeff}
+.tabIcon{font-size:21px}
+body{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
+.toast{bottom:calc(100px + env(safe-area-inset-bottom));border-radius:16px}
+footer{padding-bottom:26px}
+@media(min-width:650px){
+ .shell{padding:20px 24px}
+ .list{grid-template-columns:1fr 1fr;gap:0 12px}
+ .settingsGrid{grid-template-columns:1fr 1fr}
+ .bottom{left:50%;right:auto;width:min(760px,calc(100% - 32px));transform:translateX(-50%)}
+}
+@media(max-width:420px){
+ .hero{padding-left:15px;padding-right:15px}
+ .shell{padding:13px}
+ .card,.zikrCard,.empty{padding:16px;border-radius:21px}
+ .bottomTabs button{font-size:9px}
+ .tabIcon{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){.page.active{animation:none}}
+
 </style></head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
