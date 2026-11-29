@@ -196,8 +196,8 @@ input,select,textarea{border-radius:13px;padding:12px;background:var(--surface)}
 .adhkarTabs button.active{background:var(--green);border-color:var(--green);color:#fff}
 .adhkarItem{border-radius:20px;padding:17px;box-shadow:var(--shadow)}
 .bottom{padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 92%,transparent);border-top:1px solid var(--line)}
-.bottomTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:650px;margin:auto}
-.bottomTabs button{min-width:0;border:0;border-radius:13px;background:transparent;color:var(--muted);padding:5px 2px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:700;line-height:1.2}
+.bottomTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;max-width:790px;margin:auto}
+.bottomTabs button{min-width:0;border:0;border-radius:11px;background:transparent;color:var(--muted);padding:6px 1px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px;font-weight:700;line-height:1.2}
 .bottomTabs button.active{color:var(--green);background:var(--greenSoft)}
 [data-theme=dark] .bottomTabs button.active{color:#9bd3b1}
 .tabIcon{font-size:20px;line-height:1.2}
@@ -209,8 +209,8 @@ input,select,textarea{border-radius:13px;padding:12px;background:var(--surface)}
 [data-theme=dark] .drawer .nav button.active{color:#a7d8ba}
 @media(min-width:760px){
  .hero .shell,.shell{max-width:1040px}
- .bottomTabs{gap:12px}
- .bottomTabs button{flex-direction:row;gap:8px;font-size:12px;padding:10px}
+ .bottomTabs{gap:4px}
+ .bottomTabs button{flex-direction:column;gap:3px;font-size:10px;padding:7px 2px}
  .tabIcon{font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){.page.active{animation:none}}
@@ -219,16 +219,16 @@ input,select,textarea{border-radius:13px;padding:12px;background:var(--surface)}
 
 .freeTasbihCard{padding:14px;border:0;background:transparent;box-shadow:none}.freeTasbihCounter{padding:30px 18px 22px;border-radius:26px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}.freeCounterLabel{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1.5px}.freeCounterDot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px var(--greenSoft)}.freeTasbihCounter .counterNum{font-size:clamp(64px,15vw,82px);margin:14px 0 5px;color:var(--ink);font-variant-numeric:tabular-nums}.freeTasbihCounter .tapCircle{margin:18px auto 22px;width:min(220px,62vw);height:min(220px,62vw);border:8px solid var(--greenSoft);background:var(--green);color:white;box-shadow:0 12px 28px rgba(23,107,75,.18);transition:transform .12s,filter .12s}.freeTasbihCounter .tapCircle:active{transform:scale(.96);filter:brightness(.94)}.resetTasbih{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;max-width:250px;min-height:46px;margin:0 auto;border:1px solid color-mix(in srgb,#c65a5a 22%,var(--line));border-radius:14px;background:color-mix(in srgb,#c65a5a 7%,var(--surface));color:#b65353;font-size:13px;font-weight:750;transition:background .15s,transform .15s}.resetTasbih:active{transform:scale(.98);background:color-mix(in srgb,#c65a5a 13%,var(--surface))}.resetIcon{font-size:19px;line-height:1;font-weight:500}.freeTasbihHint{text-align:center;max-width:330px;margin:14px auto 4px;line-height:1.6}[data-theme=dark] .resetTasbih{color:#e49a9a;border-color:#754444;background:#382727}
 
-.zikrControls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px;gap:8px;align-items:center;margin-top:12px}.zikrControls .btn{width:100%;min-height:44px;font-size:17px;font-weight:850;padding:8px}.zikrControls .zikrPlus{background:var(--green);border-color:var(--green);color:#fff}[data-theme=dark] .zikrControls .zikrPlus{background:#397c57;border-color:#397c57;color:#fff}.freeTasbihCounter{padding-bottom:26px}.freeTasbihCounter .resetTasbih{margin-top:24px}
+.zikrControls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px;gap:8px;align-items:center;margin-top:12px}.zikrControls .btn{width:100%;min-height:44px;font-size:17px;font-weight:850;padding:8px}.zikrControls .zikrPlus{background:var(--green);border-color:var(--green);color:#fff}[data-theme=dark] .zikrControls .zikrPlus{background:#397c57;border-color:#397c57;color:#fff}.freeTasbihCounter{padding-bottom:26px}
+.settingsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.settingsGrid>.card{margin:0;min-width:0}.settingsGrid input,.settingsGrid select{font-size:13px}@media(max-width:600px){.settingsGrid{grid-template-columns:1fr}}.freeTasbihCounter .resetTasbih{margin-top:24px}
 </style></head>
 <body>
 <header class="hero"><div class="shell" style="padding:0">
-<div class="top"><button class="menuToggle" id="menuOpen" aria-label="Открыть меню" aria-expanded="false">☰</button><div class="grow"><div class="brand">Мой Зикр Pro</div><div class="sub">Твой личный помощник в поминании Аллаха</div></div><button class="themeQuick" id="themeQuickToggle" type="button" aria-label="Переключить тему" title="Переключить тему">◐</button></div>
+<div class="top"><div class="grow"><div class="brand">Мой Зикр Pro</div><div class="sub">Твой личный помощник в поминании Аллаха</div></div><button class="themeQuick" id="themeQuickToggle" type="button" aria-label="Переключить тему" title="Переключить тему">◐</button></div>
 <div class="dateLine" id="dayLabel">Текущий день зикра</div>
 <div class="metrics"><div class="metric"><b id="totalMetric">—</b><span>Зикров за 24 часа</span></div><div class="metric"><b id="zikrMetric">—</b><span>Азкаров прочитано</span></div><div class="metric"><b id="streakMetric">—</b><span>Участников</span></div></div>
 <div class="heroFoot" style="justify-content:flex-start"><span id="communityUpdated">Общая статистика сообщества · последние 24 часа</span></div>
 </div></header>
-<div class="drawerBackdrop" id="drawerBackdrop"></div><aside class="drawer" id="drawer" aria-label="Меню приложения" aria-hidden="true"><div class="drawerHead"><b class="drawerTitle">Разделы</b><button class="btn" id="menuClose" aria-label="Закрыть меню">✕</button></div><nav class="nav" aria-label="Основная навигация"><button class="active" data-page="home">Главная</button><button data-page="adhkar">Азкары</button><button data-page="tasbih">Тасбих</button><button data-page="tasks">Задачи</button><button data-page="stats">Статистика</button><button data-page="settings">Настройки</button></nav></aside>
 <main class="shell">
 <section id="page-home" class="page active">
 <div class="sectionHead"><h2>Мои зикры</h2><button class="btn primary" id="addBtn">＋ Добавить</button></div>
@@ -251,7 +251,7 @@ input,select,textarea{border-radius:13px;padding:12px;background:var(--surface)}
 <div class="small" style="text-align:center;margin:15px 0">Источник текстов: <a href="https://azkar.ru/category/morning" target="_blank" rel="noopener">Azkar.ru — утро</a> · <a href="https://azkar.ru/category/evening" target="_blank" rel="noopener">вечер</a></div>
 </section>
 <section id="page-tasbih" class="page">
-<h2>Свободный тасбих</h2><div class="card freeTasbihCard"><div class="bigCounter freeTasbihCounter"><div class="freeCounterLabel"><span class="freeCounterDot"></span> СВОБОДНЫЙ СЧЁТЧИК</div><div class="counterNum" id="tasbihCount">0</div><button class="resetTasbih" id="resetTap" type="button"><span class="resetIcon">↻</span><span>Сбросить счётчик</span></button></div><p class="small freeTasbihHint">Значение хранится отдельно и не влияет на личные зикры.</p></div>
+<h2>Свободный тасбих</h2><div class="card freeTasbihCard"><div class="bigCounter freeTasbihCounter"><div class="freeCounterLabel"><span class="freeCounterDot"></span> СВОБОДНЫЙ СЧЁТЧИК</div><div class="counterNum" id="tasbihCount">0</div><button class="tapCircle" id="tapButton" type="button" aria-label="Добавить одно повторение"><span>＋</span><span style="font-size:12px;font-weight:700;opacity:.9">НАЖМИ</span></button><button class="resetTasbih" id="resetTap" type="button"><span class="resetIcon">↻</span><span>Сбросить счётчик</span></button></div><p class="small freeTasbihHint">Значение хранится отдельно и не влияет на личные зикры.</p></div>
 </section>
 <section id="page-tasks" class="page">
 <div class="sectionHead"><h2>Повторяющиеся задачи</h2><button class="btn primary" id="addTaskBtn">＋ Задача</button></div>
@@ -264,7 +264,7 @@ input,select,textarea{border-radius:13px;padding:12px;background:var(--surface)}
 <div class="card"><b>Мои результаты</b><div class="settingLine row"><span class="small">Всего повторений</span><b id="statAll">0</b></div><div class="settingLine row"><span class="small">Выполнено целей сегодня</span><b id="statGoals">0</b></div><div class="settingLine row"><span class="small">Текущая серия дней</span><b id="statStreak">0</b></div></div>
 </section>
 <section id="page-settings" class="page">
-<h2>Настройки приложения</h2>
+<h2>Настройки приложения</h2><div class="settingsGrid">
 <div class="card"><div class="row"><b>Оформление</b><select id="themeSelect" style="width:auto;margin:0"><option value="light">Светлая тема</option><option value="dark">Тёмная тема</option><option value="system">Как на устройстве</option></select></div></div>
 <div class="card"><b>Начало нового дня</b><p class="small">Дневной период переключается после времени Магриба. Можно указать время вручную или загрузить расчётное расписание молитв. Сверяй время с календарём своей мечети.</p><label for="maghribTime">Время Магриба</label><input id="maghribTime" type="time"><div class="actions"><button class="btn primary grow" id="saveMaghrib">Сохранить время</button><button class="btn soft grow" id="locatePrayer">Определить по GPS</button></div><label for="calcMethod">Метод расчёта времени молитв</label><select id="calcMethod"><option value="3">Мусульманская мировая лига</option><option value="2">ISNA</option><option value="4">Умм аль-Кура, Мекка</option><option value="5">Египетское управление</option><option value="1">Карачи</option><option value="99">Пользовательская настройка / API</option></select><div class="small" id="prayerStatus">Местоположение не задано.</div></div>
 <div class="card"><b>Автоматические уведомления</b><p class="small">Приложение будет отправлять напоминание об утренних азкарах во время Фаджра и о вечерних — во время Магриба. Время рассчитывается по местоположению этого устройства. Настраивать часы и дни не нужно.</p><button class="btn primary" id="enableReminders" style="width:100%">Включить / переподключить уведомления</button><button class="btn" id="disableReminders" style="width:100%;margin-top:8px">Отключить уведомления</button><div class="small" id="reminderStatus">Для работы нужны разрешение на уведомления и доступ к местоположению.</div><p class="small">На iPhone/iPad установи приложение на экран «Домой» через Safari. Поддержка Web Push — iOS/iPadOS 16.4 и новее.</p></div>
@@ -272,10 +272,10 @@ input,select,textarea{border-radius:13px;padding:12px;background:var(--surface)}
 <div class="card"><b>Резервная копия</b><p class="small">Экспортируй файл перед сменой телефона или очисткой данных браузера.</p><div class="actions"><button class="btn primary grow" id="exportData">Экспортировать JSON</button><button class="btn grow" id="importData">Импортировать JSON</button></div><input id="importFile" type="file" accept="application/json" class="hidden"></div>
 <div class="card"><b>Данные приложения</b><div class="settingLine row"><span class="small">Хранение</span><b>На этом устройстве</b></div><div class="settingLine row"><span class="small">Офлайн-режим</span><b id="offlineStatus">Проверка…</b></div><button class="btn danger" id="resetCurrent" style="margin-top:10px">Обнулить текущие счётчики</button></div>
 <div class="card"><b>Установка на iPhone</b><p class="small">После размещения на HTTPS: открой ссылку в Safari → «Поделиться» → «На экран Домой». После первого открытия приложение сможет запускаться без сети.</p></div>
-</section>
+</div></section>
 <footer class="small">Мой Зикр Pro · Личные данные хранятся под твоим контролем</footer>
 </main>
-<div class="bottom"><nav class="bottomTabs" aria-label="Быстрая навигация"><button type="button" data-page="home" class="active"><span class="tabIcon">⌂</span><span>Главная</span></button><button type="button" data-page="adhkar"><span class="tabIcon">۞</span><span>Азкары</span></button><button type="button" data-page="tasbih"><span class="tabIcon">◉</span><span>Тасбих</span></button><button type="button" data-page="stats"><span class="tabIcon">▥</span><span>Статистика</span></button></nav><button id="bottomAdd" type="button" aria-hidden="true" tabindex="-1">＋ Добавить зикр</button></div><div class="toast" id="toast"></div>
+<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="home" class="active"><span class="tabIcon">⌂</span><span>Главная</span></button><button type="button" data-page="adhkar"><span class="tabIcon">۞</span><span>Азкары</span></button><button type="button" data-page="tasbih"><span class="tabIcon">◉</span><span>Тасбих</span></button><button type="button" data-page="tasks"><span class="tabIcon">✓</span><span>Задачи</span></button><button type="button" data-page="stats"><span class="tabIcon">▥</span><span>Статистика</span></button><button type="button" data-page="settings"><span class="tabIcon">⚙</span><span>Настройки</span></button></nav></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
@@ -416,13 +416,11 @@ let max=Math.max(1,...days.map(x=>x.v));$('historyChart').innerHTML=days.map(x=>
 $('maghribTime').value=db.maghrib;$('calcMethod').value=String(db.method||3);$('themeSelect').value=db.theme||'system';renderTasbih();renderPrayer();$('offlineStatus').textContent=navigator.onLine?'Онлайн':'Офлайн'}
 function renderTasbih(){$('tasbihCount').textContent=freeTasbihCount.toLocaleString('ru-RU')}
 function renderPrayer(){let p=db.prayerTimes;if(!p){$('prayerGrid').innerHTML='<div class="small">Включи геолокацию в настройках или задай время Магриба вручную.</div>';return}let names=[['Fajr','Фаджр'],['Sunrise','Восход'],['Dhuhr','Зухр'],['Asr','Аср'],['Maghrib','Магриб'],['Isha','Иша']],now=new Date(),minutes=now.getHours()*60+now.getMinutes(),next=null;for(let [key] of names){let [h,m]=p[key].split(':').map(Number);if(h*60+m>minutes){next=key;break}}$('prayerGrid').innerHTML=names.map(([key,label])=>`<div class="prayer ${next===key?'next':''}"><span>${label}</span><b>${p[key]}</b></div>`).join('');$('prayerCaption').textContent=db.prayerDate?'Расчётное расписание · '+db.prayerDate:'Расписание молитв';}
-function openMenu(){$('drawer').setAttribute('aria-hidden','false');$('menuOpen').setAttribute('aria-expanded','true');document.body.classList.add('menu-open')}
-function closeMenu(){$('drawer').setAttribute('aria-hidden','true');$('menuOpen').setAttribute('aria-expanded','false');document.body.classList.remove('menu-open')}
-$('menuOpen').addEventListener('click',openMenu);$('menuClose').addEventListener('click',closeMenu);$('drawerBackdrop').addEventListener('click',closeMenu);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
-function navigate(page){closeMenu();currentPage=page;document.querySelectorAll('.nav button,.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));$('bottomAdd').textContent=page==='tasbih'?'Перейти к зикрам':'＋ Добавить зикр'}
-document.querySelectorAll('.nav button,.bottomTabs button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+function navigate(page){currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page))}
+document.querySelectorAll('.bottomTabs button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+$('tapButton').onclick=()=>{freeTasbihCount++;localStorage.setItem('mzp_free_tasbih_count',String(freeTasbihCount));renderTasbih()};
 function openAdd(){navigate('home');$('addForm').classList.remove('hidden');$('fName').focus()}
-$('addBtn').onclick=$('bottomAdd').onclick=()=>currentPage==='tasbih'?navigate('home'):openAdd();$('cancelZikr').onclick=()=>$('addForm').classList.add('hidden');
+$('addBtn').onclick=()=>openAdd();$('cancelZikr').onclick=()=>$('addForm').classList.add('hidden');
 $('saveZikr').onclick=()=>{let name=$('fName').value.trim(),target=Math.floor(Number($('fTarget').value));if(!name||!Number.isFinite(target)||target<1){toast('Укажи название и цель больше нуля');return}db.items.push({id:db.nextId++,name,arabic:$('fArabic').value.trim(),translation:$('fTrans').value.trim(),target,group:$('fGroup').value,counts:{}});['fName','fArabic','fTrans'].forEach(id=>$(id).value='');$('fTarget').value=100;$('addForm').classList.add('hidden');persist();toast('Зикр добавлен')};
 $('filter').onchange=render;$('resetTap').onclick=()=>{if(confirm('Сбросить свободный счётчик?')){freeTasbihCount=0;localStorage.setItem('mzp_free_tasbih_count','0');renderTasbih();toast('Счётчик обнулён')}};
 function editZikr(id){let x=db.items.find(z=>z.id===id);if(!x)return;let name=prompt('Название зикра',x.name);if(name===null)return;let target=prompt('Цель повторений',x.target);if(target===null)return;let group=prompt('Раздел: custom, morning или evening',x.group);if(group===null)return;let n=Number(target);if(!name.trim()||!Number.isInteger(n)||n<1||!['custom','morning','evening'].includes(group)){toast('Проверь введённые значения');return}x.name=name.trim();x.target=n;x.group=group;persist()}
