@@ -1,9 +1,10 @@
-const CACHE_NAME = 'moy-zikr-pro-v7';
+const CACHE_NAME = 'moy-zikr-pro-v8';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
+  './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
