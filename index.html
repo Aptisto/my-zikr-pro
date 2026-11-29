@@ -10,6 +10,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
 <title>Мой Зикр Pro</title>
 <script>
+window.__mzpStartupAt=Date.now();
 (function(){
   try {
     var saved = JSON.parse(localStorage.getItem('moyZikrPro') || 'null');
@@ -236,8 +237,24 @@ input,select,textarea{border-radius:13px;padding:12px;background:var(--surface)}
 
 .zikrControls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px;gap:8px;align-items:center;margin-top:12px}.zikrControls .btn{width:100%;min-height:44px;font-size:17px;font-weight:850;padding:8px}.zikrControls .zikrPlus{background:var(--green);border-color:var(--green);color:#fff}[data-theme=dark] .zikrControls .zikrPlus{background:#397c57;border-color:#397c57;color:#fff}.freeTasbihCounter{padding-bottom:26px}
 .settingsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.settingsGrid>.card{margin:0;min-width:0}.settingsGrid input,.settingsGrid select{font-size:13px}@media(max-width:600px){.settingsGrid{grid-template-columns:1fr}}.freeTasbihCounter .resetTasbih{margin-top:24px}
+
+/* Стартовый экран загрузки */
+#startupLoader{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:rgba(243,246,244,.58);-webkit-backdrop-filter:blur(12px) saturate(125%);backdrop-filter:blur(12px) saturate(125%);opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
+[data-theme=dark] #startupLoader{background:rgba(13,21,17,.58)}
+#startupLoader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.startupLoaderInner{display:flex;flex-direction:column;align-items:center;gap:15px;padding:24px 30px;border:1px solid color-mix(in srgb,var(--line) 75%,transparent);border-radius:22px;background:color-mix(in srgb,var(--surface) 72%,transparent);box-shadow:0 12px 40px rgba(20,50,40,.09)}
+.startupSpinner{width:43px;height:43px;border:3px solid color-mix(in srgb,var(--green) 18%,transparent);border-top-color:var(--green);border-right-color:var(--green2);border-radius:50%;animation:mzpSpin .78s linear infinite}
+.startupLoaderText{font-size:13px;font-weight:700;letter-spacing:.2px;color:var(--muted)}
+@keyframes mzpSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.startupSpinner{animation-duration:1.8s}#startupLoader{transition:none}}
 </style></head>
 <body>
+<div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
+  <div class="startupLoaderInner">
+    <div class="startupSpinner" aria-hidden="true"></div>
+    <div class="startupLoaderText">Загружаем приложение…</div>
+  </div>
+</div>
 <header class="hero"><div class="shell" style="padding:0">
 <div class="top"><div class="grow"><div class="brand">Мой Зикр Pro</div><div class="sub">Твой личный помощник в поминании Аллаха</div></div><button class="themeQuick" id="themeQuickToggle" type="button" aria-label="Переключить тему" title="Переключить тему">◐</button></div>
 <div class="dateLine" id="dayLabel">Текущий день зикра</div>
@@ -563,6 +580,15 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     .catch(() => $('offlineStatus').textContent = 'Не удалось включить офлайн-режим и автообновление');
 }
 render();
+// Показываем стартовый экран не менее 2 секунд, чтобы интерфейс успел отрисоваться.
+const startupLoader=document.getElementById('startupLoader');
+if(startupLoader){
+  const startupDelay=Math.max(0,2000-(Date.now()-(window.__mzpStartupAt||Date.now())));
+  setTimeout(()=>{
+    startupLoader.classList.add('is-hidden');
+    setTimeout(()=>startupLoader.remove(),450);
+  },startupDelay);
+}
 loadCommunityStats();
 setInterval(loadCommunityStats,60000);
 const requestedAzkar=new URLSearchParams(location.search).get('azkar');
