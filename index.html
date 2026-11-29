@@ -291,6 +291,18 @@ input,select,textarea{border-radius:13px;padding:12px;background:var(--surface)}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+window.addEventListener('error',event=>{
+  try{
+    let panel=document.getElementById('runtimeError');
+    if(!panel){
+      panel=document.createElement('div');panel.id='runtimeError';
+      panel.style.cssText='position:fixed;z-index:99999;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom));padding:12px 14px;border:1px solid #b84444;border-radius:12px;background:#fff0f0;color:#711;font:14px/1.45 system-ui;white-space:normal;overflow-wrap:anywhere;box-shadow:0 4px 20px #0002';
+      document.body.appendChild(panel);
+    }
+    panel.textContent='Ошибка приложения: '+(event.message||'неизвестная ошибка')+(event.lineno?' · строка '+event.lineno:'')+'. Сообщи этот текст разработчику.';
+  }catch(_){}
+});
+
 
 // iOS Safari: suppress double-tap zoom on page areas while preserving
 // scrolling, pinch zoom, and native clicks on interactive controls.
