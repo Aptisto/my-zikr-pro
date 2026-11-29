@@ -201,7 +201,7 @@ input:focus, select:focus, textarea:focus {
 <h2>Настройки приложения</h2>
 <div class="card"><div class="row"><b>Оформление</b><select id="themeSelect" style="width:auto;margin:0"><option value="light">Светлая тема</option><option value="dark">Тёмная тема</option><option value="system">Как на устройстве</option></select></div></div>
 <div class="card"><b>Начало нового дня</b><p class="small">Дневной период переключается после времени Магриба. Можно указать время вручную или загрузить расчётное расписание молитв. Сверяй время с календарём своей мечети.</p><label for="maghribTime">Время Магриба</label><input id="maghribTime" type="time"><div class="actions"><button class="btn primary grow" id="saveMaghrib">Сохранить время</button><button class="btn soft grow" id="locatePrayer">Определить по GPS</button></div><label for="calcMethod">Метод расчёта времени молитв</label><select id="calcMethod"><option value="3">Мусульманская мировая лига</option><option value="2">ISNA</option><option value="4">Умм аль-Кура, Мекка</option><option value="5">Египетское управление</option><option value="1">Карачи</option><option value="99">Пользовательская настройка / API</option></select><div class="small" id="prayerStatus">Местоположение не задано.</div></div>
-<div class="card"><b>Автоматические уведомления</b><p class="small">Приложение будет отправлять напоминание об утренних азкарах во время Фаджра и о вечерних — во время Магриба. Время рассчитывается по местоположению этого устройства. Настраивать часы и дни не нужно.</p><button class="btn primary" id="enableReminders" style="width:100%">Включить автоматические уведомления</button><div class="small" id="reminderStatus">Для работы нужны разрешение на уведомления и доступ к местоположению.</div><p class="small">На iPhone/iPad установи приложение на экран «Домой» через Safari. Поддержка Web Push — iOS/iPadOS 16.4 и новее.</p></div>
+<div class="card"><b>Автоматические уведомления</b><p class="small">Приложение будет отправлять напоминание об утренних азкарах во время Фаджра и о вечерних — во время Магриба. Время рассчитывается по местоположению этого устройства. Настраивать часы и дни не нужно.</p><button class="btn primary" id="enableReminders" style="width:100%">Включить / переподключить уведомления</button><button class="btn" id="disableReminders" style="width:100%;margin-top:8px">Отключить уведомления</button><div class="small" id="reminderStatus">Для работы нужны разрешение на уведомления и доступ к местоположению.</div><p class="small">На iPhone/iPad установи приложение на экран «Домой» через Safari. Поддержка Web Push — iOS/iPadOS 16.4 и новее.</p></div>
 <div class="card"><b>Облачная синхронизация</b><p class="small">Необязательная функция. Для неё нужен собственный проект Supabase. Данные шифруются при передаче по HTTPS; доступ ограничивается аккаунтом.</p><label for="sbUrl">Supabase Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"><label for="sbKey">Supabase anon / publishable key</label><input id="sbKey" placeholder="Публичный ключ проекта"><div class="grid2"><div><label for="sbEmail">Email</label><input id="sbEmail" type="email" placeholder="you@example.com"></div><div><label for="sbPassword">Пароль</label><input id="sbPassword" type="password" placeholder="Пароль"></div></div><div class="actions"><button class="btn primary grow" id="signUp">Регистрация</button><button class="btn soft grow" id="signIn">Войти</button></div><div class="actions" style="margin-top:7px"><button class="btn grow" id="cloudSync">Синхронизировать</button><button class="btn danger" id="signOut">Выйти</button></div><div class="small" id="cloudStatus">Облако не подключено. Настройка требует URL и ключ проекта Supabase.</div></div>
 <div class="card"><b>Резервная копия</b><p class="small">Экспортируй файл перед сменой телефона или очисткой данных браузера.</p><div class="actions"><button class="btn primary grow" id="exportData">Экспортировать JSON</button><button class="btn grow" id="importData">Импортировать JSON</button></div><input id="importFile" type="file" accept="application/json" class="hidden"></div>
 <div class="card"><b>Данные приложения</b><div class="settingLine row"><span class="small">Хранение</span><b>На этом устройстве</b></div><div class="settingLine row"><span class="small">Офлайн-режим</span><b id="offlineStatus">Проверка…</b></div><button class="btn danger" id="resetCurrent" style="margin-top:10px">Обнулить текущие счётчики</button></div>
@@ -395,7 +395,13 @@ async function enableAutomaticPush(){
   const publicKey=keyData.publicKey;
   if(!publicKey)throw new Error('Сервер не вернул публичный Push-ключ.');
   stage='создание Push-подписки';let subscription=await registration.pushManager.getSubscription();
-  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlToBytes(publicKey)});
+  const expectedKey=base64UrlToBytes(publicKey);
+  if(subscription){
+   const currentKey=subscription.options.applicationServerKey;
+   const matches=currentKey&&currentKey.length===expectedKey.length&&currentKey.every((value,index)=>value===expectedKey[index]);
+   if(!matches){await subscription.unsubscribe();subscription=null;}
+  }
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:expectedKey});
   stage='регистрация устройства';status.textContent='Регистрируем устройство на сервере…';
   const response=await fetch(PUSH_PROJECT_URL+'/functions/v1/push',{
    method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
@@ -414,6 +420,25 @@ async function enableAutomaticPush(){
  }
 }
 $('enableReminders').onclick=enableAutomaticPush;
+async function disableAutomaticPush(){
+ const status=$('reminderStatus');
+ try{
+  status.textContent='Отключаем уведомления…';
+  const registration=await navigator.serviceWorker.ready;
+  const subscription=await registration.pushManager.getSubscription();
+  if(subscription)await subscription.unsubscribe();
+  const response=await fetch(PUSH_PROJECT_URL+'/functions/v1/push',{
+   method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
+   body:JSON.stringify({action:'unregister',installationId:getInstallationId()})
+  });
+  const raw=await response.text();let result={};try{result=raw?JSON.parse(raw):{}}catch(_){result={error:raw}}
+  if(!response.ok)throw new Error(pushErrorText(result.error||result)||('HTTP '+response.status));
+  db.pushEnabled=false;persist();
+  status.textContent='Автоматические уведомления отключены.';
+  toast('Уведомления отключены');
+ }catch(error){status.textContent='Не удалось полностью отключить уведомления: '+pushErrorText(error);}
+}
+$('disableReminders').onclick=disableAutomaticPush;
 function sendReminder(title,body){if('Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker?.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'./icon.svg',badge:'./icon.svg'})).catch(()=>{})}}
 $('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moy-zikr-pro-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Резервная копия сохранена')};
 $('importData').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.items)||!x.history)throw Error();db=x;persist();toast('Данные восстановлены')}catch(err){toast('Не удалось прочитать файл')}e.target.value=''};
