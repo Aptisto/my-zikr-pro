@@ -214,7 +214,7 @@ input,select,textarea{border-radius:13px;padding:12px;background:var(--surface)}
 .adhkarTabs button.active{background:var(--green);border-color:var(--green);color:#fff}
 .adhkarItem{border-radius:20px;padding:17px;box-shadow:var(--shadow)}
 .bottom{padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 92%,transparent);border-top:1px solid var(--line)}
-.bottomTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;max-width:790px;margin:auto}
+.bottomTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;max-width:790px;margin:auto}
 .bottomTabs button{min-width:0;border:0;border-radius:11px;background:transparent;color:var(--muted);padding:6px 1px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px;font-weight:700;line-height:1.2}
 .bottomTabs button.active{color:var(--green);background:var(--greenSoft)}
 [data-theme=dark] .bottomTabs button.active{color:#9bd3b1}
@@ -342,6 +342,33 @@ footer{padding-bottom:26px}
 }
 @media(prefers-reduced-motion:reduce){.page.active{animation:none}}
 
+/* iPhone installation guide miniatures */
+.iphoneInstall{margin-top:14px}
+.installTitle{font-size:19px;font-weight:750}
+.installSteps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.installStep{display:flex;flex-direction:column;gap:9px;min-width:0}
+.installVisual{height:190px;border:1px solid var(--line);border-radius:18px;background:var(--surface2);display:grid;place-items:center;overflow:hidden;padding:8px}
+.miniPhone{width:105px;height:174px;border:3px solid #22272b;border-radius:19px;background:#fff;overflow:hidden;position:relative;box-shadow:0 4px 12px #0002;color:#15191d;font:6px/1.2 -apple-system,BlinkMacSystemFont,sans-serif}
+.miniStatus{height:16px;padding:5px 8px 0;font-weight:700}
+.miniAddress{margin:4px 8px 0;background:#eef0f2;border-radius:7px;text-align:center;padding:5px;font-size:6px;color:#444}
+.miniPage{padding:10px 8px}.miniPage b{font-size:9px}.miniLine{height:6px;background:#e7eaed;border-radius:4px;margin-top:7px}.miniLine.short{width:65%}.miniTile{height:22px;border:1px solid #e8eaed;border-radius:6px;margin-top:7px}
+.miniSafari{position:absolute;bottom:0;height:24px;width:100%;display:flex;align-items:center;justify-content:space-around;border-top:1px solid #e7e7e7;color:#2879db;font-size:13px}
+.shareGlyph{font-size:16px;font-weight:800;color:#2879db}
+.miniSheet{position:absolute;inset:30px 4px 5px;background:#f5f5f7;border-radius:12px;padding:7px 5px}
+.miniHandle{width:22px;height:3px;border-radius:4px;background:#bbb;margin:0 auto 12px}
+.miniShareRow{display:flex;justify-content:space-around;align-items:center;height:30px;border-bottom:1px solid #ddd;font-size:6px}
+.miniMenuItem{height:25px;padding:7px 4px;border-bottom:1px solid #ddd;font-size:7px}
+.miniMenuItem.selected{background:#dcecff;border-radius:5px;color:#1768c4;font-weight:700}
+.miniMenuItem b{float:right}
+.miniHomePreview{position:absolute;inset:42px 8px 8px;text-align:center;font-size:8px}
+.miniAppIcon{width:42px;height:42px;margin:12px auto 8px;border-radius:11px;background:#49b8c5;color:#fff;display:grid;place-items:center;font-size:25px}
+.miniAdd{position:absolute;bottom:2px;left:0;right:0;background:#2879db;color:#fff;border-radius:6px;padding:7px;font-size:8px;font-weight:700}
+.installCopy b{font-size:14px;line-height:1.35}
+.installCopy p{margin:5px 0 0}
+.installUrl{display:inline-block;margin-top:6px;padding:5px 7px;border-radius:7px;background:var(--surface2);font-size:9px;overflow-wrap:anywhere;color:var(--green)}
+.installNote{margin-top:16px;padding:12px;border-radius:13px;background:var(--surface2)}
+@media(max-width:390px){.installSteps{grid-template-columns:1fr}.installStep{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:10px}.installVisual{height:170px}.miniPhone{transform:scale(.9)}}
+
 </style></head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -380,25 +407,28 @@ footer{padding-bottom:26px}
 <section id="page-tasbih" class="page">
 <h2>Свободный тасбих</h2><div class="card freeTasbihCard"><div class="bigCounter freeTasbihCounter"><div class="freeCounterLabel"><span class="freeCounterDot"></span> СВОБОДНЫЙ СЧЁТЧИК</div><div class="counterNum" id="tasbihCount">0</div><button class="tapCircle" id="tapButton" type="button" aria-label="Добавить одно повторение"><span style="font-size:12px;font-weight:700;letter-spacing:1px">НАЖМИ</span></button><button class="resetTasbih" id="resetTap" type="button"><span class="resetIcon">↻</span><span>Сбросить счётчик</span></button></div><p class="small freeTasbihHint">Значение хранится отдельно и не влияет на личные зикры.</p></div>
 </section>
-<section id="page-tasks" class="page">
-<div class="sectionHead"><h2>Повторяющиеся задачи</h2><button class="btn primary" id="addTaskBtn">＋ Задача</button></div>
-<div class="card hidden" id="taskForm"><label for="taskName">Название задачи</label><input id="taskName" placeholder="Например, прочитать вечерний азкар"><label>Дни повторения</label><div class="daychips" id="dayChecks"><label><input type="checkbox" value="1" checked>Пн</label><label><input type="checkbox" value="2" checked>Вт</label><label><input type="checkbox" value="3" checked>Ср</label><label><input type="checkbox" value="4" checked>Чт</label><label><input type="checkbox" value="5" checked>Пт</label><label><input type="checkbox" value="6">Сб</label><label><input type="checkbox" value="0">Вс</label></div><div class="actions"><button class="btn primary grow" id="saveTask">Сохранить</button><button class="btn" id="cancelTask">Отмена</button></div></div>
-<div class="card"><div class="row"><b>Задачи на текущий день</b><span class="pill" id="taskProgress">0 / 0</span></div><div id="taskList"></div></div>
-</section>
-
 <section id="page-settings" class="page">
 <h2>Настройки приложения</h2><div class="settingsGrid">
 <div class="card"><div class="row"><b>Оформление</b><select id="themeSelect" style="width:auto;margin:0"><option value="light">Светлая тема</option><option value="dark">Тёмная тема</option><option value="system">Как на устройстве</option></select></div></div>
 <div class="card"><b>Начало нового дня</b><p class="small">Дневной период переключается после времени Магриба. Можно указать время вручную или загрузить расчётное расписание молитв. Сверяй время с календарём своей мечети.</p><label for="maghribTime">Время Магриба</label><input id="maghribTime" type="time"><div class="actions"><button class="btn primary grow" id="saveMaghrib">Сохранить время</button><button class="btn soft grow" id="locatePrayer">Определить по GPS</button></div><label for="calcMethod">Метод расчёта времени молитв</label><select id="calcMethod"><option value="3">Мусульманская мировая лига</option><option value="2">ISNA</option><option value="4">Умм аль-Кура, Мекка</option><option value="5">Египетское управление</option><option value="1">Карачи</option><option value="99">Пользовательская настройка / API</option></select><div class="small" id="prayerStatus">Местоположение не задано.</div></div>
 <div class="card"><b>Автоматические уведомления</b><p class="small">Приложение будет отправлять напоминание об утренних азкарах во время Фаджра и о вечерних — во время Магриба. Время рассчитывается по местоположению этого устройства. Настраивать часы и дни не нужно.</p><button class="btn primary" id="enableReminders" style="width:100%">Включить / переподключить уведомления</button><button class="btn" id="disableReminders" style="width:100%;margin-top:8px">Отключить уведомления</button><div class="small" id="reminderStatus">Для работы нужны разрешение на уведомления и доступ к местоположению.</div><p class="small">На iPhone/iPad установи приложение на экран «Домой» через Safari. Поддержка Web Push — iOS/iPadOS 16.4 и новее.</p></div>
 </div>
-<div class="card"><b>Резервная копия</b><p class="small">Экспортируй файл перед сменой телефона или очисткой данных браузера.</p><div class="actions"><button class="btn primary grow" id="exportData">Экспортировать JSON</button><button class="btn grow" id="importData">Импортировать JSON</button></div><input id="importFile" type="file" accept="application/json" class="hidden"></div>
 <div class="card"><b>Данные приложения</b><div class="settingLine row"><span class="small">Хранение</span><b>На этом устройстве</b></div><div class="settingLine row"><span class="small">Офлайн-режим</span><b id="offlineStatus">Проверка…</b></div><button class="btn danger" id="resetCurrent" style="margin-top:10px">Обнулить текущие счётчики</button></div>
-<div class="card"><b>Установка на iPhone</b><p class="small">После размещения на HTTPS: открой ссылку в Safari → «Поделиться» → «На экран Домой». После первого открытия приложение сможет запускаться без сети.</p></div>
+<div class="card iphoneInstall">
+<b class="installTitle">Установка на iPhone</b>
+<p class="small">Добавь My Zikr Pro на экран «Домой» — тогда приложение будет открываться отдельно, как обычное приложение.</p>
+<div class="installSteps">
+ <div class="installStep"><div class="installVisual"><div class="miniPhone"><div class="miniStatus">9:41　●●●</div><div class="miniAddress">aptisto.github.io</div><div class="miniPage"><b>Мой Зикр Pro</b><div class="miniLine"></div><div class="miniLine short"></div><div class="miniTile"></div><div class="miniTile"></div></div><div class="miniSafari"><span>‹</span><span class="shareGlyph">↑</span><span>▢</span><span>•••</span></div></div></div><div class="installCopy"><b>1. Открой Safari</b><p class="small">Запусти именно Safari и перейди по адресу:</p><span class="installUrl">aptisto.github.io/my-zikr-pro/</span></div></div>
+ <div class="installStep"><div class="installVisual"><div class="miniPhone"><div class="miniStatus">9:41　●●●</div><div class="miniSheet"><div class="miniHandle"></div><div class="miniShareRow"><span>Копировать</span><span class="shareGlyph">↑</span><span>В закладки</span></div><div class="miniShareRow"><span>AirDrop</span><span>Сообщения</span><span>Почта</span></div></div></div></div><div class="installCopy"><b>2. Нажми «Поделиться»</b><p class="small">Кнопка находится внизу Safari — квадрат со стрелкой вверх.</p></div></div>
+ <div class="installStep"><div class="installVisual"><div class="miniPhone"><div class="miniStatus">9:41　●●●</div><div class="miniSheet"><div class="miniHandle"></div><div class="miniMenuItem">✉　Отправить копию</div><div class="miniMenuItem">☆　Добавить закладку</div><div class="miniMenuItem selected">⊞　На экран «Домой» <b>＋</b></div><div class="miniMenuItem">⌕　Найти на странице</div></div></div></div><div class="installCopy"><b>3. Выбери «На экран “Домой”»</b><p class="small">Если пункта не видно, прокрути меню вниз.</p></div></div>
+ <div class="installStep"><div class="installVisual"><div class="miniPhone"><div class="miniStatus">9:41　●●●</div><div class="miniHomePreview"><div class="miniAppIcon">۞</div><b>Мой Зикр Pro</b><div class="miniAdd">Добавить</div></div></div></div><div class="installCopy"><b>4. Нажми «Добавить»</b><p class="small">Подтверди название кнопкой «Добавить» вверху. Иконка приложения появится на экране «Домой».</p></div></div>
+</div>
+<p class="small installNote">Важно: установка выполняется через Safari, а не через Telegram, WhatsApp или другой встроенный браузер. Push-уведомления поддерживаются на iOS/iPadOS 16.4 и новее после добавления приложения на экран «Домой».</p>
+</div>
 </div></section>
 <footer class="small">Мой Зикр Pro · Личные данные хранятся под твоим контролем</footer>
 </main>
-<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="home" class="active"><span class="tabIcon">⌂</span><span>Главная</span></button><button type="button" data-page="adhkar"><span class="tabIcon">۞</span><span>Азкары</span></button><button type="button" data-page="tasbih"><span class="tabIcon">◉</span><span>Тасбих</span></button><button type="button" data-page="tasks"><span class="tabIcon">✓</span><span>Задачи</span></button><button type="button" data-page="settings"><span class="tabIcon">⚙</span><span>Настройки</span></button></nav></div><div class="toast" id="toast"></div>
+<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="home" class="active"><span class="tabIcon">⌂</span><span>Главная</span></button><button type="button" data-page="adhkar"><span class="tabIcon">۞</span><span>Азкары</span></button><button type="button" data-page="tasbih"><span class="tabIcon">◉</span><span>Тасбих</span></button><button type="button" data-page="settings"><span class="tabIcon">⚙</span><span>Настройки</span></button></nav></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
@@ -571,7 +601,6 @@ function render(){let k=periodKey();syncDailyHistory(k);let all=db.items,done=al
 $('dayLabel').textContent='Статистика сообщества за последние 24 часа';
 let f=$('filter').value,filtered=all.filter(x=>f==='all'||(f==='active'&&getCount(x)<x.target)||(f==='done'&&getCount(x)>=x.target));$('zikrList').innerHTML=filtered.length?filtered.map(zikrCard).join(''):'<div class="empty small">Здесь пока пусто. Добавь свой первый зикр.</div>';
 renderAdhkar();
-let todays=db.tasks.filter(t=>t.days.includes(new Date().getDay()));$('taskList').innerHTML=todays.length?todays.map(t=>`<div class="taskRow"><input type="checkbox" ${t.done===k?'checked':''} onchange="toggleTask(${t.id},this.checked)"><span class="grow">${esc(t.name)}</span><button class="btn danger" onclick="deleteTask(${t.id})">×</button></div>`).join(''):'<p class="small">На сегодня задач нет.</p>';$('taskProgress').textContent=`${todays.filter(t=>t.done===k).length} / ${todays.length}`;
 
 $('maghribTime').value=db.maghrib;$('calcMethod').value=String(db.method||3);$('themeSelect').value=db.theme||'system';renderTasbih();renderPrayer();$('offlineStatus').textContent=navigator.onLine?'Онлайн':'Офлайн'}
 function renderTasbih(){$('tasbihCount').textContent=freeTasbihCount.toLocaleString('ru-RU')}
@@ -584,8 +613,6 @@ $('addBtn').onclick=()=>openAdd();$('cancelZikr').onclick=()=>$('addForm').class
 $('saveZikr').onclick=()=>{let name=$('fName').value.trim(),target=Math.floor(Number($('fTarget').value));if(!name||!Number.isFinite(target)||target<1){toast('Укажи название и цель больше нуля');return}db.items.push({id:db.nextId++,name,arabic:$('fArabic').value.trim(),translation:$('fTrans').value.trim(),target,group:$('fGroup').value,counts:{}});['fName','fArabic','fTrans'].forEach(id=>$(id).value='');$('fTarget').value=99;$('addForm').classList.add('hidden');persist();toast('Зикр добавлен')};
 $('filter').onchange=render;$('resetTap').onclick=()=>{if(confirm('Сбросить свободный счётчик?')){freeTasbihCount=0;localStorage.setItem('mzp_free_tasbih_count','0');renderTasbih();toast('Счётчик обнулён')}};
 function editZikr(id){let x=db.items.find(z=>z.id===id);if(!x)return;let name=prompt('Название зикра',x.name);if(name===null)return;let target=prompt('Цель повторений',x.target);if(target===null)return;let group=prompt('Раздел: custom, morning или evening',x.group);if(group===null)return;let n=Number(target);if(!name.trim()||!Number.isInteger(n)||n<1||!['custom','morning','evening'].includes(group)){toast('Проверь введённые значения');return}x.name=name.trim();x.target=n;x.group=group;persist()}
-$('addTaskBtn').onclick=()=>$('taskForm').classList.remove('hidden');$('cancelTask').onclick=()=>$('taskForm').classList.add('hidden');$('saveTask').onclick=()=>{let name=$('taskName').value.trim(),days=[...$('dayChecks').querySelectorAll('input:checked')].map(x=>Number(x.value));if(!name||!days.length){toast('Укажи название и хотя бы один день');return}db.tasks.push({id:db.nextId++,name,days,done:null});$('taskName').value='';$('taskForm').classList.add('hidden');persist();toast('Задача добавлена')};
-function toggleTask(id,on){let t=db.tasks.find(x=>x.id===id);if(t)t.done=on?periodKey():null;persist()}function deleteTask(id){db.tasks=db.tasks.filter(t=>t.id!==id);persist()}
 $('saveMaghrib').onclick=()=>{db.maghrib=$('maghribTime').value||'18:00';persist();toast('Время Магриба сохранено')};
 $('calcMethod').onchange=e=>{db.method=Number(e.target.value);persist(false)};
 async function loadPrayer(lat,lon){let method=db.method||3;let d=new Date(),date=`${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;$('prayerStatus').textContent='Загружаем расписание молитв…';try{let url=`https://api.aladhan.com/v1/timings/${date}?latitude=${lat}&longitude=${lon}&method=${method}`;let r=await fetch(url);if(!r.ok)throw Error('network');let j=await r.json();if(j.code!==200)throw Error('api');let t=j.data.timings;let clean={};for(let k of ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'])clean[k]=t[k].slice(0,5);db.prayerTimes=clean;db.prayerDate=date;db.maghrib=clean.Maghrib;db.coords={lat,lon};persist();$('prayerStatus').textContent=`Расписание загружено. Магриб: ${clean.Maghrib}. Сверь с расписанием местной мечети.`;toast('Расписание обновлено')}catch(e){$('prayerStatus').textContent='Не удалось загрузить расписание. Введи время Магриба вручную.';toast('Ошибка загрузки расписания')}}
@@ -701,8 +728,6 @@ async function restoreAutomaticPushState(){
 }
 
 function sendReminder(title,body){if('Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker?.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'./icon.svg',badge:'./icon.svg'})).catch(()=>{})}}
-$('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moy-zikr-pro-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Резервная копия сохранена')};
-$('importData').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.items)||!x.history)throw Error();db=x;persist();toast('Данные восстановлены')}catch(err){toast('Не удалось прочитать файл')}e.target.value=''};
 $('resetCurrent').onclick=()=>{if(confirm('Обнулить все счётчики за текущий период? История прошлых периодов останется.')){db.items.forEach(x=>{x.counts=x.counts||{};x.counts[periodKey()]=0});syncDailyHistory();persist();toast('Текущий период обнулён')}};
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
