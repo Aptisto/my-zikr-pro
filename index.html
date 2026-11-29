@@ -544,6 +544,29 @@ img,svg,video,canvas{max-width:100%;height:auto}
   #page-tasbih .freeTasbihCounter .tapCircle{width:176px;height:176px}
 }
 
+
+/* Community dashboard is shown only on the Home tab */
+html:not([data-current-page="home"]) .hero .dateLine,
+html:not([data-current-page="home"]) .hero .metrics,
+html:not([data-current-page="home"]) .hero .heroFoot{display:none !important}
+html[data-current-page="home"] .hero .dateLine,
+html[data-current-page="home"] .hero .metrics,
+html[data-current-page="home"] .hero .heroFoot{display:flex}
+html:not([data-current-page="home"]) .hero{padding-bottom:2px}
+html:not([data-current-page="home"]) .hero .brandRow{margin-bottom:0}
+@media(max-width:420px){
+ html:not([data-current-page="home"]) .hero{padding-top:calc(10px + env(safe-area-inset-top));padding-left:14px;padding-right:14px}
+ html[data-current-page="home"] .hero .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ html[data-current-page="home"] .hero .metric{min-width:0;padding:11px 9px;border-radius:16px}
+ html[data-current-page="home"] .hero .metric b{font-size:clamp(18px,5.5vw,23px)}
+ html[data-current-page="home"] .hero .metric span{font-size:clamp(9px,2.7vw,10px);overflow-wrap:anywhere}
+}
+@media(min-width:650px){
+ html[data-current-page="home"] .hero .metrics{max-width:900px;margin-left:auto;margin-right:auto}
+ html[data-current-page="home"] .hero .dateLine,
+ html[data-current-page="home"] .hero .heroFoot{max-width:900px;margin-left:auto;margin-right:auto}
+}
+
 </style></head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -786,7 +809,7 @@ renderAdhkar();
 $('maghribTime').value=db.maghrib;$('calcMethod').value=String(db.method||3);$('themeSelect').value=db.theme||'system';renderTasbih();renderPrayer();$('offlineStatus').textContent=navigator.onLine?'Онлайн':'Офлайн'}
 function renderTasbih(){$('tasbihCount').textContent=freeTasbihCount.toLocaleString('ru-RU')}
 function renderPrayer(){let p=db.prayerTimes;if(!p){$('prayerGrid').innerHTML='<div class="small">Включи геолокацию в настройках или задай время Магриба вручную.</div>';return}let names=[['Fajr','Фаджр'],['Sunrise','Восход'],['Dhuhr','Зухр'],['Asr','Аср'],['Maghrib','Магриб'],['Isha','Иша']],now=new Date(),minutes=now.getHours()*60+now.getMinutes(),next=null;for(let [key] of names){let [h,m]=p[key].split(':').map(Number);if(h*60+m>minutes){next=key;break}}$('prayerGrid').innerHTML=names.map(([key,label])=>`<div class="prayer ${next===key?'next':''}"><span>${label}</span><b>${p[key]}</b></div>`).join('');$('prayerCaption').textContent=db.prayerDate?'Расчётное расписание · '+db.prayerDate:'Расписание молитв';}
-function navigate(page){currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page))}
+function navigate(page){currentPage=page;document.documentElement.dataset.currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page))}
 document.querySelectorAll('.bottomTabs button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 $('tapButton').onclick=()=>{freeTasbihCount++;localStorage.setItem('mzp_free_tasbih_count',String(freeTasbihCount));renderTasbih()};
 function openAdd(){navigate('home');$('addForm').classList.remove('hidden');$('fName').focus()}
