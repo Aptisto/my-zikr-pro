@@ -993,7 +993,7 @@ async function restoreAutomaticPushState(){
    if(db.coords&&Number.isFinite(db.coords.lat)&&Number.isFinite(db.coords.lon)){
     const response=await fetch(PUSH_PROJECT_URL+'/functions/v1/push',{
      method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
-     body:JSON.stringify({action:'register',installationId:getInstallationId(),subscription:subscription.toJSON(),latitude:db.coords.lat,longitude:db.coords.lon,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',method:Number(db.method||3)})
+     body:JSON.stringify({action:'register',installationId:getInstallationId(),subscription:subscription.toJSON(),latitude:db.coords.lat,longitude:db.coords.lon,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',method:Number(db.method||14),school:Number(db.school||0),latitudeAdjustmentMethod:Number(db.latitudeAdjustmentMethod||1)})
     });
     if(!response.ok)throw new Error('HTTP '+response.status);
    }
