@@ -367,36 +367,51 @@ const PUSH_PROJECT_URL='https://npuzokbkpkabsccxazkq.supabase.co';
 const PUSH_ANON_KEY='sb_publishable_kKMikuTaZJUCJsw7UxYrRg_GOYuH_ZT';
 function base64UrlToBytes(value){const pad='='.repeat((4-value.length%4)%4);const base=(value+pad).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(base);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
 function getInstallationId(){let id=localStorage.getItem('mzp_push_installation');if(!id){id=crypto.randomUUID();localStorage.setItem('mzp_push_installation',id)}return id}
+function pushErrorText(value){
+ if(value==null)return 'Неизвестная ошибка';
+ if(typeof value==='string')return value;
+ if(value.message)return String(value.message);
+ if(value.error){const nested=value.error;if(typeof nested==='string')return nested;if(nested.message)return String(nested.message);try{return JSON.stringify(nested)}catch(_){}}
+ try{return JSON.stringify(value)}catch(_){return String(value)}
+}
 async function enableAutomaticPush(){
  const status=$('reminderStatus');
  if(!window.isSecureContext||!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){status.textContent='Этот браузер не поддерживает Push. Открой приложение по HTTPS в современном браузере.';return}
  if(!navigator.geolocation){status.textContent='Геолокация недоступна в этом браузере.';return}
+ let stage='подготовка';
  try{
-  status.textContent='Запрашиваем разрешение на уведомления…';
+  stage='разрешение уведомлений';status.textContent='Запрашиваем разрешение на уведомления…';
   const permission=await Notification.requestPermission();
   if(permission!=='granted'){status.textContent='Разрешение на уведомления не получено. Разреши их в настройках браузера.';return}
-  status.textContent='Определяем местоположение…';
+  stage='определение местоположения';status.textContent='Определяем местоположение…';
   const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:15000,maximumAge:3600000}));
   const {latitude,longitude}=position.coords;
-  await loadPrayer(latitude,longitude);
-  const registration=await navigator.serviceWorker.ready;
+  stage='загрузка расписания молитв';await loadPrayer(latitude,longitude);
+  stage='подключение Service Worker';const registration=await navigator.serviceWorker.ready;
+  stage='получение Push-ключа';
   const keyResponse=await fetch(PUSH_PROJECT_URL+'/functions/v1/push?action=public-key',{headers:{apikey:PUSH_ANON_KEY}});
-  if(!keyResponse.ok)throw new Error('Сервер уведомлений ещё не настроен. Сначала заверши настройку Supabase.');
-  const {publicKey}=await keyResponse.json();
+  const keyText=await keyResponse.text();let keyData={};try{keyData=keyText?JSON.parse(keyText):{}}catch(_){keyData={error:keyText}}
+  if(!keyResponse.ok)throw new Error(pushErrorText(keyData.error||keyData)||('HTTP '+keyResponse.status));
+  const publicKey=keyData.publicKey;
   if(!publicKey)throw new Error('Сервер не вернул публичный Push-ключ.');
-  let subscription=await registration.pushManager.getSubscription();
+  stage='создание Push-подписки';let subscription=await registration.pushManager.getSubscription();
   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlToBytes(publicKey)});
-  status.textContent='Регистрируем устройство на сервере…';
+  stage='регистрация устройства';status.textContent='Регистрируем устройство на сервере…';
   const response=await fetch(PUSH_PROJECT_URL+'/functions/v1/push',{
    method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
    body:JSON.stringify({action:'register',installationId:getInstallationId(),subscription:subscription.toJSON(),latitude,longitude,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',method:Number(db.method||3)})
   });
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error||'Не удалось зарегистрировать устройство.');
+  const responseText=await response.text();let result={};try{result=responseText?JSON.parse(responseText):{}}catch(_){result={error:responseText}}
+  if(!response.ok)throw new Error(pushErrorText(result.error||result)||('HTTP '+response.status));
   db.pushEnabled=true;db.coords={lat:latitude,lon:longitude};persist();
   status.textContent='Автоматические уведомления включены. Утром — Фаджр, вечером — Магриб.';
   toast('Автоматические уведомления включены');
- }catch(error){console.error(error);status.textContent=error.code===1?'Доступ к местоположению запрещён. Разреши геолокацию в настройках устройства.':(error.message||'Не удалось включить уведомления.');toast('Настройка уведомлений не завершена')}
+ }catch(error){
+  console.error('Push setup failed at: '+stage,error);
+  const message=error&&error.code===1?'Доступ к местоположению запрещён. Разреши геолокацию в настройках устройства.':pushErrorText(error);
+  status.textContent='Этап: '+stage+'. Ошибка: '+message;
+  toast('Настройка уведомлений не завершена');
+ }
 }
 $('enableReminders').onclick=enableAutomaticPush;
 function sendReminder(title,body){if('Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker?.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'./icon.svg',badge:'./icon.svg'})).catch(()=>{})}}
