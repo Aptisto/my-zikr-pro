@@ -367,6 +367,19 @@ if(!db){
   }else db={version:3,items:defaults.map((a,i)=>({id:i+1,name:a[0],arabic:a[1],translation:a[2],target:a[3],group:a[4],counts:{}})),tasks:[],history:{},nextId:6,maghrib:'18:00',coords:null,method:3,streak:0,lastActive:null,theme:'system',reminders:{morning:'07:00',evening:'20:00',enabled:false},prayerTimes:null,prayerDate:null};
 }
 if(!Array.isArray(db.items))db.items=[];if(!Array.isArray(db.tasks))db.tasks=[];if(!db.history||typeof db.history!=='object'||Array.isArray(db.history))db.history={};if(!db.adhkarCounts||typeof db.adhkarCounts!=='object'||Array.isArray(db.adhkarCounts))db.adhkarCounts={};db.items=db.items.filter(x=>x&&typeof x==='object').map((x,i)=>({...x,id:x.id??i+1,name:String(x.name||'Зикр'),target:Math.max(1,Number(x.target)||100),counts:x.counts&&typeof x.counts==='object'&&!Array.isArray(x.counts)?x.counts:{},group:['custom','morning','evening'].includes(x.group)?x.group:'custom'}));if(localStorage.getItem('mzp_targets_99_migrated_v2')!=='1'){db.items.forEach(x=>x.target=99);localStorage.setItem('mzp_targets_99_migrated_v2','1');localStorage.setItem('moyZikrPro',JSON.stringify(db));}db.tasks=db.tasks.filter(x=>x&&typeof x==='object').map((x,i)=>({...x,id:x.id??i+1,days:Array.isArray(x.days)?x.days:[0,1,2,3,4,5,6]}));db.maghrib||='18:00';db.nextId||=1;db.reminders||={morning:'07:00',evening:'20:00',enabled:false};db.reminders.morning=db.reminders.morning||'07:00';db.reminders.evening=db.reminders.evening||'20:00';db.reminders.morningEnabled=typeof db.reminders.morningEnabled==='boolean'?db.reminders.morningEnabled:!!db.reminders.enabled;db.reminders.eveningEnabled=typeof db.reminders.eveningEnabled==='boolean'?db.reminders.eveningEnabled:!!db.reminders.enabled;db.reminders.days=Array.isArray(db.reminders.days)?db.reminders.days:[0,1,2,3,4,5,6];
+try{
+ const savedSettings=JSON.parse(localStorage.getItem('mzp_settings_backup_v1')||'null');
+ if(savedSettings&&typeof savedSettings==='object'){
+  if(savedSettings.maghrib)db.maghrib=savedSettings.maghrib;
+  if(savedSettings.coords&&typeof savedSettings.coords.lat==='number'&&typeof savedSettings.coords.lon==='number')db.coords=savedSettings.coords;
+  if(Number.isInteger(savedSettings.method))db.method=savedSettings.method;
+  if(savedSettings.prayerTimes&&typeof savedSettings.prayerTimes==='object')db.prayerTimes=savedSettings.prayerTimes;
+  if(savedSettings.prayerDate)db.prayerDate=savedSettings.prayerDate;
+  if(typeof savedSettings.pushEnabled==='boolean')db.pushEnabled=savedSettings.pushEnabled;
+  if(savedSettings.reminders&&typeof savedSettings.reminders==='object')db.reminders={...db.reminders,...savedSettings.reminders};
+ }
+}catch(error){console.warn('Saved settings backup could not be restored',error)}
+
 let currentPage='home', cloudClient=null, cloudUser=null, lastReminderDate=null, freeTasbihCount=Math.max(0,Number(localStorage.getItem('mzp_free_tasbih_count'))||0);
 function periodKey(){let d=new Date(),[h,m]=String(db.maghrib||'18:00').split(':').map(Number);if(d.getHours()*60+d.getMinutes()<h*60+m)d.setDate(d.getDate()-1);return d.toLocaleDateString('en-CA')}
 function getCount(x){return Number(x.counts?.[periodKey()]||0)}
@@ -376,7 +389,21 @@ function getCommunityInstallationId(){let id=localStorage.getItem('mzp_community
 function recordCommunityActivity(eventType,amount=1){try{fetch(COMMUNITY_STATS_URL+'record_community_activity',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY,'Prefer':'return=minimal'},body:JSON.stringify({p_installation_id:getCommunityInstallationId(),p_event_type:eventType,p_amount:amount})}).catch(()=>{})}catch(_){}}
 let communityStatsLoading=false;
 async function loadCommunityStats(){if(communityStatsLoading)return;communityStatsLoading=true;try{const response=await fetch(COMMUNITY_STATS_URL+'get_community_stats',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},body:'{}'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();$('totalMetric').textContent=Number(data.zikr_repeats||0).toLocaleString('ru-RU');$('zikrMetric').textContent=Number(data.azkar_completed||0).toLocaleString('ru-RU');$('streakMetric').textContent=Number(data.active_users||0).toLocaleString('ru-RU');$('communityUpdated').textContent='Общая статистика · обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}catch(error){$('communityUpdated').textContent='Не удалось загрузить общую статистику. Проверь подключение к интернету.';}finally{communityStatsLoading=false}}
-function persist(renderNow=true){localStorage.setItem('moyZikrPro',JSON.stringify(db));if(renderNow)render()}
+const SETTINGS_BACKUP_KEY='mzp_settings_backup_v1';
+function saveSettingsBackup(){
+ try{
+  localStorage.setItem(SETTINGS_BACKUP_KEY,JSON.stringify({
+   maghrib:db.maghrib,coords:db.coords||null,method:db.method||3,
+   prayerTimes:db.prayerTimes||null,prayerDate:db.prayerDate||null,
+   pushEnabled:!!db.pushEnabled,reminders:db.reminders||{}
+  }));
+ }catch(error){console.warn('Settings backup could not be saved',error)}
+}
+function persist(renderNow=true){
+ localStorage.setItem('moyZikrPro',JSON.stringify(db));
+ saveSettingsBackup();
+ if(renderNow)render();
+}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function syncDailyHistory(k=periodKey()){db.history=db.history||{};db.history[k]=db.items.reduce((sum,item)=>sum+(Number(item.counts?.[k])||0),0)}
@@ -551,6 +578,35 @@ async function disableAutomaticPush(){
  }catch(error){status.textContent='Не удалось полностью отключить уведомления: '+pushErrorText(error);}
 }
 $('disableReminders').onclick=disableAutomaticPush;
+async function restoreAutomaticPushState(){
+ const status=$('reminderStatus');
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))return;
+ try{
+  const registration=await navigator.serviceWorker.ready;
+  const subscription=await registration.pushManager.getSubscription();
+  if(Notification.permission==='granted'&&subscription){
+   if(db.coords&&Number.isFinite(db.coords.lat)&&Number.isFinite(db.coords.lon)){
+    const response=await fetch(PUSH_PROJECT_URL+'/functions/v1/push',{
+     method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
+     body:JSON.stringify({action:'register',installationId:getInstallationId(),subscription:subscription.toJSON(),latitude:db.coords.lat,longitude:db.coords.lon,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',method:Number(db.method||3)})
+    });
+    if(!response.ok)throw new Error('HTTP '+response.status);
+   }
+   db.pushEnabled=true;persist(false);
+   status.textContent='Автоматические уведомления включены. Подписка восстановлена.';
+  }else if(db.pushEnabled){
+   status.textContent=Notification.permission==='denied'
+    ?'Уведомления запрещены в настройках браузера. Разреши их, чтобы восстановить напоминания.'
+    :'Подписка на уведомления не найдена. Нажми «Включить / переподключить уведомления».';
+  }else{
+   status.textContent='Уведомления выключены. Их можно включить в любой момент.';
+  }
+ }catch(error){
+  console.warn('Push subscription restore failed',error);
+  status.textContent='Не удалось проверить подписку. Сохранённые настройки не сброшены.';
+ }
+}
+
 function sendReminder(title,body){if('Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker?.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'./icon.svg',badge:'./icon.svg'})).catch(()=>{})}}
 $('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moy-zikr-pro-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Резервная копия сохранена')};
 $('importData').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.items)||!x.history)throw Error();db=x;persist();toast('Данные восстановлены')}catch(err){toast('Не удалось прочитать файл')}e.target.value=''};
@@ -582,6 +638,15 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     .catch(() => $('offlineStatus').textContent = 'Не удалось включить офлайн-режим и автообновление');
 }
 render();
+saveSettingsBackup();
+// Восстанавливаем сохранённое расписание и обновляем его, если наступил новый день.
+if(db.coords&&Number.isFinite(db.coords.lat)&&Number.isFinite(db.coords.lon)){
+ const now=new Date();
+ const todayPrayerDate=`${String(now.getDate()).padStart(2,'0')}-${String(now.getMonth()+1).padStart(2,'0')}-${now.getFullYear()}`;
+ if(db.prayerDate!==todayPrayerDate)loadPrayer(db.coords.lat,db.coords.lon);
+}
+// Проверяем существующую Push-подписку без повторного запроса разрешений и геолокации.
+restoreAutomaticPushState();
 // Показываем стартовый экран не менее 2 секунд, чтобы интерфейс успел отрисоваться.
 const startupLoader=document.getElementById('startupLoader');
 if(startupLoader){
