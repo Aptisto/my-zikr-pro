@@ -456,6 +456,94 @@ img,svg,video,canvas{max-width:100%;height:auto}
  .bottomTabs button>span:last-child{font-size:8px}
 }
 
+
+/* Tasbih page: compact proportions, visual language consistent with home */
+#page-tasbih{
+  box-sizing:border-box;
+  width:100%;
+  max-width:790px;
+  margin:0 auto;
+  padding:clamp(10px,2.5vh,22px) 0 calc(112px + env(safe-area-inset-bottom)) !important;
+}
+#page-tasbih h2{
+  margin:0 0 12px;
+  font-size:clamp(21px,5.2vw,27px);
+  line-height:1.2;
+  letter-spacing:-.45px;
+}
+#page-tasbih .freeTasbihCard{
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+#page-tasbih .freeTasbihCounter{
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  padding:clamp(17px,4vw,25px) clamp(13px,4vw,22px) 17px;
+  border-radius:24px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+  text-align:center;
+}
+#page-tasbih .freeCounterLabel{
+  font-size:10px;
+  letter-spacing:1.25px;
+}
+#page-tasbih .freeTasbihCounter .counterNum{
+  font-size:clamp(48px,12vw,68px);
+  line-height:1.08;
+  margin:12px 0 3px;
+}
+#page-tasbih .freeTasbihCounter .tapCircle{
+  box-sizing:border-box;
+  width:clamp(142px,43vw,184px);
+  height:clamp(142px,43vw,184px);
+  max-width:100%;
+  margin:12px auto 15px;
+  border-width:6px;
+  font-size:16px;
+  box-shadow:0 7px 18px rgba(23,107,75,.13);
+}
+#page-tasbih .freeTasbihCounter .tapCircle span{
+  font-size:11px !important;
+  letter-spacing:1px;
+}
+#page-tasbih .freeTasbihCounter .resetTasbih{
+  width:min(100%,230px);
+  min-height:40px;
+  margin:0 auto;
+  font-size:12px;
+}
+#page-tasbih .freeTasbihHint{
+  max-width:100%;
+  margin:11px auto 0;
+  padding:0 8px;
+  font-size:11px;
+}
+@media(max-width:390px){
+  #page-tasbih{padding-top:8px !important;padding-bottom:calc(105px + env(safe-area-inset-bottom)) !important}
+  #page-tasbih .freeTasbihCounter{padding:16px 12px 15px;border-radius:21px}
+  #page-tasbih .freeTasbihCounter .tapCircle{width:clamp(132px,40vw,158px);height:clamp(132px,40vw,158px);margin:10px auto 13px}
+}
+@media(max-height:720px){
+  #page-tasbih{padding-top:6px !important}
+  #page-tasbih .freeTasbihCounter{padding-top:13px;padding-bottom:12px}
+  #page-tasbih .freeTasbihCounter .counterNum{font-size:clamp(44px,9vh,60px);margin:8px 0 0}
+  #page-tasbih .freeTasbihCounter .tapCircle{width:min(34vh,170px);height:min(34vh,170px);margin:8px auto 10px}
+}
+@media(min-width:650px){
+  #page-tasbih{padding-top:20px !important}
+  #page-tasbih .freeTasbihCounter .tapCircle{width:176px;height:176px}
+}
+
 </style></head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
