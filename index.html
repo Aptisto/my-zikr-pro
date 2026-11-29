@@ -581,6 +581,13 @@ html:not([data-current-page="home"]) .hero .brandRow{margin-bottom:0}
 .appModalActions .btn{min-height:45px;border-radius:13px}
 .appModalActions .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
 @media(prefers-reduced-motion:reduce){.appModal,.appModalPanel{transition:none}}
+
+.prayerHero{position:relative;overflow:hidden;text-align:center;padding:30px 18px 26px;margin:4px 0 16px;border:1px solid color-mix(in srgb,var(--green) 24%,var(--line));border-radius:24px;background:linear-gradient(145deg,color-mix(in srgb,var(--green) 16%,var(--surface)),var(--surface2))}
+.prayerHero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-95px;top:-95px;background:radial-gradient(circle,color-mix(in srgb,var(--green) 18%,transparent),transparent 70%);pointer-events:none}
+.prayerHeroLabel{font-size:11px;letter-spacing:1.7px;font-weight:800;color:var(--muted)}.prayerHeroName{font-size:25px;font-weight:800;margin-top:8px;color:var(--ink)}.prayerCountdown{font-size:clamp(42px,11vw,66px);font-weight:750;letter-spacing:-2px;line-height:1.25;font-variant-numeric:tabular-nums;color:var(--green);margin:7px 0}.prayerHeroNote{font-size:12px;color:var(--muted)}
+.prayerScheduleCard{padding:16px}.prayerScheduleCard .prayerGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.prayerScheduleCard .prayer{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--surface2)}.prayerScheduleCard .prayer b{font-size:19px;margin-top:4px;font-variant-numeric:tabular-nums}.prayerScheduleCard .prayer.next{background:var(--greenSoft);border:1px solid var(--green)}
+.bottomTabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+@media(min-width:650px){.prayerScheduleCard .prayerGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -606,7 +613,7 @@ html:not([data-current-page="home"]) .hero .brandRow{margin-bottom:0}
 <div class="actions"><button class="btn primary grow" id="saveZikr">Сохранить зикр</button><button class="btn" id="cancelZikr">Отмена</button></div></div>
 <div class="filters"><span class="small grow">Без ограничений по количеству</span><select id="filter"><option value="all">Все</option><option value="active">В процессе</option><option value="done">Цель достигнута</option></select></div>
 <div class="list" id="zikrList"></div>
-<div class="card"><div class="sectionHead"><div><b>Намазы сегодня</b><div class="small" id="prayerCaption">Время можно загрузить по местоположению</div></div><button class="btn soft" id="refreshPrayer">Обновить</button></div><div class="prayerGrid" id="prayerGrid"><div class="small">Добавь местоположение в настройках, чтобы получить расписание.</div></div></div>
+
 </section>
 <section id="page-adhkar" class="page">
 <h2>Утренние и вечерние азкары</h2>
@@ -615,6 +622,12 @@ html:not([data-current-page="home"]) .hero .brandRow{margin-bottom:0}
 <div class="card"><div class="row"><b id="adhkarHeading">Утренние азкары</b><span class="pill" id="adhkarProgress">0 / 0</span></div><div class="bar"><i id="adhkarBar" style="width:0%"></i></div><div class="small" id="adhkarHint">Отметь прочитанные азкары по мере выполнения.</div></div>
 <div id="adhkarItems"></div>
 <div class="small" style="text-align:center;margin:15px 0">Источник текстов: <a href="https://azkar.ru/category/morning" target="_blank" rel="noopener">Azkar.ru — утро</a> · <a href="https://azkar.ru/category/evening" target="_blank" rel="noopener">вечер</a></div>
+</section>
+<section id="page-namaz" class="page">
+<div class="sectionHead"><h2>Время намаза</h2><button class="btn soft" id="refreshPrayer">Обновить</button></div>
+<div class="prayerHero"><div class="prayerHeroLabel">СЛЕДУЮЩИЙ НАМАЗ</div><div class="prayerHeroName" id="prayerNext">—</div><div class="prayerCountdown" id="prayerCountdown">--:--:--</div><div class="prayerHeroNote" id="prayerCaption">Расписание молитв на сегодня</div></div>
+<div class="card prayerScheduleCard"><div class="sectionHead"><div><b>Расписание на сегодня</b><div class="small">Время зависит от местоположения</div></div><span class="pill" id="prayerDateLabel">Сегодня</span></div><div class="prayerGrid" id="prayerGrid"><div class="small">Добавь местоположение в настройках, чтобы получить расписание.</div></div></div>
+<div class="card"><b>Настройка расписания</b><p class="small">Местоположение и метод расчёта можно изменить в настройках приложения. Сверяй время с расписанием местной мечети.</p><button class="btn primary" type="button" onclick="navigate('settings')">Открыть настройки</button><div class="small" id="prayerStatus" style="margin-top:9px">Местоположение не задано.</div></div>
 </section>
 <section id="page-tasbih" class="page">
 <h2>Свободный тасбих</h2><div class="card freeTasbihCard"><div class="bigCounter freeTasbihCounter"><div class="freeCounterLabel"><span class="freeCounterDot"></span> СВОБОДНЫЙ СЧЁТЧИК</div><div class="counterNum" id="tasbihCount">0</div><button class="tapCircle" id="tapButton" type="button" aria-label="Добавить одно повторение"><span style="font-size:12px;font-weight:700;letter-spacing:1px">НАЖМИ</span></button><button class="resetTasbih" id="resetTap" type="button"><span class="resetIcon">↻</span><span>Сбросить счётчик</span></button></div><p class="small freeTasbihHint">Значение хранится отдельно и не влияет на личные зикры.</p></div>
@@ -641,7 +654,7 @@ html:not([data-current-page="home"]) .hero .brandRow{margin-bottom:0}
 </div></section>
 <footer class="small">Мой Зикр Pro · Личные данные хранятся под твоим контролем</footer>
 </main>
-<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="home" class="active"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.8 10.8 12 4l8.2 6.8v9H4z"/><path d="M9 19.8v-6h6v6"/></svg></span><span>Главная</span></button><button type="button" data-page="adhkar"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2 14.2 8l5 1.8-5 2.2-2.2 5-2.2-5-5-2.2 5-1.8z"/><path d="m12 17 1.5 2.2L12 21l-1.5-1.8z"/></svg></span><span>Азкары</span></button><button type="button" data-page="tasbih"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.1"/><path d="M12 2v2M12 20v2"/></svg></span><span>Тасбих</span></button><button type="button" data-page="settings"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5v2M12 18.5v2M3.5 12h2m13 0h2M6 6l1.5 1.5m9 9L18 18m0-12-1.5 1.5m-9 9L6 18"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.8"/></svg></span><span>Настройки</span></button></nav></div><div class="appModal" id="tasbihResetModal" aria-hidden="true"><div class="appModalBackdrop"></div><section class="appModalPanel" role="dialog" aria-modal="true" aria-labelledby="tasbihResetTitle" aria-describedby="tasbihResetDescription"><div class="appModalMark" aria-hidden="true"><span>↻</span></div><h3 id="tasbihResetTitle">Сбросить счётчик?</h3><p id="tasbihResetDescription">Текущее значение свободного тасбиха будет обнулено.</p><div class="appModalActions"><button class="btn" id="cancelTasbihReset" type="button">Отмена</button><button class="btn primary" id="confirmTasbihReset" type="button">Сбросить</button></div></section></div><div class="toast" id="toast"></div>
+<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="home" class="active"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.8 10.8 12 4l8.2 6.8v9H4z"/><path d="M9 19.8v-6h6v6"/></svg></span><span>Главная</span></button><button type="button" data-page="adhkar"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2 14.2 8l5 1.8-5 2.2-2.2 5-2.2-5-5-2.2 5-1.8z"/><path d="m12 17 1.5 2.2L12 21l-1.5-1.8z"/></svg></span><span>Азкары</span></button><button type="button" data-page="namaz"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8h14M7 8v3a5 5 0 0 0 10 0V8M9 21h6"/></svg></span><span>Намаз</span></button><button type="button" data-page="tasbih"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.1"/><path d="M12 2v2M12 20v2"/></svg></span><span>Тасбих</span></button><button type="button" data-page="settings"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5v2M12 18.5v2M3.5 12h2m13 0h2M6 6l1.5 1.5m9 9L18 18m0-12-1.5 1.5m-9 9L6 18"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.8"/></svg></span><span>Настройки</span></button></nav></div><div class="appModal" id="tasbihResetModal" aria-hidden="true"><div class="appModalBackdrop"></div><section class="appModalPanel" role="dialog" aria-modal="true" aria-labelledby="tasbihResetTitle" aria-describedby="tasbihResetDescription"><div class="appModalMark" aria-hidden="true"><span>↻</span></div><h3 id="tasbihResetTitle">Сбросить счётчик?</h3><p id="tasbihResetDescription">Текущее значение свободного тасбиха будет обнулено.</p><div class="appModalActions"><button class="btn" id="cancelTasbihReset" type="button">Отмена</button><button class="btn primary" id="confirmTasbihReset" type="button">Сбросить</button></div></section></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
@@ -856,7 +869,17 @@ renderAdhkar();
 
 $('maghribTime').value=db.maghrib;$('calcMethod').value=String(db.method||3);$('themeSelect').value=db.theme||'system';$('soundEnabled').checked=db.soundEnabled!==false;$('soundVolume').value=Math.round((Number.isFinite(Number(db.soundVolume))?Number(db.soundVolume):0.35)*100);$('soundVolumeLabel').textContent=$('soundVolume').value+'%';renderTasbih();renderPrayer();$('offlineStatus').textContent=navigator.onLine?'Онлайн':'Офлайн'}
 function renderTasbih(){$('tasbihCount').textContent=freeTasbihCount.toLocaleString('ru-RU')}
-function renderPrayer(){let p=db.prayerTimes;if(!p){$('prayerGrid').innerHTML='<div class="small">Включи геолокацию в настройках или задай время Магриба вручную.</div>';return}let names=[['Fajr','Фаджр'],['Sunrise','Восход'],['Dhuhr','Зухр'],['Asr','Аср'],['Maghrib','Магриб'],['Isha','Иша']],now=new Date(),minutes=now.getHours()*60+now.getMinutes(),next=null;for(let [key] of names){let [h,m]=p[key].split(':').map(Number);if(h*60+m>minutes){next=key;break}}$('prayerGrid').innerHTML=names.map(([key,label])=>`<div class="prayer ${next===key?'next':''}"><span>${label}</span><b>${p[key]}</b></div>`).join('');$('prayerCaption').textContent=db.prayerDate?'Расчётное расписание · '+db.prayerDate:'Расписание молитв';}
+function renderPrayer(){
+ let p=db.prayerTimes;
+ if(!p){$('prayerGrid').innerHTML='<div class="small">Включи геолокацию в настройках, чтобы получить расписание.</div>';$('prayerNext').textContent='Расписание не задано';$('prayerCountdown').textContent='--:--:--';$('prayerCaption').textContent='Добавь местоположение в настройках приложения.';$('prayerDateLabel').textContent='Нет данных';return}
+ const names=[['Fajr','Фаджр'],['Sunrise','Восход'],['Dhuhr','Зухр'],['Asr','Аср'],['Maghrib','Магриб'],['Isha','Иша']],prayerNames=names.filter(([key])=>key!=='Sunrise'),now=new Date();let nextEntry=null,nextDate=null;
+ for(const [key,label] of prayerNames){const [hh,mm]=p[key].split(':').map(Number),candidate=new Date(now);candidate.setHours(hh,mm,0,0);if(candidate>now){nextEntry=[key,label];nextDate=candidate;break}}
+ if(!nextEntry){nextEntry=['Fajr','Фаджр'];nextDate=new Date(now);nextDate.setDate(nextDate.getDate()+1);const [hh,mm]=p.Fajr.split(':').map(Number);nextDate.setHours(hh,mm,0,0)}
+ $('prayerNext').textContent=nextEntry[1];$('prayerCountdown').dataset.target=String(nextDate.getTime());
+ $('prayerGrid').innerHTML=names.map(([key,label])=>'<div class="prayer '+(nextEntry[0]===key?'next':'')+'"><span>'+label+'</span><b>'+p[key]+'</b></div>').join('');
+ $('prayerCaption').textContent='Следующий намаз · '+p[nextEntry[0]];$('prayerDateLabel').textContent=db.prayerDate||'Сегодня';updatePrayerCountdown();
+}
+function updatePrayerCountdown(){const target=Number($('prayerCountdown').dataset.target);if(!Number.isFinite(target)){$('prayerCountdown').textContent='--:--:--';return}const sec=Math.max(0,Math.floor((target-Date.now())/1000)),hh=Math.floor(sec/3600),mm=Math.floor(sec%3600/60),ss=sec%60;$('prayerCountdown').textContent=[hh,mm,ss].map(v=>String(v).padStart(2,'0')).join(':');if(sec===0)renderPrayer()}
 function navigate(page){currentPage=page;document.documentElement.dataset.currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page))}
 document.querySelectorAll('.bottomTabs button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 $('tapButton').onclick=()=>{freeTasbihCount++;localStorage.setItem('mzp_free_tasbih_count',String(freeTasbihCount));renderTasbih()};
@@ -1039,4 +1062,5 @@ const requestedAzkar=new URLSearchParams(location.search).get('azkar');
 if(requestedAzkar==='morning'||requestedAzkar==='evening'){navigate('adhkar');setAdhkarTab(requestedAzkar)}
 function refreshDailyPeriod(){let k=periodKey();if(k!==window.__period){window.__period=k;render()}}
 setInterval(refreshDailyPeriod,15000);window.__period=periodKey();
+setInterval(updatePrayerCountdown,1000);
 </script></body></html>
