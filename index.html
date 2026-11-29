@@ -724,10 +724,11 @@ db.vibrationEnabled=typeof db.vibrationEnabled==='boolean'?db.vibrationEnabled:t
 db.soundVolume=Number.isFinite(Number(db.soundVolume))?Math.max(0,Math.min(1,Number(db.soundVolume))):0.35;
 let mzpAudioContext=null;
 $('soundEnabled').checked=db.soundEnabled!==false;$('vibrationEnabled').checked=db.vibrationEnabled!==false;$('soundVolume').value=Math.round(db.soundVolume*100);$('soundVolumeLabel').textContent=Math.round(db.soundVolume*100)+'%';
+function vibrationSupported(){return typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'}
 function playAppVibration(kind='tap'){
- if(db.vibrationEnabled===false||!navigator.vibrate)return;
+ if(db.vibrationEnabled===false||!vibrationSupported())return false;
  const patterns={tap:10,milestone33:[14,28,14],milestone66:[18,35,18],zikrComplete:[28,45,28,45,55],azkarComplete:[22,35,22,35,22,35,65]};
- try{navigator.vibrate(patterns[kind]||patterns.tap)}catch(_){}
+ try{return navigator.vibrate(patterns[kind]||patterns.tap)!==false}catch(_){return false}
 }
 function playAppSound(kind){
  if(db.soundEnabled===false||db.soundVolume<=0)return;
@@ -744,9 +745,9 @@ function playAppSound(kind){
 }
 document.addEventListener('click',event=>{const button=event.target&&event.target.closest?event.target.closest('button'):null;if(!button||button.disabled)return;if(window.__mzpSpecialSoundClick){window.__mzpSpecialSoundClick=false;return}playAppSound('tap');playAppVibration('tap')});
 $('soundEnabled').onchange=event=>{db.soundEnabled=!!event.target.checked;persist(false);$('soundStatus').textContent=db.soundEnabled?'Звук включён.':'Звук выключен.';if(db.soundEnabled)playAppSound('tap')};
-$('vibrationEnabled').onchange=event=>{db.vibrationEnabled=!!event.target.checked;persist(false);$('soundStatus').textContent=db.vibrationEnabled?'Вибрация включена.':'Вибрация выключена.';if(db.vibrationEnabled)playAppVibration('tap')};
+$('vibrationEnabled').onchange=event=>{db.vibrationEnabled=!!event.target.checked;persist(false);if(db.vibrationEnabled&&!vibrationSupported()){$('soundStatus').textContent='Это устройство или браузер не поддерживает вибрацию в веб-приложениях. На iPhone в Safari/PWA эта функция обычно недоступна.';return}$('soundStatus').textContent=db.vibrationEnabled?'Вибрация включена.':'Вибрация выключена.';if(db.vibrationEnabled)playAppVibration('tap')};
 $('soundVolume').oninput=event=>{db.soundVolume=Math.max(0,Math.min(1,Number(event.target.value)/100));$('soundVolumeLabel').textContent=event.target.value+'%';persist(false)};
-$('soundTest').onclick=()=>{if(!db.soundEnabled&&!db.vibrationEnabled){toast('Включи звук или вибрацию');return}playAppSound('zikrComplete');playAppVibration('zikrComplete')};
+$('soundTest').onclick=()=>{if(!db.soundEnabled&&!db.vibrationEnabled){toast('Включи звук или вибрацию');return}playAppSound('zikrComplete');const vibrated=playAppVibration('zikrComplete');if(db.vibrationEnabled&&!vibrated)$('soundStatus').textContent='Звук проверен. Вибрация не поддерживается этим браузером или устройством.'};
 
 function periodKey(){return communityDateKey()}
 function getCount(x){return Number(x.counts?.[periodKey()]||0)}
