@@ -555,8 +555,8 @@ img,svg,video,canvas{max-width:100%;height:auto}
 <header class="hero"><div class="shell" style="padding:0">
 <div class="top"><div class="grow"><div class="brand">Мой Зикр Pro</div><div class="sub">Твой личный помощник в поминании Аллаха</div></div><button class="themeQuick" id="themeQuickToggle" type="button" aria-label="Переключить тему" title="Переключить тему">◐</button></div>
 <div class="dateLine" id="dayLabel">Текущий день зикра</div>
-<div class="metrics"><div class="metric"><b id="totalMetric">—</b><span>Зикров за 24 часа</span></div><div class="metric"><b id="zikrMetric">—</b><span>Азкаров прочитано</span></div><div class="metric"><b id="streakMetric">—</b><span>Участников</span></div></div>
-<div class="heroFoot" style="justify-content:flex-start"><span id="communityUpdated">Общая статистика сообщества · последние 24 часа</span></div>
+<div class="metrics"><div class="metric"><b id="totalMetric">—</b><span>Зикров сегодня</span></div><div class="metric"><b id="zikrMetric">—</b><span>Азкаров прочитано</span></div><div class="metric"><b id="streakMetric">—</b><span>Участников</span></div></div>
+<div class="heroFoot" style="justify-content:flex-start"><span id="communityUpdated">Общая статистика сообщества · сегодня</span></div>
 </div></header>
 <main class="shell">
 <section id="page-home" class="page active">
@@ -687,6 +687,12 @@ function getCommunityInstallationId(){let id=localStorage.getItem('mzp_community
 function recordCommunityActivity(eventType,amount=1){try{fetch(COMMUNITY_STATS_URL+'record_community_activity',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY,'Prefer':'return=minimal'},body:JSON.stringify({p_installation_id:getCommunityInstallationId(),p_event_type:eventType,p_amount:amount})}).catch(()=>{})}catch(_){}}
 let communityStatsLoading=false;
 async function loadCommunityStats(){if(communityStatsLoading)return;communityStatsLoading=true;try{const response=await fetch(COMMUNITY_STATS_URL+'get_community_stats',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},body:'{}'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();$('totalMetric').textContent=Number(data.zikr_repeats||0).toLocaleString('ru-RU');$('zikrMetric').textContent=Number(data.azkar_completed||0).toLocaleString('ru-RU');$('streakMetric').textContent=Number(data.active_users||0).toLocaleString('ru-RU');$('communityUpdated').textContent='Общая статистика · обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}catch(error){$('communityUpdated').textContent='Не удалось загрузить общую статистику. Проверь подключение к интернету.';}finally{communityStatsLoading=false}}
+const COMMUNITY_TIME_ZONE='Europe/Moscow';
+function communityDateKey(){return new Intl.DateTimeFormat('en-CA',{timeZone:COMMUNITY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+let lastCommunityDate=communityDateKey();
+setInterval(()=>{const key=communityDateKey();if(key!==lastCommunityDate){lastCommunityDate=key;loadCommunityStats()}},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){const key=communityDateKey();if(key!==lastCommunityDate)lastCommunityDate=key;loadCommunityStats()}});
+
 const SETTINGS_BACKUP_KEY='mzp_settings_backup_v1';
 function saveSettingsBackup(){
  try{
@@ -773,7 +779,7 @@ function renderAdhkar(){
  $('adhkarItems').innerHTML=builtinHtml+customHtml;
 }
 function render(){let k=periodKey();syncDailyHistory(k);let all=db.items,done=all.filter(x=>getCount(x)>=x.target).length,avg=all.length?all.reduce((a,x)=>a+pct(x),0)/all.length:0,total=Number(db.history[k])||0;
-$('dayLabel').textContent='Статистика сообщества за последние 24 часа';
+$('dayLabel').textContent='Статистика сообщества за сегодня';
 let f=$('filter').value,filtered=all.filter(x=>f==='all'||(f==='active'&&getCount(x)<x.target)||(f==='done'&&getCount(x)>=x.target));$('zikrList').innerHTML=filtered.length?filtered.map(zikrCard).join(''):'<div class="empty small">Здесь пока пусто. Добавь свой первый зикр.</div>';
 renderAdhkar();
 
