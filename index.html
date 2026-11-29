@@ -50,6 +50,97 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawerBackdrop{op
 .drawerHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.drawerTitle{font-size:18px;font-weight:850}
 .prayer.next{border-color:var(--line);background:var(--surface2)}
 .chartTrack i{background:var(--muted)}
+
+/* Лёгкие микроанимации интерфейса */
+:root {
+  --motion-fast: 140ms;
+  --motion-base: 190ms;
+  --motion-ease: cubic-bezier(.2, .75, .25, 1);
+}
+
+.page.active {
+  animation: page-enter 190ms var(--motion-ease) both;
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card, .zikrCard, .empty, .metric, .prayer, .bigCounter {
+  transition:
+    background-color var(--motion-base) var(--motion-ease),
+    border-color var(--motion-base) var(--motion-ease),
+    box-shadow var(--motion-base) var(--motion-ease);
+}
+
+.btn, .menuToggle, .nav button, .tapCircle {
+  transition:
+    transform var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-base) var(--motion-ease),
+    border-color var(--motion-base) var(--motion-ease),
+    color var(--motion-base) var(--motion-ease),
+    opacity var(--motion-fast) ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.btn:active, .menuToggle:active, .nav button:active {
+  transform: scale(.97);
+}
+
+.tapCircle:active {
+  transform: scale(.975);
+}
+
+.btn:disabled {
+  transform: none;
+}
+
+.zikrCard.is-current {
+  box-shadow: 0 3px 14px rgba(8, 121, 87, .07);
+}
+
+.zikrCard.is-done {
+  transition: opacity 220ms ease, background-color var(--motion-base) ease;
+}
+
+input, select, textarea {
+  transition:
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease,
+    background-color var(--motion-base) ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--muted);
+}
+
+.nav button.active {
+  transition:
+    background-color var(--motion-base) ease,
+    border-color var(--motion-base) ease,
+    transform var(--motion-fast) var(--motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover, .menuToggle:hover, .nav button:hover {
+    transform: translateY(-1px);
+  }
+  .zikrCard:hover, .card:hover {
+    border-color: color-mix(in srgb, var(--line) 55%, var(--muted));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
 </style></head>
 <body>
 <header class="hero"><div class="shell" style="padding:0">
