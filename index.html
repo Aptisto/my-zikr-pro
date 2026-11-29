@@ -374,6 +374,30 @@ $('sbUrl').value=localStorage.getItem('mzp_sb_url')||'';$('sbKey').value=localSt
 async function auth(mode){let c=supa();if(!c)return;let email=$('sbEmail').value.trim(),password=$('sbPassword').value;if(!email||!password){toast('Введи email и пароль');return}let result=mode==='up'?await c.auth.signUp({email,password}):await c.auth.signInWithPassword({email,password});if(result.error){$('cloudStatus').textContent=result.error.message;return}cloudUser=result.data.user;$('cloudStatus').textContent=mode==='up'?'Аккаунт создан. Если включено подтверждение email, проверь почту.':'Вход выполнен: '+email;toast('Авторизация выполнена')}
 $('signUp').onclick=()=>auth('up');$('signIn').onclick=()=>auth('in');$('signOut').onclick=async()=>{if(cloudClient)await cloudClient.auth.signOut();cloudUser=null;$('cloudStatus').textContent='Вы вышли из облачного аккаунта.'};
 $('cloudSync').onclick=async()=>{let c=supa();if(!c)return;let {data:{user},error:ue}=await c.auth.getUser();if(ue||!user){$('cloudStatus').textContent='Сначала войди в аккаунт.';return}cloudUser=user;let {data:remote,error}=await c.from('user_data').select('payload,updated_at').eq('id',user.id).maybeSingle();if(error){$('cloudStatus').textContent='Ошибка чтения облака: '+error.message;return}if(remote?.payload){if(confirm('В облаке уже есть данные. Заменить локальные данные облачной копией? Нажми «Отмена», чтобы отправить локальную копию в облако.')){db=remote.payload;persist();$('cloudStatus').textContent='Локальные данные обновлены из облака.';return}}let {error:upErr}=await c.from('user_data').upsert({id:user.id,payload:db,updated_at:new Date().toISOString()});if(upErr){$('cloudStatus').textContent='Ошибка записи: '+upErr.message;return}$('cloudStatus').textContent='Синхронизация завершена: '+new Date().toLocaleString('ru-RU');toast('Данные синхронизированы')};
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').then(()=>$('offlineStatus').textContent='Поддерживается после первого запуска').catch(()=>$('offlineStatus').textContent='Не удалось включить офлайн-режим');
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  let refreshingForUpdate = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshingForUpdate) return;
+    refreshingForUpdate = true;
+    location.reload();
+  });
+
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+    .then(registration => {
+      $('offlineStatus').textContent = 'Офлайн-режим и автообновление включены';
+      // Проверяем новую версию при каждом открытии приложения.
+      registration.update().catch(() => {});
+      registration.addEventListener('updatefound', () => {
+        const installing = registration.installing;
+        if (!installing) return;
+        installing.addEventListener('statechange', () => {
+          if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+            $('offlineStatus').textContent = 'Доступно обновление — приложение обновляется…';
+          }
+        });
+      });
+    })
+    .catch(() => $('offlineStatus').textContent = 'Не удалось включить офлайн-режим и автообновление');
+}
 render();setInterval(()=>{let k=periodKey();if(k!==window.__period){window.__period=k;render()}checkReminders()},15000);window.__period=periodKey();checkReminders();
 </script></body></html>
