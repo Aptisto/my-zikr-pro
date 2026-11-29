@@ -922,15 +922,22 @@ async function enableAutomaticPush(){
  if(!window.isSecureContext||!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){status.textContent='Этот браузер не поддерживает Push. Открой приложение по HTTPS в современном браузере.';return}
  let stage='подготовка';
  try{
-  if(!db.coords||!Number.isFinite(Number(db.coords.lat))||!Number.isFinite(Number(db.coords.lon))){status.textContent='Сначала открой вкладку «Намаз» и один раз определи расписание по GPS. Затем включи уведомления.';return;}
-  const latitude=Number(db.coords.lat),longitude=Number(db.coords.lon);
-  stage='проверка расписания внутри приложения';
-  const prayerTimes=db.prayerTimes;
-  if(!prayerTimes||!/^\d{2}:\d{2}$/.test(String(prayerTimes.Fajr||''))||!/^\d{2}:\d{2}$/.test(String(prayerTimes.Maghrib||''))){
-   throw new Error('Сначала загрузи расписание во вкладке «Намаз». Не найдены времена Фаджра и Магриба.');
+  if(!db.coords||!Number.isFinite(Number(db.coords.lat))||!Number.isFinite(Number(db.coords.lon))){
+   stage='определение местоположения';
+   if(!navigator.geolocation)throw new Error('Браузер не предоставляет доступ к геолокации.');
+   status.textContent='Определяем местоположение для расчёта времени намазов…';
+   const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:20000,maximumAge:3600000}));
+   await loadPrayer(position.coords.latitude,position.coords.longitude);
   }
+  let latitude=Number(db.coords?.lat),longitude=Number(db.coords?.lon);
+  if(!Number.isFinite(latitude)||!Number.isFinite(longitude))throw new Error('Не удалось сохранить координаты. Разреши доступ к геолокации и повтори попытку.');
+  stage='проверка расписания внутри приложения';
   const now=new Date(),todayKey=String(now.getDate()).padStart(2,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+now.getFullYear();
-  if(db.prayerDate!==todayKey)throw new Error('Расписание намазов устарело. Открой вкладку «Намаз» и обнови расписание, затем включи уведомления.');
+  if(db.prayerDate!==todayKey){status.textContent='Обновляем расписание намазов для сохранённого местоположения…';await loadPrayer(latitude,longitude);}
+  const prayerTimes=db.prayerTimes;
+  if(!prayerTimes||!/^\d{2}:\d{2}$/.test(String(prayerTimes.Fajr||''))||!/^\d{2}:\d{2}$/.test(String(prayerTimes.Maghrib||''))||db.prayerDate!==todayKey){
+   throw new Error('Не удалось получить актуальное расписание. Проверь интернет и доступ к геолокации во вкладке «Намаз».');
+  }
   const prayerDate=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
   stage='разрешение уведомлений';status.textContent='Запрашиваем разрешение на уведомления…';
   const permission=await Notification.requestPermission();
