@@ -263,7 +263,7 @@ let currentPage='home', cloudClient=null, cloudUser=null, tasbihId=null, lastRem
 function periodKey(){let d=new Date(),[h,m]=String(db.maghrib||'18:00').split(':').map(Number);if(d.getHours()*60+d.getMinutes()<h*60+m)d.setDate(d.getDate()-1);return d.toLocaleDateString('en-CA')}
 function getCount(x){return Number(x.counts?.[periodKey()]||0)}
 function pct(x){return Math.min(100,Math.round(getCount(x)/Math.max(1,x.target)*100))}
-const COMMUNITY_STATS_URL=PUSH_PROJECT_URL+'/rest/v1/rpc/';
+const COMMUNITY_STATS_URL='https://npuzokbkpkabsccxazkq.supabase.co/rest/v1/rpc/';
 function getCommunityInstallationId(){let id=localStorage.getItem('mzp_community_installation');if(!id){id=crypto.randomUUID();localStorage.setItem('mzp_community_installation',id)}return id}
 function recordCommunityActivity(eventType,amount=1){try{fetch(COMMUNITY_STATS_URL+'record_community_activity',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY,'Prefer':'return=minimal'},body:JSON.stringify({p_installation_id:getCommunityInstallationId(),p_event_type:eventType,p_amount:amount})}).catch(()=>{})}catch(_){}}
 let communityStatsLoading=false;
