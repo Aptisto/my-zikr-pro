@@ -159,8 +159,8 @@ input:focus, select:focus, textarea:focus {
 <header class="hero"><div class="shell" style="padding:0">
 <div class="top"><button class="menuToggle" id="menuOpen" aria-label="Открыть меню" aria-expanded="false">☰</button><div class="grow"><div class="brand">Мой Зикр Pro</div><div class="sub">Твой личный помощник в поминании Аллаха</div></div><div class="moon">☾</div></div>
 <div class="dateLine" id="dayLabel">Текущий день зикра</div>
-<div class="metrics"><div class="metric"><b id="totalMetric">0</b><span>Повторений сегодня</span></div><div class="metric"><b id="zikrMetric">0</b><span>Моих зикров</span></div><div class="metric"><b id="streakMetric">0</b><span>Дней активности</span></div></div>
-<div class="heroProgress"><i id="overallProgress"></i></div><div class="heroFoot"><span id="goalText">Цели выполнены: 0</span><span id="percentageText">0%</span></div>
+<div class="metrics"><div class="metric"><b id="totalMetric">—</b><span>Зикров за 24 часа</span></div><div class="metric"><b id="zikrMetric">—</b><span>Азкаров прочитано</span></div><div class="metric"><b id="streakMetric">—</b><span>Участников</span></div></div>
+<div class="heroFoot" style="justify-content:flex-start"><span id="communityUpdated">Общая статистика сообщества · последние 24 часа</span></div>
 </div></header>
 <div class="drawerBackdrop" id="drawerBackdrop"></div><aside class="drawer" id="drawer" aria-label="Меню приложения" aria-hidden="true"><div class="drawerHead"><b class="drawerTitle">Разделы</b><button class="btn" id="menuClose" aria-label="Закрыть меню">✕</button></div><nav class="nav" aria-label="Основная навигация"><button class="active" data-page="home">Главная</button><button data-page="adhkar">Азкары</button><button data-page="tasbih">Тасбих</button><button data-page="tasks">Задачи</button><button data-page="stats">Статистика</button><button data-page="settings">Настройки</button></nav></aside>
 <main class="shell">
@@ -263,13 +263,18 @@ let currentPage='home', cloudClient=null, cloudUser=null, tasbihId=null, lastRem
 function periodKey(){let d=new Date(),[h,m]=String(db.maghrib||'18:00').split(':').map(Number);if(d.getHours()*60+d.getMinutes()<h*60+m)d.setDate(d.getDate()-1);return d.toLocaleDateString('en-CA')}
 function getCount(x){return Number(x.counts?.[periodKey()]||0)}
 function pct(x){return Math.min(100,Math.round(getCount(x)/Math.max(1,x.target)*100))}
+const COMMUNITY_STATS_URL=PUSH_PROJECT_URL+'/rest/v1/rpc/';
+function getCommunityInstallationId(){let id=localStorage.getItem('mzp_community_installation');if(!id){id=crypto.randomUUID();localStorage.setItem('mzp_community_installation',id)}return id}
+function recordCommunityActivity(eventType,amount=1){try{fetch(COMMUNITY_STATS_URL+'record_community_activity',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY,'Prefer':'return=minimal'},body:JSON.stringify({p_installation_id:getCommunityInstallationId(),p_event_type:eventType,p_amount:amount})}).catch(()=>{})}catch(_){}}
+let communityStatsLoading=false;
+async function loadCommunityStats(){if(communityStatsLoading)return;communityStatsLoading=true;try{const response=await fetch(COMMUNITY_STATS_URL+'get_community_stats',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},body:'{}'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();$('totalMetric').textContent=Number(data.zikr_repeats||0).toLocaleString('ru-RU');$('zikrMetric').textContent=Number(data.azkar_completed||0).toLocaleString('ru-RU');$('streakMetric').textContent=Number(data.active_users||0).toLocaleString('ru-RU');$('communityUpdated').textContent='Общая статистика · обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}catch(error){$('communityUpdated').textContent='Не удалось загрузить общую статистику. Проверь подключение к интернету.';}finally{communityStatsLoading=false}}
 function persist(renderNow=true){localStorage.setItem('moyZikrPro',JSON.stringify(db));if(renderNow)render()}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function syncDailyHistory(k=periodKey()){db.history=db.history||{};db.history[k]=db.items.reduce((sum,item)=>sum+(Number(item.counts?.[k])||0),0)}
 function addToHistory(n){let k=periodKey();syncDailyHistory(k);if(n>0&&db.lastActive!==k){let y=new Date();y.setDate(y.getDate()-1);let yesterday=y.toLocaleDateString('en-CA');db.streak=db.lastActive===yesterday?(db.streak||0)+1:1;db.lastActive=k}}
 function currentZikr(){return db.items.find(z=>getCount(z)<z.target)||null}
-function changeCount(id,n){let x=db.items.find(z=>String(z.id)===String(id));if(!x)return;let amount=Number(n)||0;if(amount>0&&currentZikr()?.id!==x.id){toast("Сначала заверши предыдущий зикр");return}let k=periodKey();x.counts=x.counts||{};let old=Number(x.counts[k])||0,next=Math.max(0,old+amount),actual=next-old;x.counts[k]=next;syncDailyHistory(k);if(actual>0)addToHistory(actual);persist();if(actual>0&&navigator.vibrate)navigator.vibrate(12);if(amount<0&&actual===0)toast("Счётчик уже равен нулю")}
+function changeCount(id,n){let x=db.items.find(z=>String(z.id)===String(id));if(!x)return;let amount=Number(n)||0;if(amount>0&&currentZikr()?.id!==x.id){toast("Сначала заверши предыдущий зикр");return}let k=periodKey();x.counts=x.counts||{};let old=Number(x.counts[k])||0,next=Math.max(0,old+amount),actual=next-old;x.counts[k]=next;syncDailyHistory(k);if(actual>0){addToHistory(actual);recordCommunityActivity('zikr_repeat',actual)}persist();if(actual>0&&navigator.vibrate)navigator.vibrate(12);if(amount<0&&actual===0)toast("Счётчик уже равен нулю")}
 function deleteZikr(id){if(!confirm('Удалить этот зикр и его счётчики?'))return;db.items=db.items.filter(x=>x.id!==id);if(tasbihId===id)tasbihId=db.items[0]?.id||null;persist()}
 function zikrCard(x){let done=getCount(x)>=x.target,current=currentZikr()?.id===x.id,state=done?'is-done':current?'is-current':'is-waiting';return `<article class="zikrCard ${state}"><div class="row"><b class="name">${esc(x.name)}</b><span class="pill">${pct(x)}%</span></div>${x.arabic?`<div class="arabic" dir="rtl">${esc(x.arabic)}</div>`:''}${x.translation?`<div class="desc">${esc(x.translation)}</div>`:''}<div class="row" style="margin-top:8px"><b class="count">${getCount(x)}</b><span class="small">цель: ${x.target}</span></div><div class="bar"><i style="width:${pct(x)}%"></i></div><div class="actions"><button class="btn round" aria-label="Убавить" onclick="changeCount(${x.id},-1)">−</button><button class="btn primary grow" ${current?`onclick="changeCount(${x.id},1)"`:'disabled title="Сначала заверши предыдущий зикр"'}>${done?'Завершён':current?'＋ Зикр':'Ожидает очереди'}</button><button class="btn" ${current?`onclick="changeCount(${x.id},10)"`:'disabled'}>+10</button><button class="btn outline" aria-label="Настроить" onclick="editZikr(${x.id})">⋯</button></div></article>`}
 
@@ -320,7 +325,7 @@ const BUILTIN_ADHKAR = {
 let activeAdhkarTab='morning';
 db.adhkarCounts=db.adhkarCounts||{};
 function getAdhkarCount(item){return Number(db.adhkarCounts[periodKey()]?.[item.id]||0)}
-function setAdhkarCount(id,value){let k=periodKey();db.adhkarCounts[k]=db.adhkarCounts[k]||{};let item=BUILTIN_ADHKAR[activeAdhkarTab].find(x=>x.id===id);if(!item)return;db.adhkarCounts[k][id]=Math.max(0,Math.min(item.target,Number(value)||0));persist()}
+function setAdhkarCount(id,value){let k=periodKey();db.adhkarCounts[k]=db.adhkarCounts[k]||{};let item=BUILTIN_ADHKAR[activeAdhkarTab].find(x=>x.id===id);if(!item)return;let old=Number(db.adhkarCounts[k][id]||0),next=Math.max(0,Math.min(item.target,Number(value)||0));db.adhkarCounts[k][id]=next;if(old<item.target&&next>=item.target)recordCommunityActivity('azkar_complete',1);persist()}
 function changeAdhkar(id,delta){let item=BUILTIN_ADHKAR[activeAdhkarTab].find(x=>x.id===id);if(item)setAdhkarCount(id,getAdhkarCount(item)+delta)}
 function markAdhkar(id,checked){let item=BUILTIN_ADHKAR[activeAdhkarTab].find(x=>x.id===id);if(item)setAdhkarCount(id,checked?item.target:0)}
 function setAdhkarTab(tab){activeAdhkarTab=tab;renderAdhkar()}
@@ -335,7 +340,7 @@ function renderAdhkar(){
  $('adhkarItems').innerHTML=builtinHtml+customHtml;
 }
 function render(){let k=periodKey();syncDailyHistory(k);let all=db.items,done=all.filter(x=>getCount(x)>=x.target).length,avg=all.length?all.reduce((a,x)=>a+pct(x),0)/all.length:0,total=Number(db.history[k])||0;
-$('totalMetric').textContent=total;$('zikrMetric').textContent=all.length;$('streakMetric').textContent=db.streak||0;$('overallProgress').style.width=avg+'%';$('goalText').textContent=`Цели выполнены: ${done} из ${all.length}`;$('percentageText').textContent=Math.round(avg)+'%';$('dayLabel').textContent='Текущий период: '+new Date(k+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+$('dayLabel').textContent='Статистика сообщества за последние 24 часа';
 let f=$('filter').value,filtered=all.filter(x=>f==='all'||(f==='active'&&getCount(x)<x.target)||(f==='done'&&getCount(x)>=x.target));$('zikrList').innerHTML=filtered.length?filtered.map(zikrCard).join(''):'<div class="empty small">Здесь пока пусто. Добавь свой первый зикр.</div>';
 renderAdhkar();
 let todays=db.tasks.filter(t=>t.days.includes(new Date().getDay()));$('taskList').innerHTML=todays.length?todays.map(t=>`<div class="taskRow"><input type="checkbox" ${t.done===k?'checked':''} onchange="toggleTask(${t.id},this.checked)"><span class="grow">${esc(t.name)}</span><button class="btn danger" onclick="deleteTask(${t.id})">×</button></div>`).join(''):'<p class="small">На сегодня задач нет.</p>';$('taskProgress').textContent=`${todays.filter(t=>t.done===k).length} / ${todays.length}`;
@@ -474,6 +479,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     .catch(() => $('offlineStatus').textContent = 'Не удалось включить офлайн-режим и автообновление');
 }
 render();
+loadCommunityStats();
+setInterval(loadCommunityStats,60000);
 const requestedAzkar=new URLSearchParams(location.search).get('azkar');
 if(requestedAzkar==='morning'||requestedAzkar==='evening'){navigate('adhkar');setAdhkarTab(requestedAzkar)}
 setInterval(()=>{let k=periodKey();if(k!==window.__period){window.__period=k;render()}},15000);window.__period=periodKey();
