@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#155b43"/><stop offset="1" stop-color="#082f25"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e6ad"/><stop offset="1" stop-color="#cba85d"/></linearGradient></defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<circle cx="256" cy="250" r="151" fill="none" stroke="#ffffff" stroke-opacity=".10" stroke-width="2"/>
-<path d="M321 91c-89 20-151 99-151 190 0 105 85 190 190 190 24 0 47-5 68-13-31 31-74 50-121 50-96 0-174-78-174-174 0-110 83-202 188-243z" fill="url(#gold)"/>
-<g fill="#f8e6ad"><circle cx="373" cy="119" r="9"/><circle cx="404" cy="151" r="7"/><circle cx="425" cy="191" r="6"/></g>
-<path d="M256 165v174M169 252h174" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/>
-<circle cx="256" cy="252" r="12" fill="#fff" fill-opacity=".92"/>
+<rect width="512" height="512" rx="112" fill="#F4F1E8"/>
+<path d="M104 390V238c0-12 10-22 22-22h260c12 0 22 10 22 22v152" fill="#DCEFEA"/>
+<path d="M146 390V256h220v134" fill="#F9F8F3"/>
+<path d="M208 390V290c0-26 21-47 48-47s48 21 48 47v100" fill="#5FAE9C"/>
+<path d="M256 84c-9 24-23 42-43 55 18 2 32 12 43 29 11-17 25-27 43-29-20-13-34-31-43-55Z" fill="#D2AA65"/>
+<path d="M256 150v38M128 216l128-68 128 68" fill="none" stroke="#438F80" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M94 390h324" stroke="#438F80" stroke-width="15" stroke-linecap="round"/>
+<circle cx="256" cy="214" r="9" fill="#D2AA65"/>
 </svg>
