@@ -198,6 +198,30 @@ input:focus, select:focus, textarea:focus {
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+
+// iOS Safari: suppress double-tap zoom on page areas while preserving
+// scrolling, pinch zoom, and native clicks on interactive controls.
+(function(){
+  let lastTap=0, multiTouch=false;
+  document.addEventListener('touchstart',e=>{
+    if(e.touches && e.touches.length>1) multiTouch=true;
+  },{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(multiTouch){
+      if(!e.touches || e.touches.length===0) multiTouch=false;
+      lastTap=0;
+      return;
+    }
+    const target=e.target;
+    if(target && target.closest && target.closest('button,a,input,select,textarea,[role="button"],label')) {
+      lastTap=0;
+      return;
+    }
+    const now=Date.now();
+    if(now-lastTap<320 && e.cancelable) e.preventDefault();
+    lastTap=now;
+  },{passive:false});
+})();
 const dayNames=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
 const todayKey=()=>new Date().toLocaleDateString('en-CA');
 const defaults=[
@@ -232,7 +256,7 @@ function currentZikr(){return db.items.find(z=>getCount(z)<z.target)||null}
 function changeCount(id,n){let x=db.items.find(z=>String(z.id)===String(id));if(!x)return;let amount=Number(n)||0;if(amount>0&&currentZikr()?.id!==x.id){toast("Сначала заверши предыдущий зикр");return}let k=periodKey();x.counts=x.counts||{};let old=Number(x.counts[k])||0,next=Math.max(0,old+amount),actual=next-old;x.counts[k]=next;syncDailyHistory(k);if(actual>0)addToHistory(actual);persist();if(actual>0&&navigator.vibrate)navigator.vibrate(12);if(amount<0&&actual===0)toast("Счётчик уже равен нулю")}
 function deleteZikr(id){if(!confirm('Удалить этот зикр и его счётчики?'))return;db.items=db.items.filter(x=>x.id!==id);if(tasbihId===id)tasbihId=db.items[0]?.id||null;persist()}
 function zikrCard(x){let done=getCount(x)>=x.target,current=currentZikr()?.id===x.id,state=done?'is-done':current?'is-current':'is-waiting';return `<article class="zikrCard ${state}"><div class="row"><b class="name">${esc(x.name)}</b><span class="pill">${pct(x)}%</span></div>${x.arabic?`<div class="arabic" dir="rtl">${esc(x.arabic)}</div>`:''}${x.translation?`<div class="desc">${esc(x.translation)}</div>`:''}<div class="row" style="margin-top:8px"><b class="count">${getCount(x)}</b><span class="small">цель: ${x.target}</span></div><div class="bar"><i style="width:${pct(x)}%"></i></div><div class="actions"><button class="btn round" aria-label="Убавить" onclick="changeCount(${x.id},-1)">−</button><button class="btn primary grow" ${current?`onclick="changeCount(${x.id},1)"`:'disabled title="Сначала заверши предыдущий зикр"'}>${done?'Завершён':current?'＋ Зикр':'Ожидает очереди'}</button><button class="btn" ${current?`onclick="changeCount(${x.id},10)"`:'disabled'}>+10</button><button class="btn outline" aria-label="Настроить" onclick="editZikr(${x.id})">⋯</button></div></article>`}
-function render(){let k=periodKey(),all=db.items,done=all.filter(x=>getCount(x)>=x.target).length,avg=all.length?all.reduce((a,x)=>a+pct(x),0)/all.length:0,total=db.history[k]||0;
+function render(){let k=periodKey();syncDailyHistory(k);let all=db.items,done=all.filter(x=>getCount(x)>=x.target).length,avg=all.length?all.reduce((a,x)=>a+pct(x),0)/all.length:0,total=Number(db.history[k])||0;
 $('totalMetric').textContent=total;$('zikrMetric').textContent=all.length;$('streakMetric').textContent=db.streak||0;$('overallProgress').style.width=avg+'%';$('goalText').textContent=`Цели выполнены: ${done} из ${all.length}`;$('percentageText').textContent=Math.round(avg)+'%';$('dayLabel').textContent='Текущий период: '+new Date(k+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
 let f=$('filter').value,filtered=all.filter(x=>f==='all'||(f==='active'&&getCount(x)<x.target)||(f==='done'&&getCount(x)>=x.target));$('zikrList').innerHTML=filtered.length?filtered.map(zikrCard).join(''):'<div class="empty small">Здесь пока пусто. Добавь свой первый зикр.</div>';
 for(let g of ['morning','evening']){let a=all.filter(x=>x.group===g);$(g+'List').innerHTML=a.length?a.map(zikrCard).join(''):'<p class="small">Пока нет зикров в этом списке.</p>';$((g==='morning'?'morningProgress':'eveningProgress')).textContent=`${a.filter(x=>getCount(x)>=x.target).length} / ${a.length} целей`;}
