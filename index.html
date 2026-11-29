@@ -568,6 +568,19 @@ html:not([data-current-page="home"]) .hero .brandRow{margin-bottom:0}
  html[data-current-page="home"] .hero .heroFoot{max-width:900px;margin-left:auto;margin-right:auto}
 }
 
+
+.appModal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:22px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease}
+.appModal.visible{opacity:1;visibility:visible;pointer-events:auto}
+.appModalBackdrop{position:absolute;inset:0;background:rgba(15,25,20,.48);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.appModalPanel{position:relative;width:min(100%,360px);padding:25px 22px 20px;border:1px solid var(--line);border-radius:24px;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.2);text-align:center;transform:translateY(10px) scale(.98);transition:transform .2s cubic-bezier(.2,.75,.25,1)}
+.appModal.visible .appModalPanel{transform:translateY(0) scale(1)}
+.appModalMark{width:48px;height:48px;margin:0 auto 13px;border-radius:16px;display:grid;place-items:center;background:var(--greenSoft);color:var(--green);font-size:25px;font-weight:700}
+.appModalPanel h3{margin:0;font-size:19px;letter-spacing:-.4px}
+.appModalPanel p{margin:9px 0 21px;color:var(--muted);font-size:13px;line-height:1.55}
+.appModalActions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.appModalActions .btn{min-height:45px;border-radius:13px}
+.appModalActions .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+@media(prefers-reduced-motion:reduce){.appModal,.appModalPanel{transition:none}}
 </style></head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -628,7 +641,7 @@ html:not([data-current-page="home"]) .hero .brandRow{margin-bottom:0}
 </div></section>
 <footer class="small">Мой Зикр Pro · Личные данные хранятся под твоим контролем</footer>
 </main>
-<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="home" class="active"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.8 10.8 12 4l8.2 6.8v9H4z"/><path d="M9 19.8v-6h6v6"/></svg></span><span>Главная</span></button><button type="button" data-page="adhkar"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2 14.2 8l5 1.8-5 2.2-2.2 5-2.2-5-5-2.2 5-1.8z"/><path d="m12 17 1.5 2.2L12 21l-1.5-1.8z"/></svg></span><span>Азкары</span></button><button type="button" data-page="tasbih"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.1"/><path d="M12 2v2M12 20v2"/></svg></span><span>Тасбих</span></button><button type="button" data-page="settings"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5v2M12 18.5v2M3.5 12h2m13 0h2M6 6l1.5 1.5m9 9L18 18m0-12-1.5 1.5m-9 9L6 18"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.8"/></svg></span><span>Настройки</span></button></nav></div><div class="toast" id="toast"></div>
+<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="home" class="active"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.8 10.8 12 4l8.2 6.8v9H4z"/><path d="M9 19.8v-6h6v6"/></svg></span><span>Главная</span></button><button type="button" data-page="adhkar"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2 14.2 8l5 1.8-5 2.2-2.2 5-2.2-5-5-2.2 5-1.8z"/><path d="m12 17 1.5 2.2L12 21l-1.5-1.8z"/></svg></span><span>Азкары</span></button><button type="button" data-page="tasbih"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.1"/><path d="M12 2v2M12 20v2"/></svg></span><span>Тасбих</span></button><button type="button" data-page="settings"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5v2M12 18.5v2M3.5 12h2m13 0h2M6 6l1.5 1.5m9 9L18 18m0-12-1.5 1.5m-9 9L6 18"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.8"/></svg></span><span>Настройки</span></button></nav></div><div class="appModal" id="tasbihResetModal" aria-hidden="true"><div class="appModalBackdrop"></div><section class="appModalPanel" role="dialog" aria-modal="true" aria-labelledby="tasbihResetTitle" aria-describedby="tasbihResetDescription"><div class="appModalMark" aria-hidden="true"><span>↻</span></div><h3 id="tasbihResetTitle">Сбросить счётчик?</h3><p id="tasbihResetDescription">Текущее значение свободного тасбиха будет обнулено.</p><div class="appModalActions"><button class="btn" id="cancelTasbihReset" type="button">Отмена</button><button class="btn primary" id="confirmTasbihReset" type="button">Сбросить</button></div></section></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
@@ -841,7 +854,14 @@ $('tapButton').onclick=()=>{freeTasbihCount++;localStorage.setItem('mzp_free_tas
 function openAdd(){navigate('home');$('addForm').classList.remove('hidden');$('fName').focus()}
 $('addBtn').onclick=()=>openAdd();$('cancelZikr').onclick=()=>$('addForm').classList.add('hidden');
 $('saveZikr').onclick=()=>{let name=$('fName').value.trim(),target=Math.floor(Number($('fTarget').value));if(!name||!Number.isFinite(target)||target<1){toast('Укажи название и цель больше нуля');return}db.items.push({id:db.nextId++,name,arabic:$('fArabic').value.trim(),translation:$('fTrans').value.trim(),target,group:$('fGroup').value,counts:{}});['fName','fArabic','fTrans'].forEach(id=>$(id).value='');$('fTarget').value=99;$('addForm').classList.add('hidden');persist();toast('Зикр добавлен')};
-$('filter').onchange=render;$('resetTap').onclick=()=>{if(confirm('Сбросить свободный счётчик?')){freeTasbihCount=0;localStorage.setItem('mzp_free_tasbih_count','0');renderTasbih();toast('Счётчик обнулён')}};
+$('filter').onchange=render;
+function openTasbihReset(){const modal=$('tasbihResetModal');modal.classList.add('visible');modal.setAttribute('aria-hidden','false');$('cancelTasbihReset').focus()}
+function closeTasbihReset(){const modal=$('tasbihResetModal');modal.classList.remove('visible');modal.setAttribute('aria-hidden','true');$('resetTap').focus()}
+$('resetTap').onclick=openTasbihReset;
+$('cancelTasbihReset').onclick=closeTasbihReset;
+$('confirmTasbihReset').onclick=()=>{freeTasbihCount=0;localStorage.setItem('mzp_free_tasbih_count','0');renderTasbih();closeTasbihReset();toast('Счётчик обнулён')};
+$('tasbihResetModal').addEventListener('click',event=>{if(event.target===$('tasbihResetModal'))closeTasbihReset()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('tasbihResetModal').classList.contains('visible'))closeTasbihReset()});
 function editZikr(id){let x=db.items.find(z=>z.id===id);if(!x)return;let name=prompt('Название зикра',x.name);if(name===null)return;let target=prompt('Цель повторений',x.target);if(target===null)return;let group=prompt('Раздел: custom, morning или evening',x.group);if(group===null)return;let n=Number(target);if(!name.trim()||!Number.isInteger(n)||n<1||!['custom','morning','evening'].includes(group)){toast('Проверь введённые значения');return}x.name=name.trim();x.target=n;x.group=group;persist()}
 $('saveMaghrib').onclick=()=>{db.maghrib=$('maghribTime').value||'18:00';persist();toast('Время Магриба сохранено')};
 $('calcMethod').onchange=e=>{db.method=Number(e.target.value);persist(false)};
