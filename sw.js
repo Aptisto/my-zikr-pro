@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moy-zikr-pro-v9';
+const CACHE_NAME = 'moy-zikr-pro-v10';
 const CORE_ASSETS = [
   './',
   './index.html',
