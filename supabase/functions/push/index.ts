@@ -121,7 +121,15 @@ Deno.serve(async (req) => {
     }
     return json({ ok: true, checked: rows?.length ?? 0, sent, failed });
   } catch (error) {
-    console.error(error);
-    return json({ error: String(error) }, 500);
+    console.error("Push function error:", error);
+    const detail = error && typeof error === "object"
+      ? {
+          message: String(error.message ?? "Unknown error"),
+          code: error.code ?? null,
+          details: error.details ?? null,
+          hint: error.hint ?? null,
+        }
+      : { message: String(error) };
+    return json({ error: detail }, 500);
   }
 });
