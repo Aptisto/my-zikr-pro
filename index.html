@@ -622,7 +622,7 @@ html:not([data-current-page="home"]) .hero .brandRow{margin-bottom:0}
 <section id="page-settings" class="page">
 <h2>Настройки приложения</h2><div class="settingsGrid">
 <div class="card"><div class="row"><b>Оформление</b><select id="themeSelect" style="width:auto;margin:0"><option value="light">Светлая тема</option><option value="dark">Тёмная тема</option><option value="system">Как на устройстве</option></select></div></div>
-<div class="card"><b>Звуки приложения</b><p class="small">Мягкие короткие сигналы для нажатий, этапов зикра и завершения азкаров.</p><div class="settingLine row"><label for="soundEnabled" style="margin:0">Звуковые эффекты</label><input id="soundEnabled" type="checkbox" style="width:22px;height:22px;margin:0;accent-color:var(--green)"></div><label for="soundVolume">Громкость</label><input id="soundVolume" type="range" min="0" max="100" step="5" value="35"><div class="row"><span class="small" id="soundVolumeLabel">35%</span><button class="btn soft" id="soundTest" type="button">Проверить звук</button></div><div class="small" id="soundStatus">Настройки звука сохраняются на этом устройстве.</div></div>
+<div class="card"><b>Звук и вибрация</b><p class="small">Мягкая обратная связь при нажатиях, этапах зикра и завершении азкаров.</p><div class="settingLine row"><label for="soundEnabled" style="margin:0">Звуковые эффекты</label><input id="soundEnabled" type="checkbox" style="width:22px;height:22px;margin:0;accent-color:var(--green)"></div><div class="settingLine row"><label for="vibrationEnabled" style="margin:0">Вибрация</label><input id="vibrationEnabled" type="checkbox" style="width:22px;height:22px;margin:0;accent-color:var(--green)"></div><label for="soundVolume">Громкость звука</label><input id="soundVolume" type="range" min="0" max="100" step="5" value="35"><div class="row"><span class="small" id="soundVolumeLabel">35%</span><button class="btn soft" id="soundTest" type="button">Проверить</button></div><div class="small" id="soundStatus">Настройки звука и вибрации сохраняются на этом устройстве.</div></div>
 <div class="card"><b>Начало нового дня</b><p class="small">Дневной период переключается после времени Магриба. Можно указать время вручную или загрузить расчётное расписание молитв. Сверяй время с календарём своей мечети.</p><label for="maghribTime">Время Магриба</label><input id="maghribTime" type="time"><div class="actions"><button class="btn primary grow" id="saveMaghrib">Сохранить время</button><button class="btn soft grow" id="locatePrayer">Определить по GPS</button></div><label for="calcMethod">Метод расчёта времени молитв</label><select id="calcMethod"><option value="3">Мусульманская мировая лига</option><option value="2">ISNA</option><option value="4">Умм аль-Кура, Мекка</option><option value="5">Египетское управление</option><option value="1">Карачи</option><option value="99">Пользовательская настройка / API</option></select><div class="small" id="prayerStatus">Местоположение не задано.</div></div>
 <div class="card"><b>Автоматические уведомления</b><p class="small">Приложение будет отправлять напоминание об утренних азкарах во время Фаджра и о вечерних — во время Магриба. Время рассчитывается по местоположению этого устройства. Настраивать часы и дни не нужно.</p><button class="btn primary" id="enableReminders" style="width:100%">Включить / переподключить уведомления</button><button class="btn" id="disableReminders" style="width:100%;margin-top:8px">Отключить уведомления</button><div class="small" id="reminderStatus">Для работы нужны разрешение на уведомления и доступ к местоположению.</div><p class="small">На iPhone/iPad установи приложение на экран «Домой» через Safari. Поддержка Web Push — iOS/iPadOS 16.4 и новее.</p></div>
 </div>
@@ -718,10 +718,17 @@ try{
 
 let currentPage='home', cloudClient=null, cloudUser=null, lastReminderDate=null, freeTasbihCount=Math.max(0,Number(localStorage.getItem('mzp_free_tasbih_count'))||0);
 
-/* Мягкие синтезированные звуковые эффекты. Аудио запускается только после действия пользователя. */
+/* Мягкие синтезированные звуковые эффекты и тактильная обратная связь. */
 db.soundEnabled=typeof db.soundEnabled==='boolean'?db.soundEnabled:true;
+db.vibrationEnabled=typeof db.vibrationEnabled==='boolean'?db.vibrationEnabled:true;
 db.soundVolume=Number.isFinite(Number(db.soundVolume))?Math.max(0,Math.min(1,Number(db.soundVolume))):0.35;
 let mzpAudioContext=null;
+$('soundEnabled').checked=db.soundEnabled!==false;$('vibrationEnabled').checked=db.vibrationEnabled!==false;$('soundVolume').value=Math.round(db.soundVolume*100);$('soundVolumeLabel').textContent=Math.round(db.soundVolume*100)+'%';
+function playAppVibration(kind='tap'){
+ if(db.vibrationEnabled===false||!navigator.vibrate)return;
+ const patterns={tap:10,milestone33:[14,28,14],milestone66:[18,35,18],zikrComplete:[28,45,28,45,55],azkarComplete:[22,35,22,35,22,35,65]};
+ try{navigator.vibrate(patterns[kind]||patterns.tap)}catch(_){}
+}
 function playAppSound(kind){
  if(db.soundEnabled===false||db.soundVolume<=0)return;
  try{
@@ -735,10 +742,11 @@ function playAppSound(kind){
   if(kind!=='tap')window.__mzpSpecialSoundClick=true;
  }catch(error){console.warn('Sound playback unavailable',error)}
 }
-document.addEventListener('click',event=>{const button=event.target&&event.target.closest?event.target.closest('button'):null;if(!button||button.disabled)return;if(window.__mzpSpecialSoundClick){window.__mzpSpecialSoundClick=false;return}playAppSound('tap')});
-$('soundEnabled').onchange=event=>{db.soundEnabled=!!event.target.checked;persist(false);$('soundStatus').textContent=db.soundEnabled?'Звуки включены.':'Звуки выключены.';if(db.soundEnabled)playAppSound('tap')};
+document.addEventListener('click',event=>{const button=event.target&&event.target.closest?event.target.closest('button'):null;if(!button||button.disabled)return;if(window.__mzpSpecialSoundClick){window.__mzpSpecialSoundClick=false;return}playAppSound('tap');playAppVibration('tap')});
+$('soundEnabled').onchange=event=>{db.soundEnabled=!!event.target.checked;persist(false);$('soundStatus').textContent=db.soundEnabled?'Звук включён.':'Звук выключен.';if(db.soundEnabled)playAppSound('tap')};
+$('vibrationEnabled').onchange=event=>{db.vibrationEnabled=!!event.target.checked;persist(false);$('soundStatus').textContent=db.vibrationEnabled?'Вибрация включена.':'Вибрация выключена.';if(db.vibrationEnabled)playAppVibration('tap')};
 $('soundVolume').oninput=event=>{db.soundVolume=Math.max(0,Math.min(1,Number(event.target.value)/100));$('soundVolumeLabel').textContent=event.target.value+'%';persist(false)};
-$('soundTest').onclick=()=>{if(!db.soundEnabled){toast('Сначала включи звуки');return}playAppSound('zikrComplete')};
+$('soundTest').onclick=()=>{if(!db.soundEnabled&&!db.vibrationEnabled){toast('Включи звук или вибрацию');return}playAppSound('zikrComplete');playAppVibration('zikrComplete')};
 
 function periodKey(){return communityDateKey()}
 function getCount(x){return Number(x.counts?.[periodKey()]||0)}
@@ -775,7 +783,7 @@ function syncDailyHistory(k=periodKey()){db.history=db.history||{};db.history[k]
 function previousPeriodKey(k=periodKey()){let [year,month,day]=k.split('-').map(Number);return new Date(Date.UTC(year,month-1,day-1)).toISOString().slice(0,10)}
 function addToHistory(n){let k=periodKey();syncDailyHistory(k);if(n>0&&db.lastActive!==k){let yesterday=previousPeriodKey(k);db.streak=db.lastActive===yesterday?(db.streak||0)+1:1;db.lastActive=k}}
 function currentZikr(){return db.items.find(z=>getCount(z)<z.target)||null}
-function changeCount(id,n){let x=db.items.find(z=>String(z.id)===String(id));if(!x)return;let amount=Number(n)||0;if(amount>0&&currentZikr()?.id!==x.id){toast("Сначала заверши предыдущий зикр");return}let k=periodKey();x.counts=x.counts||{};let old=Number(x.counts[k])||0,next=Math.max(0,old+amount),actual=next-old;x.counts[k]=next;syncDailyHistory(k);if(actual>0){addToHistory(actual);recordCommunityActivity('zikr_repeat',actual);if(old<33&&next>=33)playAppSound('milestone33');if(old<66&&next>=66)playAppSound('milestone66');if(old<99&&next>=99)playAppSound('zikrComplete')}persist();if(actual>0&&navigator.vibrate)navigator.vibrate(12);if(amount<0&&actual===0)toast("Счётчик уже равен нулю")}
+function changeCount(id,n){let x=db.items.find(z=>String(z.id)===String(id));if(!x)return;let amount=Number(n)||0;if(amount>0&&currentZikr()?.id!==x.id){toast("Сначала заверши предыдущий зикр");return}let k=periodKey();x.counts=x.counts||{};let old=Number(x.counts[k])||0,next=Math.max(0,old+amount),actual=next-old;x.counts[k]=next;syncDailyHistory(k);if(actual>0){addToHistory(actual);recordCommunityActivity('zikr_repeat',actual);if(old<33&&next>=33){playAppSound('milestone33');playAppVibration('milestone33')}if(old<66&&next>=66){playAppSound('milestone66');playAppVibration('milestone66')}if(old<99&&next>=99){playAppSound('zikrComplete');playAppVibration('zikrComplete')}}persist();if(amount<0&&actual===0)toast("Счётчик уже равен нулю")}
 function deleteZikr(id){if(!confirm('Удалить этот зикр и его счётчики?'))return;db.items=db.items.filter(x=>x.id!==id);persist()}
 function zikrCard(x){let done=getCount(x)>=x.target,current=currentZikr()?.id===x.id,state=done?'is-done':current?'is-current':'is-waiting';return `<article class="zikrCard ${state}"><div class="row"><b class="name">${esc(x.name)}</b><span class="pill">${pct(x)}%</span></div>${x.arabic?`<div class="arabic" dir="rtl">${esc(x.arabic)}</div>`:''}${x.translation?`<div class="desc">${esc(x.translation)}</div>`:''}<div class="row" style="margin-top:8px"><b class="count">${getCount(x)}</b><span class="small">цель: ${x.target}</span></div><div class="bar"><i style="width:${pct(x)}%"></i></div><div class="zikrControls"><button class="btn" ${current?`onclick="changeCount(${x.id},-1)"`:'disabled'} aria-label="Убавить">−</button><button class="btn zikrPlus" ${current?`onclick="changeCount(${x.id},1)"`:'disabled title="Сначала заверши предыдущий зикр"'} aria-label="Добавить одно повторение">＋</button><button class="btn outline" aria-label="Настроить" onclick="editZikr(${x.id})">⋯</button></div></article>`}
 
@@ -826,7 +834,7 @@ const BUILTIN_ADHKAR = {
 let activeAdhkarTab='morning';
 db.adhkarCounts=db.adhkarCounts||{};
 function getAdhkarCount(item){return Number(db.adhkarCounts[periodKey()]?.[item.id]||0)}
-function setAdhkarCount(id,value){let k=periodKey(),items=BUILTIN_ADHKAR[activeAdhkarTab],wasComplete=items.every(x=>getAdhkarCount(x)>=x.target);db.adhkarCounts[k]=db.adhkarCounts[k]||{};let item=items.find(x=>x.id===id);if(!item)return;let old=Number(db.adhkarCounts[k][id]||0),next=Math.max(0,Math.min(item.target,Number(value)||0));db.adhkarCounts[k][id]=next;if(old<item.target&&next>=item.target)recordCommunityActivity('azkar_complete',1);let isComplete=items.every(x=>getAdhkarCount(x)>=x.target);if(!wasComplete&&isComplete)playAppSound('azkarComplete');persist()}
+function setAdhkarCount(id,value){let k=periodKey(),items=BUILTIN_ADHKAR[activeAdhkarTab],wasComplete=items.every(x=>getAdhkarCount(x)>=x.target);db.adhkarCounts[k]=db.adhkarCounts[k]||{};let item=items.find(x=>x.id===id);if(!item)return;let old=Number(db.adhkarCounts[k][id]||0),next=Math.max(0,Math.min(item.target,Number(value)||0));db.adhkarCounts[k][id]=next;if(old<item.target&&next>=item.target)recordCommunityActivity('azkar_complete',1);let isComplete=items.every(x=>getAdhkarCount(x)>=x.target);if(!wasComplete&&isComplete){playAppSound('azkarComplete');playAppVibration('azkarComplete')};persist()}
 function changeAdhkar(id,delta){let item=BUILTIN_ADHKAR[activeAdhkarTab].find(x=>x.id===id);if(item)setAdhkarCount(id,getAdhkarCount(item)+delta)}
 function markAdhkar(id,checked){let item=BUILTIN_ADHKAR[activeAdhkarTab].find(x=>x.id===id);if(item)setAdhkarCount(id,checked?item.target:0)}
 function setAdhkarTab(tab){activeAdhkarTab=tab;renderAdhkar()}
