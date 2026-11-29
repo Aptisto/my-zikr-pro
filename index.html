@@ -154,10 +154,70 @@ input:focus, select:focus, textarea:focus {
 .adhkarControls{display:flex;align-items:center;gap:8px;margin-top:12px}
 .adhkarControls .btn{min-width:42px}
 .adhkarSource{font-size:11px;color:var(--muted);margin-top:9px}
+
+/* Modern interface refresh — presentation only; storage and application logic remain unchanged */
+:root{--bg:#f4f6f4;--surface:#fff;--surface2:#eef2ef;--ink:#17231e;--muted:#78847d;--line:#e4eae6;--green:#176b4b;--green2:#25845e;--greenSoft:#e8f1eb;--shadow:0 12px 32px rgba(20,48,35,.055)}
+[data-theme=dark]{--bg:#0e1512;--surface:#17211c;--surface2:#202d26;--ink:#edf4ef;--muted:#9eada4;--line:#2b3b32;--green:#78bd96;--green2:#4c9c70;--greenSoft:#20392b;--shadow:0 12px 32px rgba(0,0,0,.22)}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom));letter-spacing:-.01em}
+.hero{padding:calc(14px + env(safe-area-inset-top)) 18px 14px;background:var(--bg);border:0}
+.hero .shell{max-width:920px}
+.brand{font-size:21px;letter-spacing:-.8px}
+.sub{font-size:11px}
+.menuToggle,.themeQuick{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-size:19px}
+.themeQuick{flex:none}
+.dateLine{margin-top:13px}
+.metrics{gap:9px;margin-top:12px}
+.metric{padding:12px 10px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+.metric b{font-size:20px;letter-spacing:-.5px}
+.metric span{font-size:10px;line-height:1.35;display:block;margin-top:3px}
+.heroFoot{margin-top:9px}
+.shell{max-width:920px;padding:17px}
+h2{font-size:21px;letter-spacing:-.55px;margin:17px 0 14px}
+h3{letter-spacing:-.25px}
+.card,.zikrCard,.empty{border-radius:20px;padding:16px;border-color:var(--line);box-shadow:var(--shadow);margin-bottom:13px}
+.zikrCard{padding:16px}
+.name{font-size:16px;letter-spacing:-.2px}
+.btn{border-radius:13px;padding:11px 14px;font-size:13px}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+[data-theme=dark] .btn.primary{background:#397c57;border-color:#397c57;color:#fff}
+.btn.primary:disabled{background:var(--surface2);border-color:var(--line);color:var(--muted)}
+.btn.round{width:42px;height:42px}
+input,select,textarea{border-radius:13px;padding:12px;background:var(--surface)}
+.bigCounter{border-radius:24px;padding:22px 16px;background:var(--surface);box-shadow:var(--shadow)}
+.tapCircle{border:7px solid var(--greenSoft);background:var(--green);color:#fff;box-shadow:0 10px 24px rgba(23,107,75,.14)}
+[data-theme=dark] .tapCircle{background:#397c57;border-color:#294b38}
+.zikrCard.is-current{border:1.5px solid var(--green);background:var(--greenSoft)}
+.zikrCard.is-current .pill{background:var(--green);color:#fff}
+.zikrCard.is-current .bar i{background:var(--green)}
+.bar{height:6px}
+.prayer{background:var(--surface);border-color:var(--line);border-radius:15px}
+.prayer.next{background:var(--greenSoft);border-color:var(--green)}
+.adhkarTabs button{border-radius:14px;padding:13px}
+.adhkarTabs button.active{background:var(--green);border-color:var(--green);color:#fff}
+.adhkarItem{border-radius:20px;padding:17px;box-shadow:var(--shadow)}
+.bottom{padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 92%,transparent);border-top:1px solid var(--line)}
+.bottomTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:650px;margin:auto}
+.bottomTabs button{min-width:0;border:0;border-radius:13px;background:transparent;color:var(--muted);padding:5px 2px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:700;line-height:1.2}
+.bottomTabs button.active{color:var(--green);background:var(--greenSoft)}
+[data-theme=dark] .bottomTabs button.active{color:#9bd3b1}
+.tabIcon{font-size:20px;line-height:1.2}
+#bottomAdd{display:none!important}
+.toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+.drawer{background:var(--surface)}
+.drawer .nav button{background:var(--surface);border-radius:14px}
+.drawer .nav button.active{background:var(--greenSoft);border-color:var(--green);color:var(--green)}
+[data-theme=dark] .drawer .nav button.active{color:#a7d8ba}
+@media(min-width:760px){
+ .hero .shell,.shell{max-width:1040px}
+ .bottomTabs{gap:12px}
+ .bottomTabs button{flex-direction:row;gap:8px;font-size:12px;padding:10px}
+ .tabIcon{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.page.active{animation:none}}
 </style></head>
 <body>
 <header class="hero"><div class="shell" style="padding:0">
-<div class="top"><button class="menuToggle" id="menuOpen" aria-label="Открыть меню" aria-expanded="false">☰</button><div class="grow"><div class="brand">Мой Зикр Pro</div><div class="sub">Твой личный помощник в поминании Аллаха</div></div><div class="moon">☾</div></div>
+<div class="top"><button class="menuToggle" id="menuOpen" aria-label="Открыть меню" aria-expanded="false">☰</button><div class="grow"><div class="brand">Мой Зикр Pro</div><div class="sub">Твой личный помощник в поминании Аллаха</div></div><button class="themeQuick" id="themeQuickToggle" type="button" aria-label="Переключить тему" title="Переключить тему">◐</button></div>
 <div class="dateLine" id="dayLabel">Текущий день зикра</div>
 <div class="metrics"><div class="metric"><b id="totalMetric">—</b><span>Зикров за 24 часа</span></div><div class="metric"><b id="zikrMetric">—</b><span>Азкаров прочитано</span></div><div class="metric"><b id="streakMetric">—</b><span>Участников</span></div></div>
 <div class="heroFoot" style="justify-content:flex-start"><span id="communityUpdated">Общая статистика сообщества · последние 24 часа</span></div>
@@ -209,7 +269,7 @@ input:focus, select:focus, textarea:focus {
 </section>
 <footer class="small">Мой Зикр Pro · Личные данные хранятся под твоим контролем</footer>
 </main>
-<div class="bottom"><button class="btn primary" id="bottomAdd">＋ Добавить зикр</button></div><div class="toast" id="toast"></div>
+<div class="bottom"><nav class="bottomTabs" aria-label="Быстрая навигация"><button type="button" data-page="home" class="active"><span class="tabIcon">⌂</span><span>Главная</span></button><button type="button" data-page="adhkar"><span class="tabIcon">۞</span><span>Азкары</span></button><button type="button" data-page="tasbih"><span class="tabIcon">◉</span><span>Тасбих</span></button><button type="button" data-page="stats"><span class="tabIcon">▥</span><span>Статистика</span></button></nav><button id="bottomAdd" type="button" aria-hidden="true" tabindex="-1">＋ Добавить зикр</button></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
@@ -353,8 +413,8 @@ function renderPrayer(){let p=db.prayerTimes;if(!p){$('prayerGrid').innerHTML='<
 function openMenu(){$('drawer').setAttribute('aria-hidden','false');$('menuOpen').setAttribute('aria-expanded','true');document.body.classList.add('menu-open')}
 function closeMenu(){$('drawer').setAttribute('aria-hidden','true');$('menuOpen').setAttribute('aria-expanded','false');document.body.classList.remove('menu-open')}
 $('menuOpen').addEventListener('click',openMenu);$('menuClose').addEventListener('click',closeMenu);$('drawerBackdrop').addEventListener('click',closeMenu);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
-function navigate(page){closeMenu();currentPage=page;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));$('bottomAdd').textContent=page==='tasbih'?'Перейти к зикрам':'＋ Добавить зикр'}
-document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+function navigate(page){closeMenu();currentPage=page;document.querySelectorAll('.nav button,.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));$('bottomAdd').textContent=page==='tasbih'?'Перейти к зикрам':'＋ Добавить зикр'}
+document.querySelectorAll('.nav button,.bottomTabs button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 function openAdd(){navigate('home');$('addForm').classList.remove('hidden');$('fName').focus()}
 $('addBtn').onclick=$('bottomAdd').onclick=()=>currentPage==='tasbih'?navigate('home'):openAdd();$('cancelZikr').onclick=()=>$('addForm').classList.add('hidden');
 $('saveZikr').onclick=()=>{let name=$('fName').value.trim(),target=Math.floor(Number($('fTarget').value));if(!name||!Number.isFinite(target)||target<1){toast('Укажи название и цель больше нуля');return}db.items.push({id:db.nextId++,name,arabic:$('fArabic').value.trim(),translation:$('fTrans').value.trim(),target,group:$('fGroup').value,counts:{}});['fName','fArabic','fTrans'].forEach(id=>$(id).value='');$('fTarget').value=100;$('addForm').classList.add('hidden');persist();toast('Зикр добавлен')};
