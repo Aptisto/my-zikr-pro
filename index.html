@@ -913,9 +913,8 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 <button class="btn primary" id="supportSubmit" type="submit" style="width:100%">Отправить обращение</button>
 <button class="btn" id="supportCancel" type="button" style="width:100%">Отмена</button>
 </form>
-</div></details></div>
-<div class="card iphoneInstall">
-<b class="installTitle">Установка на iPhone</b>
+</div></details><details class="card mzpSettingsItem"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg></span><span class="mzpSettingCopy"><strong>Установка на iPhone</strong><small>Как добавить на экран «Домой»</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody">
+
 <p class="small">Добавь My Zikr Pro на экран «Домой» — тогда приложение будет открываться отдельно, как обычное приложение.</p>
 <div class="installSteps">
  <div class="installStep"><div class="installVisual"><div class="miniPhone"><div class="miniStatus">9:41　●●●</div><div class="miniAddress">aptisto.github.io</div><div class="miniPage"><b>Мой Зикр Pro</b><div class="miniLine"></div><div class="miniLine short"></div><div class="miniTile"></div><div class="miniTile"></div></div><div class="miniSafari"><span>‹</span><span class="shareGlyph">↑</span><span>▢</span><span>•••</span></div></div></div><div class="installCopy"><b>1. Открой Safari</b><p class="small">Запусти именно Safari и перейди по адресу:</p><a class="installUrl" href="https://aptisto.github.io/my-zikr-pro/" target="_blank" rel="noopener noreferrer">aptisto.github.io/my-zikr-pro/ ↗</a></div></div>
@@ -924,7 +923,7 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
  <div class="installStep"><div class="installVisual"><div class="miniPhone"><div class="miniStatus">9:41　●●●</div><div class="miniHomePreview"><div class="miniAppIcon">۞</div><b>Мой Зикр Pro</b><div class="miniAdd">Добавить</div></div></div></div><div class="installCopy"><b>4. Нажми «Добавить»</b><p class="small">Подтверди название кнопкой «Добавить» вверху. Иконка приложения появится на экране «Домой».</p></div></div>
 </div>
 <p class="small installNote">Важно: установка выполняется через Safari, а не через Telegram, WhatsApp или другой встроенный браузер. Push-уведомления поддерживаются на iOS/iPadOS 16.4 и новее после добавления приложения на экран «Домой».</p>
-</div>
+</div></details></div>
 </div></section>
 <footer class="small">Мой Зикр Pro · Личные данные хранятся под твоим контролем</footer>
 </main>
@@ -932,7 +931,7 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.10';
+const APP_VERSION='1.1.11';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
