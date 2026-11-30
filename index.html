@@ -1079,6 +1079,8 @@ body{
 #page-namaz .prayerConfigButton{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin:0;padding:12px 14px;border-radius:13px;font-size:14px;font-weight:750}
 #page-namaz .prayerConfigButton svg{flex:none}
 @media(max-width:350px){#page-namaz .prayerScheduleCard .prayer{min-height:106px;padding:23px 6px 12px}#page-namaz .prayerScheduleCard .prayerCardIcon{top:8px;right:8px;width:19px;height:19px}#page-namaz .prayerScheduleCard .prayerCardIcon svg{width:19px;height:19px}#page-namaz .prayerConfigTop{padding:13px 12px}#page-namaz .prayerConfigBody{padding:13px 12px}}
+.zikrRoundPill{background:var(--greenSoft);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 18%,var(--line));font-weight:800;letter-spacing:.1px}
+[data-theme=dark] .zikrRoundPill{color:#a7d8ba}
 </style><style id="releaseCardsStyle">
 #appUpdateModal .updateModalPanel{width:min(100%,420px);padding:22px 18px 16px}
 #appUpdateModal .updateVersionLine span:first-child,#appUpdateModal .updateVersionLine strong{padding:6px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
@@ -1232,7 +1234,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.38';
+const APP_VERSION='1.1.39';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1379,7 +1381,11 @@ $('soundTest').onclick=()=>{if(!db.soundEnabled&&!db.vibrationEnabled){toast('В
 
 function periodKey(){return communityDateKey()}
 function getCount(x){return Number(x.counts?.[periodKey()]||0)}
-function pct(x){return Math.min(100,Math.round(getCount(x)/Math.max(1,x.target)*100))}
+// Номер текущего круга определяется по минимальному числу полностью завершённых наборов среди всех зикров.
+function completedZikrRounds(){const items=Array.isArray(db.items)?db.items:[];if(!items.length)return 0;return Math.min(...items.map(x=>Math.floor(getCount(x)/Math.max(1,Number(x.target)||1))))}
+function currentZikrRound(){return completedZikrRounds()+1}
+function getRoundCount(x){return getCount(x)%Math.max(1,Number(x.target)||1)}
+function pct(x){return Math.min(100,Math.round(getRoundCount(x)/Math.max(1,x.target)*100))}
 const COMMUNITY_STATS_URL='https://npuzokbkpkabsccxazkq.supabase.co/rest/v1/rpc/';
 function getCommunityInstallationId(){let id=localStorage.getItem('mzp_community_installation');if(!id){id=crypto.randomUUID();localStorage.setItem('mzp_community_installation',id)}return id}
 function recordCommunityActivity(eventType,amount=1){try{fetch(COMMUNITY_STATS_URL+'record_community_activity',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY,'Prefer':'return=minimal'},body:JSON.stringify({p_installation_id:getCommunityInstallationId(),p_event_type:eventType,p_amount:amount})}).catch(()=>{})}catch(_){}}
@@ -1636,10 +1642,10 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function syncDailyHistory(k=periodKey()){db.history=db.history||{};db.history[k]=db.items.reduce((sum,item)=>sum+(Number(item.counts?.[k])||0),0)}
 function previousPeriodKey(k=periodKey()){let [year,month,day]=k.split('-').map(Number);return new Date(Date.UTC(year,month-1,day-1)).toISOString().slice(0,10)}
 function addToHistory(n){let k=periodKey();syncDailyHistory(k);if(n>0&&db.lastActive!==k){let yesterday=previousPeriodKey(k);db.streak=db.lastActive===yesterday?(db.streak||0)+1:1;db.lastActive=k}}
-function currentZikr(){return db.items.find(z=>getCount(z)<z.target)||null}
-function changeCount(id,n){let x=db.items.find(z=>String(z.id)===String(id));if(!x)return;let amount=Number(n)||0;if(amount>0&&currentZikr()?.id!==x.id){toast("Сначала заверши предыдущий зикр");return}let k=periodKey();x.counts=x.counts||{};let old=Number(x.counts[k])||0,next=Math.max(0,old+amount),actual=next-old;x.counts[k]=next;syncDailyHistory(k);if(actual>0){addToHistory(actual);recordCommunityActivity('zikr_repeat',actual);if(old<33&&next>=33){playAppSound('milestone33');playAppVibration('milestone33')}if(old<66&&next>=66){playAppSound('milestone66');playAppVibration('milestone66')}if(old<99&&next>=99){playAppSound('zikrComplete');playAppVibration('zikrComplete')}}persist();if(amount<0&&actual===0)toast("Счётчик уже равен нулю")}
+function currentZikr(){const round=currentZikrRound();return db.items.find(z=>getCount(z)<round*Math.max(1,Number(z.target)||1))||null}
+function changeCount(id,n){let x=db.items.find(z=>String(z.id)===String(id));if(!x)return;let amount=Number(n)||0;let round=currentZikrRound(),limit=round*Math.max(1,Number(x.target)||1);if(amount>0&&currentZikr()?.id!==x.id){toast("Сначала заверши предыдущий зикр");return}let k=periodKey();x.counts=x.counts||{};let old=Number(x.counts[k])||0,next=Math.max(0,Math.min(limit,old+amount)),actual=next-old;x.counts[k]=next;syncDailyHistory(k);if(actual>0){addToHistory(actual);recordCommunityActivity('zikr_repeat',actual);let before=getRoundCount({...x,counts:{[k]:old}}),after=getRoundCount(x);if(before<33&&after>=33){playAppSound('milestone33');playAppVibration('milestone33')}if(before<66&&after>=66){playAppSound('milestone66');playAppVibration('milestone66')}if(after>=Number(x.target)||old<Number(x.target)&&next>=Number(x.target)){playAppSound('zikrComplete');playAppVibration('zikrComplete')}}persist();if(amount<0&&actual===0)toast("Счётчик уже равен нулю")}
 function deleteZikr(id){if(!confirm('Удалить этот зикр и его счётчики?'))return;db.items=db.items.filter(x=>x.id!==id);persist()}
-function zikrCard(x){let done=getCount(x)>=x.target,current=currentZikr()?.id===x.id,state=done?'is-done':current?'is-current':'is-waiting';return `<article class="zikrCard ${state}"><div class="row"><b class="name">${esc(x.name)}</b><span class="pill">${pct(x)}%</span></div>${x.arabic?`<div class="arabic" dir="rtl">${esc(x.arabic)}</div>`:''}${x.translation?`<div class="desc">${esc(x.translation)}</div>`:''}<div class="row" style="margin-top:8px"><b class="count">${getCount(x)}</b><span class="small">цель: ${x.target}</span></div><div class="bar"><i style="width:${pct(x)}%"></i></div><div class="zikrControls"><button class="btn" ${current?`onclick="changeCount(${x.id},-1)"`:'disabled'} aria-label="Убавить">−</button><button class="btn zikrPlus" ${current?`onclick="changeCount(${x.id},1)"`:'disabled title="Сначала заверши предыдущий зикр"'} aria-label="Добавить одно повторение">＋</button><button class="btn outline" aria-label="Настроить" onclick="editZikr(${x.id})">⋯</button></div></article>`}
+function zikrCard(x){let done=getRoundCount(x)>=x.target,current=currentZikr()?.id===x.id,state=done?'is-done':current?'is-current':'is-waiting';return `<article class="zikrCard ${state}"><div class="row"><b class="name">${esc(x.name)}</b><span class="pill">${pct(x)}%</span></div>${x.arabic?`<div class="arabic" dir="rtl">${esc(x.arabic)}</div>`:''}${x.translation?`<div class="desc">${esc(x.translation)}</div>`:''}<div class="row" style="margin-top:8px"><b class="count">${getRoundCount(x)}</b><span class="small">цель: ${x.target}</span></div><div class="row" style="margin:2px 0 7px"><span class="pill zikrRoundPill" title="Текущий круг за сегодня">◉ Круг ${currentZikrRound()}</span><span class="tiny">За день: ${getCount(x)}</span></div><div class="bar"><i style="width:${pct(x)}%"></i></div><div class="zikrControls"><button class="btn" ${current?`onclick="changeCount(${x.id},-1)"`:'disabled'} aria-label="Убавить">−</button><button class="btn zikrPlus" ${current?`onclick="changeCount(${x.id},1)"`:'disabled title="Сначала заверши предыдущий зикр"'} aria-label="Добавить одно повторение">＋</button><button class="btn outline" aria-label="Настроить" onclick="editZikr(${x.id})">⋯</button></div></article>`}
 
 // Встроенные тексты утренних и вечерних азкаров по страницам Azkar.ru.
 // Для пунктов, где сайт не указывает число повторений, используется отметка «прочитано».
@@ -1714,8 +1720,8 @@ function renderAdhkar(){
   renderingAdhkar=false;
  }
 }
-function render(){let k=periodKey();syncDailyHistory(k);let all=db.items,done=all.filter(x=>getCount(x)>=x.target).length,avg=all.length?all.reduce((a,x)=>a+pct(x),0)/all.length:0,total=Number(db.history[k])||0;
-let f=$('filter').value,filtered=all.filter(x=>f==='all'||(f==='active'&&getCount(x)<x.target)||(f==='done'&&getCount(x)>=x.target));$('zikrList').innerHTML=filtered.length?filtered.map(zikrCard).join(''):'<div class="empty small">Здесь пока пусто. Добавь свой первый зикр.</div>';
+function render(){let k=periodKey();syncDailyHistory(k);let all=db.items,done=all.filter(x=>getRoundCount(x)>=x.target).length,avg=all.length?all.reduce((a,x)=>a+pct(x),0)/all.length:0,total=Number(db.history[k])||0;
+let f=$('filter').value,filtered=all.filter(x=>f==='all'||(f==='active'&&getRoundCount(x)<x.target)||(f==='done'&&getRoundCount(x)>=x.target));$('zikrList').innerHTML=filtered.length?filtered.map(zikrCard).join(''):'<div class="empty small">Здесь пока пусто. Добавь свой первый зикр.</div>';
 renderAdhkar();if($('statsExpandButton').getAttribute('aria-expanded')==='true')renderAllTime();
 
 $('calcMethod').value=String(db.method||14);$('latitudeAdjustment').value=String(db.latitudeAdjustmentMethod||1);syncPrayerChoiceCards();syncThemeChoices();$('soundEnabled').checked=db.soundEnabled!==false;$('soundVolume').value=Math.round((Number.isFinite(Number(db.soundVolume))?Number(db.soundVolume):0.35)*100);syncSoundVolumeVisual();renderPrayer();$('offlineStatus').textContent=navigator.onLine?'Онлайн':'Офлайн'}
