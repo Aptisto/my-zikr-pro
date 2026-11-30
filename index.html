@@ -1632,23 +1632,28 @@ const REFERRAL_PENDING_KEY='mzp_pending_referral_v1';
 (function captureReferralCode(){
  try{
   const url=new URL(location.href),code=(url.searchParams.get('ref')||'').trim().toLowerCase();
-  if(/^[a-f0-9]{12}$/.test(code))localStorage.setItem(REFERRAL_PENDING_KEY,code);
+  if(/^[a-f0-9]{12}$/.test(code))localStorage.setItem(REFERRAL_PENDING_KEY,JSON.stringify({code,openedAt:new Date().toISOString()}));
   if(url.searchParams.has('ref')){url.searchParams.delete('ref');history.replaceState(history.state,'',url.pathname+(url.search||'')+url.hash);}
  }catch(error){console.warn('Referral link could not be parsed',error)}
 })();
 let referralInfo=null;
 async function processIncomingReferral(){
- const code=localStorage.getItem(REFERRAL_PENDING_KEY);
- if(!code||!cloudClient||!cloudUser)return;
+ const raw=localStorage.getItem(REFERRAL_PENDING_KEY);
+ if(!raw||!cloudClient||!cloudUser)return;
  try{
-  const {error}=await cloudClient.rpc('claim_my_referral',{p_code:code});
+  let pending;
+  try{pending=JSON.parse(raw)}catch(_){pending={code:raw,openedAt:new Date().toISOString()}}
+  if(!pending||!/^[a-f0-9]{12}$/.test(String(pending.code||'')))throw new Error('Некорректный код приглашения');
+  const openedAt=pending.openedAt||new Date().toISOString();
+  const {data,error}=await cloudClient.rpc('register_referral',{p_code:pending.code,p_opened_at:openedAt});
   if(error)throw error;
   localStorage.removeItem(REFERRAL_PENDING_KEY);
+  if(data)console.info('Referral successfully attributed');
  }catch(error){console.warn('Referral attribution failed',error)}
 }
 async function loadMyReferralInfo(){
  if(!cloudClient||!cloudUser)throw new Error('Облачная синхронизация ещё не готова');
- const {data,error}=await cloudClient.rpc('get_my_referral_info');
+ const {data,error}=await cloudClient.rpc('get_my_referral_stats');
  if(error)throw error;
  if(!data||!data.code)throw new Error('Не удалось создать персональную ссылку');
  referralInfo=data;
@@ -1703,10 +1708,9 @@ async function syncPersonalCloud(){
   const {data:sessionData,error:sessionError}=await cloudClient.auth.getSession();
   if(sessionError)throw sessionError;
   let session=sessionData.session;
-  const isNewAnonymousUser=!session;
   if(!session){const {data,error}=await cloudClient.auth.signInAnonymously();if(error)throw error;session=data.session}
   cloudUser=session.user;
-  if(isNewAnonymousUser)await processIncomingReferral();
+  await processIncomingReferral();
   const {data:cloudData,error:readError}=await cloudClient.rpc('get_my_data_sync');
   if(readError)throw readError;
   if(localStorage.getItem('mzp_cloud_dirty')==='1'||!cloudData)await savePersonalCloudSnapshot();
