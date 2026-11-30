@@ -1128,6 +1128,12 @@ body{
 }
 #page-namaz .prayerConfigButton.primary svg,
 #page-namaz .prayerConfigButton.btn.primary svg{color:currentColor}
+
+/* v1.1.45 — all settings menu icons use the same blue treatment as Support. */
+#page-settings .mzpSettingIcon{
+  background:var(--greenSoft)!important;
+  color:var(--green)!important;
+}
 </style><style id="releaseCardsStyle">
 #appUpdateModal .updateModalPanel{width:min(100%,420px);padding:22px 18px 16px}
 #appUpdateModal .updateVersionLine span:first-child,#appUpdateModal .updateVersionLine strong{padding:6px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
@@ -1282,7 +1288,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.44';
+const APP_VERSION='1.1.45';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
