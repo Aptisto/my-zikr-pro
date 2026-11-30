@@ -648,7 +648,7 @@ html:not([data-current-page="home"]) .hero .brandRow{margin-bottom:0}
 <div class="card"><b>Начало нового дня</b><p class="small">Новый дневной период начинается по расчётному времени Магриба. Расписание загружается автоматически по местоположению устройства.</p><div class="actions"><button class="btn primary grow" id="locatePrayer">Определить по GPS</button></div><label for="calcMethod">Метод расчёта времени молитв</label><select id="calcMethod"><option value="14">ДУМ РФ (метод AlAdhan)</option><option value="3">Мусульманская мировая лига</option><option value="2">ISNA</option><option value="4">Умм аль-Кура, Мекка</option><option value="5">Египетское управление</option><option value="1">Карачи</option></select><label for="latitudeAdjustment">Поправка для высоких широт</label><select id="latitudeAdjustment"><option value="1">Середина ночи</option><option value="2">Одна седьмая ночи</option><option value="3">По углу</option></select><div class="small">Расчётное время необходимо сверять с расписанием местной мечети.</div><div class="small" id="prayerStatus">Местоположение не задано.</div></div>
 <div class="card"><b>Автоматические уведомления</b><p class="small">Приложение будет отправлять напоминание об утренних азкарах во время Фаджра и о вечерних — во время Магриба. Уведомления используют расписание намазов, уже загруженное во вкладке «Намаз». Повторный запрос GPS не выполняется.</p><button class="btn primary" id="enableReminders" style="width:100%">Включить / переподключить уведомления</button><button class="btn" id="disableReminders" style="width:100%;margin-top:8px">Отключить уведомления</button><div class="small" id="reminderStatus">Сначала загрузи расписание во вкладке «Намаз», затем разреши уведомления.</div><p class="small">На iPhone/iPad установи приложение на экран «Домой» через Safari. Поддержка Web Push — iOS/iPadOS 16.4 и новее.</p></div>
 </div>
-<div class="card"><b>Данные приложения</b><div class="settingLine row"><span class="small">Хранение</span><b>На этом устройстве</b></div><div class="settingLine row"><span class="small">Офлайн-режим</span><b id="offlineStatus">Проверка…</b></div><button class="btn danger" id="resetCurrent" style="margin-top:10px">Обнулить текущие счётчики</button></div>
+<div class="card"><b>Данные приложения</b><div class="settingLine row"><span class="small">Хранение</span><b id="storageModeLabel">На устройстве и в облаке</b></div><div class="settingLine row"><span class="small">Синхронизация</span><b id="cloudSyncStatus">Подключение…</b></div><div class="settingLine row"><span class="small">Офлайн-режим</span><b id="offlineStatus">Проверка…</b></div><p class="small">Счётчики и настройки сначала сохраняются на устройстве, затем копируются в защищённое облачное хранилище. Уведомления остаются привязанными к этому устройству.</p><button class="btn danger" id="resetCurrent" style="margin-top:10px">Обнулить текущие счётчики</button></div>
 <div class="card iphoneInstall">
 <b class="installTitle">Установка на iPhone</b>
 <p class="small">Добавь My Zikr Pro на экран «Домой» — тогда приложение будет открываться отдельно, как обычное приложение.</p>
@@ -800,8 +800,94 @@ function saveSettingsBackup(){
 function persist(renderNow=true){
  localStorage.setItem('moyZikrPro',JSON.stringify(db));
  saveSettingsBackup();
+ localStorage.setItem('mzp_cloud_dirty','1');
+ queuePersonalCloudSync();
  if(renderNow)render();
 }
+let personalCloudTimer=null,personalCloudBusy=false,personalCloudReady=false,personalCloudApplying=false;
+function setPersonalCloudStatus(message){const node=$('cloudSyncStatus');if(node)node.textContent=message}
+function buildPersonalCloudPayload(){
+ const cloudDb=JSON.parse(JSON.stringify(db));
+ delete cloudDb.pushEnabled;
+ return {schemaVersion:1,db:cloudDb,freeTasbihCount};
+}
+function queuePersonalCloudSync(){
+ if(personalCloudApplying)return;
+ localStorage.setItem('mzp_cloud_dirty','1');
+ if(!personalCloudReady||!cloudUser||!navigator.onLine)return;
+ clearTimeout(personalCloudTimer);
+ personalCloudTimer=setTimeout(()=>syncPersonalCloud(),850);
+}
+async function savePersonalCloudSnapshot(){
+ const snapshot=JSON.stringify(buildPersonalCloudPayload());
+ const {error}=await cloudClient.rpc('save_my_data_sync',{p_payload:JSON.parse(snapshot)});
+ if(error)throw error;
+ if(JSON.stringify(buildPersonalCloudPayload())===snapshot){
+  localStorage.setItem('mzp_cloud_dirty','0');
+  setPersonalCloudStatus('Синхронизировано с облаком');
+ }else{
+  localStorage.setItem('mzp_cloud_dirty','1');
+  queuePersonalCloudSync();
+ }
+}
+function applyPersonalCloudSnapshot(payload){
+ if(!payload||payload.schemaVersion!==1||!payload.db||!Array.isArray(payload.db.items)||!Array.isArray(payload.db.tasks))throw new Error('Некорректная резервная копия');
+ const keepPushEnabled=!!db.pushEnabled,restored=JSON.parse(JSON.stringify(payload.db));
+ restored.pushEnabled=keepPushEnabled;
+ restored.items=restored.items.filter(x=>x&&typeof x==='object').map((x,i)=>({...x,id:x.id??i+1,counts:x.counts&&typeof x.counts==='object'&&!Array.isArray(x.counts)?x.counts:{}}));
+ restored.tasks=restored.tasks.filter(x=>x&&typeof x==='object');
+ restored.history=restored.history&&typeof restored.history==='object'&&!Array.isArray(restored.history)?restored.history:{};
+ restored.adhkarCounts=restored.adhkarCounts&&typeof restored.adhkarCounts==='object'&&!Array.isArray(restored.adhkarCounts)?restored.adhkarCounts:{};
+ restored.method=Number.isInteger(restored.method)?restored.method:14;restored.school=0;
+ restored.latitudeAdjustmentMethod=[1,2,3].includes(restored.latitudeAdjustmentMethod)?restored.latitudeAdjustmentMethod:1;
+ restored.soundEnabled=typeof restored.soundEnabled==='boolean'?restored.soundEnabled:true;
+ restored.vibrationEnabled=typeof restored.vibrationEnabled==='boolean'?restored.vibrationEnabled:true;
+ restored.soundVolume=Number.isFinite(Number(restored.soundVolume))?Math.max(0,Math.min(1,Number(restored.soundVolume))):0.35;
+ db=restored;freeTasbihCount=Math.max(0,Number(payload.freeTasbihCount)||0);
+ localStorage.setItem('moyZikrPro',JSON.stringify(db));localStorage.setItem('mzp_free_tasbih_count',String(freeTasbihCount));
+ saveSettingsBackup();
+ $('soundEnabled').checked=db.soundEnabled;$('vibrationEnabled').checked=db.vibrationEnabled;
+ $('soundVolume').value=Math.round(db.soundVolume*100);$('soundVolumeLabel').textContent=Math.round(db.soundVolume*100)+'%';
+ $('themeSelect').value=db.theme||'system';$('calcMethod').value=String(db.method||14);
+ $('latitudeAdjustment').value=String(db.latitudeAdjustmentMethod||1);
+ applyTheme();render();renderTasbih();renderPrayer();
+}
+async function syncPersonalCloud(){
+ if(personalCloudBusy||!cloudClient||!navigator.onLine)return;
+ personalCloudBusy=true;
+ try{
+  setPersonalCloudStatus('Синхронизация…');
+  const {data:sessionData,error:sessionError}=await cloudClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  let session=sessionData.session;
+  if(!session){const {data,error}=await cloudClient.auth.signInAnonymously();if(error)throw error;session=data.session}
+  cloudUser=session.user;
+  const {data:cloudData,error:readError}=await cloudClient.rpc('get_my_data_sync');
+  if(readError)throw readError;
+  if(localStorage.getItem('mzp_cloud_dirty')==='1'||!cloudData)await savePersonalCloudSnapshot();
+  else{
+   personalCloudApplying=true;
+   try{applyPersonalCloudSnapshot(cloudData.payload)}finally{personalCloudApplying=false}
+   localStorage.setItem('mzp_cloud_dirty','0');
+   setPersonalCloudStatus('Данные восстановлены из облака');
+  }
+  personalCloudReady=true;
+ }catch(error){
+  console.warn('Personal cloud sync unavailable:',error);personalCloudReady=false;
+  const message=String(error?.message||'');
+  setPersonalCloudStatus(/anonymous|sign.?up|disabled|not enabled/i.test(message)?'Облако: включи анонимный вход в Supabase Auth':'Облако недоступно — данные сохранены на устройстве');
+ }finally{personalCloudBusy=false}
+}
+async function initPersonalCloudSync(){
+ if(!window.supabase?.createClient){setPersonalCloudStatus('Облачная синхронизация недоступна');return}
+ try{
+  cloudClient=window.supabase.createClient(PUSH_PROJECT_URL,PUSH_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  await syncPersonalCloud();
+ }catch(error){console.warn('Personal cloud initialization failed:',error);setPersonalCloudStatus('Облако недоступно — данные сохранены на устройстве')}
+}
+window.addEventListener('online',()=>{if(cloudClient)syncPersonalCloud()});
+window.addEventListener('focus',()=>{if(cloudClient&&navigator.onLine)syncPersonalCloud()});
+
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function syncDailyHistory(k=periodKey()){db.history=db.history||{};db.history[k]=db.items.reduce((sum,item)=>sum+(Number(item.counts?.[k])||0),0)}
@@ -893,7 +979,7 @@ function renderPrayer(){
 function updatePrayerCountdown(){const target=Number($('prayerCountdown').dataset.target);if(!Number.isFinite(target)){$('prayerCountdown').textContent='--:--:--';return}const sec=Math.max(0,Math.floor((target-Date.now())/1000)),hh=Math.floor(sec/3600),mm=Math.floor(sec%3600/60),ss=sec%60;$('prayerCountdown').textContent=[hh,mm,ss].map(v=>String(v).padStart(2,'0')).join(':');if(sec===0)renderPrayer()}
 function navigate(page){currentPage=page;document.documentElement.dataset.currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));if(page==='home')loadCommunityStats()}
 document.querySelectorAll('.bottomTabs button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
-$('tapButton').onclick=()=>{freeTasbihCount++;localStorage.setItem('mzp_free_tasbih_count',String(freeTasbihCount));if(freeTasbihCount%99===33){playAppSound('milestone33');playAppVibration('milestone33')}else if(freeTasbihCount%99===66){playAppSound('milestone66');playAppVibration('milestone66')}else if(freeTasbihCount%99===0){playAppSound('zikrComplete');playAppVibration('zikrComplete')}renderTasbih()};
+$('tapButton').onclick=()=>{freeTasbihCount++;localStorage.setItem('mzp_free_tasbih_count',String(freeTasbihCount));queuePersonalCloudSync();if(freeTasbihCount%99===33){playAppSound('milestone33');playAppVibration('milestone33')}else if(freeTasbihCount%99===66){playAppSound('milestone66');playAppVibration('milestone66')}else if(freeTasbihCount%99===0){playAppSound('zikrComplete');playAppVibration('zikrComplete')}renderTasbih()};
 function openAdd(){navigate('home');$('addForm').classList.remove('hidden');$('fName').focus()}
 $('addBtn').onclick=()=>openAdd();$('cancelZikr').onclick=()=>$('addForm').classList.add('hidden');
 $('saveZikr').onclick=()=>{let name=$('fName').value.trim(),target=Math.floor(Number($('fTarget').value));if(!name||!Number.isFinite(target)||target<1){toast('Укажи название и цель больше нуля');return}db.items.push({id:db.nextId++,name,arabic:$('fArabic').value.trim(),translation:$('fTrans').value.trim(),target,group:$('fGroup').value,counts:{}});['fName','fArabic','fTrans'].forEach(id=>$(id).value='');$('fTarget').value=99;$('addForm').classList.add('hidden');persist();toast('Зикр добавлен')};
@@ -902,7 +988,7 @@ function openTasbihReset(){const modal=$('tasbihResetModal');modal.classList.add
 function closeTasbihReset(){const modal=$('tasbihResetModal');modal.classList.remove('visible');modal.setAttribute('aria-hidden','true');$('resetTap').focus()}
 $('resetTap').onclick=openTasbihReset;
 $('cancelTasbihReset').onclick=closeTasbihReset;
-$('confirmTasbihReset').onclick=()=>{freeTasbihCount=0;localStorage.setItem('mzp_free_tasbih_count','0');renderTasbih();closeTasbihReset();toast('Счётчик обнулён')};
+$('confirmTasbihReset').onclick=()=>{freeTasbihCount=0;localStorage.setItem('mzp_free_tasbih_count','0');queuePersonalCloudSync();renderTasbih();closeTasbihReset();toast('Счётчик обнулён')};
 $('tasbihResetModal').addEventListener('click',event=>{if(event.target===$('tasbihResetModal'))closeTasbihReset()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('tasbihResetModal').classList.contains('visible'))closeTasbihReset()});
 function editZikr(id){let x=db.items.find(z=>z.id===id);if(!x)return;let name=prompt('Название зикра',x.name);if(name===null)return;let target=prompt('Цель повторений',x.target);if(target===null)return;let group=prompt('Раздел: custom, morning или evening',x.group);if(group===null)return;let n=Number(target);if(!name.trim()||!Number.isInteger(n)||n<1||!['custom','morning','evening'].includes(group)){toast('Проверь введённые значения');return}x.name=name.trim();x.target=n;x.group=group;persist()}
@@ -1169,6 +1255,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 render();
 saveSettingsBackup();
+initPersonalCloudSync();
 // Восстанавливаем сохранённое расписание и обновляем его, если наступил новый день.
 if(db.coords&&Number.isFinite(db.coords.lat)&&Number.isFinite(db.coords.lon)){
  const now=new Date();
