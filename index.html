@@ -1187,6 +1187,21 @@ function openAppUpdateModal(release){
  modal.setAttribute('aria-hidden','false');
  $('appUpdateNow').focus();
 }
+function isAppUpdateDismissed(version){
+ const value=String(version||'');
+ if(!value)return false;
+ try{
+  if(localStorage.getItem('mzp_update_dismissed_version')===value)return true;
+  // Переносим ранее сохранённое решение из sessionStorage в постоянное хранилище.
+  if(sessionStorage.getItem('mzp_update_dismissed')===value){localStorage.setItem('mzp_update_dismissed_version',value);return true;}
+ }catch(error){}
+ return false;
+}
+function rememberAppUpdateDismissed(version){
+ const value=String(version||'');
+ if(!value)return;
+ try{localStorage.setItem('mzp_update_dismissed_version',value);sessionStorage.setItem('mzp_update_dismissed',value)}catch(error){console.warn('Could not save update decision',error)}
+}
 async function showWaitingAppUpdate(registration){
  if(!registration?.waiting||!navigator.onLine)return;
  try{
@@ -1194,12 +1209,12 @@ async function showWaitingAppUpdate(registration){
   if(!response.ok)throw new Error('release metadata unavailable');
   const release=await response.json();
   pendingAppUpdateRegistration=registration;
-  if(sessionStorage.getItem('mzp_update_dismissed')===String(release.version))return;
+  if(isAppUpdateDismissed(release.version))return;
   openAppUpdateModal(release);
  }catch(error){console.warn('Could not load update details',error)}
 }
 $('appUpdateLater').onclick=()=>{
- if(pendingAppRelease?.version)sessionStorage.setItem('mzp_update_dismissed',String(pendingAppRelease.version));
+ if(pendingAppRelease?.version)rememberAppUpdateDismissed(pendingAppRelease.version);
  closeAppUpdateModal();
 };
 $('appUpdateModal').addEventListener('click',event=>{if(event.target===$('appUpdateModal'))$('appUpdateLater').click()});
@@ -1207,6 +1222,7 @@ $('appUpdateNow').onclick=()=>{
  const waiting=pendingAppUpdateRegistration?.waiting;
  if(!waiting)return;
  appUpdateReloadApproved=true;
+ if(pendingAppRelease?.version)rememberAppUpdateDismissed(pendingAppRelease.version);
  $('appUpdateNow').disabled=true;
  $('appUpdateNow').textContent='Устанавливаем…';
  waiting.postMessage({type:'MZP_SKIP_WAITING'});
