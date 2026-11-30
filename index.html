@@ -1044,7 +1044,7 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.26';
+const APP_VERSION='1.1.27';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1740,13 +1740,15 @@ async function checkAppRelease(registration){
  if(!registration||!navigator.onLine||updateCheckInFlight)return;
  updateCheckInFlight=true;
  try{
+  // Проверяем скрипт Service Worker независимо от release.json:
+  // так браузер обнаружит новую сборку даже при временном рассинхроне метаданных.
+  try{await registration.update()}catch(workerError){console.warn('Service Worker update check failed',workerError)}
   const response=await fetch('./release.json?check='+Date.now(),{cache:'no-store'});
-  if(!response.ok)return;
+  if(!response.ok)throw new Error('Не удалось получить сведения о версии');
   const release=await response.json();
   if(!isNewerAppRelease(release.version)||isAppUpdateSnoozed(release.version))return;
   pendingAppUpdateRegistration=registration;
-  await registration.update();
-  if(registration.waiting)showWaitingAppUpdate(registration);
+  if(registration.waiting)await showWaitingAppUpdate(registration);
  }catch(error){console.warn('App release check failed',error)}finally{updateCheckInFlight=false}
 }
 
