@@ -926,6 +926,50 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 #appUpdateModal .appModalActions{flex:0 0 auto;margin:0;padding-top:12px;background:var(--surface)}
 #appUpdateModal .appModalActions .btn{min-height:46px}
 @media(max-height:550px){#appUpdateModal .updateModalPanel{padding:10px 12px;max-height:92dvh}#appUpdateModal .appModalMark{display:none}#appUpdateModal #appUpdateDescription{margin:2px 0 6px}#appUpdateModal .updateVersionLine{margin:6px 0}}
+
+/* v1.1.31 — fully rounded floating bottom navigation on all screens.
+   Keep the five tab widths and controls unchanged; leave the iPhone home indicator outside the card. */
+body{
+  padding-bottom:calc(clamp(84px,11dvh,105px) + env(safe-area-inset-bottom)) !important;
+}
+.bottom{
+  position:fixed !important;
+  left:max(8px,env(safe-area-inset-left)) !important;
+  right:max(8px,env(safe-area-inset-right)) !important;
+  bottom:calc(8px + env(safe-area-inset-bottom)) !important;
+  width:auto !important;
+  max-width:none !important;
+  transform:none !important;
+  height:auto !important;
+  min-height:0 !important;
+  box-sizing:border-box !important;
+  padding:clamp(5px,1.2dvh,9px) clamp(7px,2vw,14px) !important;
+  border:1px solid var(--line) !important;
+  border-radius:clamp(16px,4vw,24px) !important;
+  background:color-mix(in srgb,var(--surface) 92%,transparent) !important;
+  box-shadow:0 10px 26px rgba(0,0,0,.10) !important;
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  overflow:hidden !important;
+}
+@media(min-width:650px){
+  body{padding-bottom:94px !important}
+  .bottom{
+    left:50% !important;
+    right:auto !important;
+    width:min(820px,calc(100% - 32px)) !important;
+    transform:translateX(-50%) !important;
+    bottom:12px !important;
+    border-radius:22px !important;
+    padding:6px 12px !important;
+  }
+}
+@media(max-height:650px) and (max-width:649px){
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom)) !important}
+}
+@supports not (height:1dvh){
+  body{padding-bottom:calc(95px + env(safe-area-inset-bottom)) !important}
+}
 </style><style id="releaseCardsStyle">
 #appUpdateModal .updateModalPanel{width:min(100%,420px);padding:22px 18px 16px}
 #appUpdateModal .updateVersionLine span:first-child,#appUpdateModal .updateVersionLine strong{padding:6px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
@@ -1047,7 +1091,7 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.30';
+const APP_VERSION='1.1.31';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
