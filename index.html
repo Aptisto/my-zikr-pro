@@ -905,6 +905,23 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 @media(max-width:390px){.filters{gap:8px}.filterControl{flex-basis:48%;min-width:132px}.filterTrigger{padding:0 11px;font-size:13px}.filterMenu{min-width:190px}.zikrEditPanel{padding:20px 17px calc(16px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.filterMenu,.filterTrigger:after{transition:none}}
 
+</style><style id="releaseCardsStyle">
+#appUpdateModal .updateModalPanel{width:min(100%,420px);padding:22px 18px 16px}
+#appUpdateModal .updateVersionLine span:first-child,#appUpdateModal .updateVersionLine strong{padding:6px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+#appUpdateModal .updateVersionLine strong{background:color-mix(in srgb,var(--green) 12%,var(--surface));border-color:color-mix(in srgb,var(--green) 25%,var(--line))}
+#appUpdateModal .updateReleaseList{display:flex;flex-direction:column;gap:10px;padding:2px 3px 4px;scrollbar-width:thin}
+#appUpdateModal .updateReleaseEntry{flex:none;padding:13px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--green) 4%,var(--surface));overflow-wrap:anywhere}
+#appUpdateModal .updateReleaseEntry:before{content:none}
+#appUpdateModal .updateReleaseEntryHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#appUpdateModal .releaseVersion{font-size:13px;font-weight:800;color:var(--green)}
+#appUpdateModal .releaseDate{font-size:11px;color:var(--muted);font-weight:600}
+#appUpdateModal .releaseTitle{flex-basis:100%;font-size:15px;color:var(--ink);font-weight:800}
+#appUpdateModal .updateReleaseEntryChanges{list-style:none;padding:0;gap:10px}
+#appUpdateModal .updateReleaseEntryChanges li{display:flex;align-items:flex-start;gap:9px;color:var(--ink);font-size:13px;line-height:1.5}
+#appUpdateModal .releaseChangeIcon{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:color-mix(in srgb,var(--green) 12%,var(--surface));color:var(--green)}
+#appUpdateModal .releaseChangeText{flex:1;min-width:0;padding-top:4px}
+#appUpdateModal .appModalActions{flex-shrink:0}
+@media(max-height:550px){#appUpdateModal .updateModalPanel{padding:12px 14px}}
 </style></head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -998,7 +1015,7 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.21';
+const APP_VERSION='1.1.22';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1621,10 +1638,10 @@ function openAppUpdateModal(release){
   releases.forEach(entry=>{
    const item=document.createElement('li');item.className='updateReleaseEntry';
    const head=document.createElement('div');head.className='updateReleaseEntryHead';
-   head.textContent='Версия '+entry.version+(entry.date?' · '+new Date(entry.date+'T00:00:00').toLocaleDateString('ru-RU'):'')+' — '+String(entry.title||'Обновление');
+   const version=document.createElement('span');version.className='releaseVersion';version.textContent='Версия '+entry.version;const date=document.createElement('span');date.className='releaseDate';date.textContent=entry.date?new Date(entry.date+'T00:00:00').toLocaleDateString('ru-RU'):'';const title=document.createElement('span');title.className='releaseTitle';title.textContent=String(entry.title||'Обновление');head.append(version,date,title);
    item.appendChild(head);
    const details=document.createElement('ul');details.className='updateReleaseEntryChanges';
-   (Array.isArray(entry.changes)?entry.changes:[]).forEach(change=>{const detail=document.createElement('li');detail.textContent=String(change);details.appendChild(detail)});
+   (Array.isArray(entry.changes)?entry.changes:[]).forEach(change=>{const detail=document.createElement('li');const icon=document.createElement('span');icon.className='releaseChangeIcon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';const copy=document.createElement('span');copy.className='releaseChangeText';copy.textContent=String(change);detail.append(icon,copy);details.appendChild(detail)});
    item.appendChild(details);list.appendChild(item);
   });
  }else{
@@ -1691,7 +1708,7 @@ async function showWaitingAppUpdate(registration){
   const installedVersion=getInstalledAppVersion();
   const all=Array.isArray(history.releases)?history.releases:[];
   release.fromVersion=installedVersion;
-  release.releases=all.filter(entry=>compareAppVersions(entry.version,installedVersion)>0&&compareAppVersions(entry.version,release.version)<=0).sort((a,b)=>compareAppVersions(a.version,b.version));
+  release.releases=all.filter(entry=>compareAppVersions(entry.version,installedVersion)>0&&compareAppVersions(entry.version,release.version)<=0).sort((a,b)=>compareAppVersions(b.version,a.version));
   if(!release.releases.length)release.releases=[{version:release.version,date:release.date||'2026-11-30',title:release.title,changes:release.changes||[]}];
   release.previousVersion=installedVersion;
   pendingAppUpdateRegistration=registration;
