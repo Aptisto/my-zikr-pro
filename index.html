@@ -1081,6 +1081,25 @@ body{
 @media(max-width:350px){#page-namaz .prayerScheduleCard .prayer{min-height:106px;padding:23px 6px 12px}#page-namaz .prayerScheduleCard .prayerCardIcon{top:8px;right:8px;width:19px;height:19px}#page-namaz .prayerScheduleCard .prayerCardIcon svg{width:19px;height:19px}#page-namaz .prayerConfigTop{padding:13px 12px}#page-namaz .prayerConfigBody{padding:13px 12px}}
 .zikrRoundPill{background:var(--greenSoft);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 18%,var(--line));font-weight:800;letter-spacing:.1px}
 [data-theme=dark] .zikrRoundPill{color:#a7d8ba}
+
+/* Персональное приглашение */
+.shareInviteCard{display:flex;align-items:center;gap:12px;padding:13px 14px;margin:12px 0 15px}
+.shareInviteCard .shareInviteCopy{flex:1;min-width:0}
+.shareInviteCard strong{display:block;font-size:14px}
+.shareInviteCard small{display:block;margin-top:3px;color:var(--muted);font-size:11px;line-height:1.4}
+.shareInviteCard .btn{flex:none;white-space:nowrap}
+.shareInviteModal .appModalPanel{width:min(100%,370px);transform:scale(.82);transform-origin:center center;transition:transform .24s cubic-bezier(.2,.75,.25,1)}
+.shareInviteModal.visible .appModalPanel{transform:scale(1)}
+.shareInviteModal .appModalPanel p{margin-bottom:15px}
+.shareInviteCount{display:grid;gap:3px;margin:14px 0 16px;padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--surface2)}
+.shareInviteCount strong{font-size:36px;line-height:1.15;font-variant-numeric:tabular-nums}
+.shareInviteCount span{font-size:12px;color:var(--muted)}
+.shareInviteModal .shareLinkLabel{text-align:left;margin:0 0 5px}
+.shareInviteModal .shareLinkInput{margin:0 0 13px;font-size:12px;text-align:center}
+.shareInviteActions{display:grid;gap:8px}
+.shareInviteActions .btn{width:100%;min-height:46px}
+.shareInviteActions .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+@media(prefers-reduced-motion:reduce){.shareInviteModal .appModalPanel{transition:none}}
 </style><style id="releaseCardsStyle">
 #appUpdateModal .updateModalPanel{width:min(100%,420px);padding:22px 18px 16px}
 #appUpdateModal .updateVersionLine span:first-child,#appUpdateModal .updateVersionLine strong{padding:6px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
@@ -1135,6 +1154,7 @@ body{
 </section>
 <section id="page-adhkar" class="page active">
 <div class="metrics"><div class="metric"><b id="totalMetric">—</b><span>Зикров сегодня</span></div><div class="metric"><b id="zikrMetric">—</b><span>Азкары сегодня</span></div><div class="metric"><b id="streakMetric">—</b><span>Участников</span></div><button id="statsExpandButton" class="metric statsExpandButton" type="button" aria-expanded="false" aria-controls="statsExpandPanel" aria-label="Раскрыть статистику за всё время"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-8M10 20V5M16 20v-9M22 20V8"/></svg><strong>Статистика</strong><small>За всё время</small></button></div>
+<div class="card shareInviteCard"><div class="shareInviteCopy"><strong>Поделись «Мой Зикр Pro»</strong><small>Пригласи близких и помоги им чаще поминать Аллаха</small></div><button class="btn primary" id="openShareInvite" type="button">Поделиться</button></div>
 <div class="statsExpandPanel" id="statsExpandPanel" aria-hidden="true"><div class="statsExpandClip"><section class="statsExpandCard" aria-label="Статистика за всё время"><h3>Статистика за всё время</h3><div class="statsExpandSection">Сообщество <span>Всего / сегодня</span></div>
 <div class="statsExpandRow"><div class="statsExpandNumbers"><span>Повторений зикров</span><strong id="globalZikrTotal">—</strong></div><div class="statsExpandGauge"><i id="globalZikrGauge"></i></div><small id="globalZikrToday">Сегодня: —</small></div>
 <div class="statsExpandRow"><div class="statsExpandNumbers"><span>Прочитанных азкаров</span><strong id="globalAzkarTotal">—</strong></div><div class="statsExpandGauge"><i id="globalAzkarGauge"></i></div><small id="globalAzkarToday">Сегодня: —</small></div>
@@ -1230,11 +1250,11 @@ body{
 </div></section>
 <footer class="small">Мой Зикр Pro · Личные данные хранятся под твоим контролем</footer>
 </main>
-<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="adhkar" class="active"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2 14.2 8l5 1.8-5 2.2-2.2 5-2.2-5-5-2.2 5-1.8z"/><path d="m12 17 1.5 2.2L12 21l-1.5-1.8z"/></svg></span><span>Азкары</span></button><button type="button" data-page="home"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.8 10.8 12 4l8.2 6.8v9H4z"/><path d="M9 19.8v-6h6v6"/></svg></span><span>Зикры</span></button><button type="button" data-page="namaz"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.8 3.1c-2.9-.5-5.3 1.5-5.3 4.5v2.1c0 1.1-.5 2-1.4 2.7l-1.3 1h5.1c3.4 0 6.1-2.7 6.1-6.1 0-1.9-1.2-3.6-3.2-4.2Z"/><path d="M10.2 9.4c1.2-.4 2.1-1.4 2.4-2.7M8.8 9.7 6.5 6.8l-1.8.9 2.7 4.2M10.9 13.4l-.6 7.5M10.3 20.9h7.2M10.7 14.2l4.8 1.4 2.2 4.8M13.2 14.9l-2.3 3.1"/></svg></span><span>Намаз</span></button><button type="button" data-page="settings"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5v2M12 18.5v2M3.5 12h2m13 0h2M6 6l1.5 1.5m9 9L18 18m0-12-1.5 1.5m-9 9L6 18"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.8"/></svg></span><span>Настройки</span></button></nav></div><div class="appModal" id="appUpdateModal" aria-hidden="true"><div class="appModalBackdrop"></div><section class="appModalPanel updateModalPanel" role="dialog" aria-modal="true" aria-labelledby="appUpdateTitle" aria-describedby="appUpdateDescription"><div class="appModalMark" aria-hidden="true"><span>↑</span></div><h3 id="appUpdateTitle">Доступно новое обновление</h3><div class="updateVersionLine"><span id="appUpdateFrom">1.0.0</span><span aria-hidden="true">→</span><strong id="appUpdateTo">1.0.1</strong></div><p id="appUpdateDescription">В новой версии:</p><ul class="updateReleaseList" id="appUpdateChanges"></ul><div class="appModalActions"><button class="btn" id="appUpdateLater" type="button">Позже</button><button class="btn primary" id="appUpdateNow" type="button">Обновить</button></div></section></div><div class="appModal" id="editZikrModal" aria-hidden="true"><div class="appModalBackdrop" id="editZikrBackdrop"></div><section class="appModalPanel zikrEditPanel" role="dialog" aria-modal="true" aria-labelledby="editZikrTitle"><div class="appModalMark" aria-hidden="true">✎</div><h3 id="editZikrTitle">Редактировать зикр</h3><label for="editZikrName">Название зикра</label><input id="editZikrName" type="text" maxlength="100" autocomplete="off" placeholder="Название зикра"><label for="editZikrTarget">Цель повторений</label><input id="editZikrTarget" type="number" min="1" step="1" inputmode="numeric"><div class="appModalActions"><button class="btn" id="cancelEditZikr" type="button">Отмена</button><button class="btn primary" id="saveEditZikr" type="button">Сохранить</button></div></section></div><div class="toast" id="toast"></div>
+<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="adhkar" class="active"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2 14.2 8l5 1.8-5 2.2-2.2 5-2.2-5-5-2.2 5-1.8z"/><path d="m12 17 1.5 2.2L12 21l-1.5-1.8z"/></svg></span><span>Азкары</span></button><button type="button" data-page="home"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.8 10.8 12 4l8.2 6.8v9H4z"/><path d="M9 19.8v-6h6v6"/></svg></span><span>Зикры</span></button><button type="button" data-page="namaz"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.8 3.1c-2.9-.5-5.3 1.5-5.3 4.5v2.1c0 1.1-.5 2-1.4 2.7l-1.3 1h5.1c3.4 0 6.1-2.7 6.1-6.1 0-1.9-1.2-3.6-3.2-4.2Z"/><path d="M10.2 9.4c1.2-.4 2.1-1.4 2.4-2.7M8.8 9.7 6.5 6.8l-1.8.9 2.7 4.2M10.9 13.4l-.6 7.5M10.3 20.9h7.2M10.7 14.2l4.8 1.4 2.2 4.8M13.2 14.9l-2.3 3.1"/></svg></span><span>Намаз</span></button><button type="button" data-page="settings"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5v2M12 18.5v2M3.5 12h2m13 0h2M6 6l1.5 1.5m9 9L18 18m0-12-1.5 1.5m-9 9L6 18"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.8"/></svg></span><span>Настройки</span></button></nav></div><div class="appModal" id="appUpdateModal" aria-hidden="true"><div class="appModalBackdrop"></div><section class="appModalPanel updateModalPanel" role="dialog" aria-modal="true" aria-labelledby="appUpdateTitle" aria-describedby="appUpdateDescription"><div class="appModalMark" aria-hidden="true"><span>↑</span></div><h3 id="appUpdateTitle">Доступно новое обновление</h3><div class="updateVersionLine"><span id="appUpdateFrom">1.0.0</span><span aria-hidden="true">→</span><strong id="appUpdateTo">1.0.1</strong></div><p id="appUpdateDescription">В новой версии:</p><ul class="updateReleaseList" id="appUpdateChanges"></ul><div class="appModalActions"><button class="btn" id="appUpdateLater" type="button">Позже</button><button class="btn primary" id="appUpdateNow" type="button">Обновить</button></div></section></div><div class="appModal" id="editZikrModal" aria-hidden="true"><div class="appModalBackdrop" id="editZikrBackdrop"></div><section class="appModalPanel zikrEditPanel" role="dialog" aria-modal="true" aria-labelledby="editZikrTitle"><div class="appModalMark" aria-hidden="true">✎</div><h3 id="editZikrTitle">Редактировать зикр</h3><label for="editZikrName">Название зикра</label><input id="editZikrName" type="text" maxlength="100" autocomplete="off" placeholder="Название зикра"><label for="editZikrTarget">Цель повторений</label><input id="editZikrTarget" type="number" min="1" step="1" inputmode="numeric"><div class="appModalActions"><button class="btn" id="cancelEditZikr" type="button">Отмена</button><button class="btn primary" id="saveEditZikr" type="button">Сохранить</button></div></section></div><div class="toast" id="toast"></div><div class="appModal shareInviteModal" id="shareInviteModal" aria-hidden="true"><div class="appModalBackdrop" id="shareInviteBackdrop"></div><section class="appModalPanel" role="dialog" aria-modal="true" aria-labelledby="shareInviteTitle" aria-describedby="shareInviteDescription"><div class="appModalMark" aria-hidden="true">↗</div><h3 id="shareInviteTitle">Поделиться</h3><p id="shareInviteDescription">Поделись приложением с близкими — пусть и они присоединятся к поминанию Аллаха.</p><div class="shareInviteCount"><strong id="referralInviteTotal">—</strong><span>приглашено по твоей ссылке</span></div><label class="shareLinkLabel" for="referralLinkInput">Твоя персональная ссылка</label><input class="shareLinkInput" id="referralLinkInput" type="text" readonly value="Создаём ссылку…" aria-label="Персональная ссылка для приглашения"><div class="shareInviteActions"><button class="btn primary" id="shareInviteAction" type="button" disabled>Поделиться приложением</button><button class="btn" id="copyReferralLink" type="button" disabled>Копировать ссылку</button></div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.40';
+const APP_VERSION='1.1.41';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1606,6 +1626,75 @@ function applyPersonalCloudSnapshot(payload){
  syncPrayerChoiceCards();
  applyTheme();render();renderPrayer();
 }
+
+// Персональные пригласительные ссылки. Код из URL сохраняется до создания новой анонимной учётной записи.
+const REFERRAL_PENDING_KEY='mzp_pending_referral_v1';
+(function captureReferralCode(){
+ try{
+  const url=new URL(location.href),code=(url.searchParams.get('ref')||'').trim().toLowerCase();
+  if(/^[a-f0-9]{12}$/.test(code))localStorage.setItem(REFERRAL_PENDING_KEY,code);
+  if(url.searchParams.has('ref')){url.searchParams.delete('ref');history.replaceState(history.state,'',url.pathname+(url.search||'')+url.hash);}
+ }catch(error){console.warn('Referral link could not be parsed',error)}
+})();
+let referralInfo=null;
+async function processIncomingReferral(){
+ const code=localStorage.getItem(REFERRAL_PENDING_KEY);
+ if(!code||!cloudClient||!cloudUser)return;
+ try{
+  const {error}=await cloudClient.rpc('claim_my_referral',{p_code:code});
+  if(error)throw error;
+  localStorage.removeItem(REFERRAL_PENDING_KEY);
+ }catch(error){console.warn('Referral attribution failed',error)}
+}
+async function loadMyReferralInfo(){
+ if(!cloudClient||!cloudUser)throw new Error('Облачная синхронизация ещё не готова');
+ const {data,error}=await cloudClient.rpc('get_my_referral_info');
+ if(error)throw error;
+ if(!data||!data.code)throw new Error('Не удалось создать персональную ссылку');
+ referralInfo=data;
+ const url=new URL(location.pathname,location.origin);
+ url.searchParams.set('ref',data.code);
+ $('referralInviteTotal').textContent=Number(data.total||0).toLocaleString('ru-RU');
+ $('referralLinkInput').value=url.toString();
+ $('shareInviteAction').disabled=false;
+ $('copyReferralLink').disabled=false;
+ return url.toString();
+}
+function openShareInviteModal(){
+ const modal=$('shareInviteModal');
+ modal.classList.add('visible');modal.setAttribute('aria-hidden','false');
+ $('referralInviteTotal').textContent='—';
+ $('referralLinkInput').value='Создаём ссылку…';
+ $('shareInviteAction').disabled=true;$('copyReferralLink').disabled=true;
+ loadMyReferralInfo().catch(error=>{
+  $('referralLinkInput').value='Ссылка появится при подключении к интернету';
+  toast(error.message||'Не удалось загрузить приглашение');
+ });
+}
+function closeShareInviteModal(){
+ const modal=$('shareInviteModal');
+ modal.classList.remove('visible');modal.setAttribute('aria-hidden','true');
+}
+$('openShareInvite')?.addEventListener('click',openShareInviteModal);
+$('shareInviteBackdrop')?.addEventListener('click',closeShareInviteModal);
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('shareInviteModal')?.classList.contains('visible'))closeShareInviteModal()});
+$('copyReferralLink')?.addEventListener('click',async()=>{
+ const link=$('referralLinkInput').value;
+ if(!/^https?:\/\//.test(link))return;
+ try{await navigator.clipboard.writeText(link);toast('Персональная ссылка скопирована')}
+ catch(error){$('referralLinkInput').focus();$('referralLinkInput').select();try{document.execCommand('copy');toast('Персональная ссылка скопирована')}catch(_){toast('Не удалось скопировать ссылку')}}
+});
+$('shareInviteAction')?.addEventListener('click',async()=>{
+ const link=$('referralLinkInput').value;
+ if(!/^https?:\/\//.test(link))return;
+ if(navigator.share){
+  try{await navigator.share({url:link})}catch(error){if(error?.name!=='AbortError')toast('Не удалось открыть меню отправки')}
+ }else{
+  try{await navigator.clipboard.writeText(link);toast('Персональная ссылка скопирована')}
+  catch(error){toast('Скопируй ссылку вручную')}
+ }
+});
+
 async function syncPersonalCloud(){
  if(personalCloudBusy||!cloudClient||!navigator.onLine)return;
  personalCloudBusy=true;
@@ -1614,8 +1703,10 @@ async function syncPersonalCloud(){
   const {data:sessionData,error:sessionError}=await cloudClient.auth.getSession();
   if(sessionError)throw sessionError;
   let session=sessionData.session;
+  const isNewAnonymousUser=!session;
   if(!session){const {data,error}=await cloudClient.auth.signInAnonymously();if(error)throw error;session=data.session}
   cloudUser=session.user;
+  if(isNewAnonymousUser)await processIncomingReferral();
   const {data:cloudData,error:readError}=await cloudClient.rpc('get_my_data_sync');
   if(readError)throw readError;
   if(localStorage.getItem('mzp_cloud_dirty')==='1'||!cloudData)await savePersonalCloudSnapshot();
