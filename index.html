@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://rsms.me" crossorigin>
 <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=21"><link rel="apple-touch-icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=21">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=22"><link rel="apple-touch-icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=22">
 <title>Мой Зикр Pro</title>
 <script>
 window.__mzpStartupAt=Date.now();
@@ -648,6 +648,7 @@ html:not([data-current-page="home"]) .hero .brandRow{margin-bottom:0}
 <div class="card"><b>Начало нового дня</b><p class="small">Новый дневной период начинается по расчётному времени Магриба. Расписание загружается автоматически по местоположению устройства.</p><div class="actions"><button class="btn primary grow" id="locatePrayer">Определить по GPS</button></div><label for="calcMethod">Метод расчёта времени молитв</label><select id="calcMethod"><option value="14">ДУМ РФ (метод AlAdhan)</option><option value="3">Мусульманская мировая лига</option><option value="2">ISNA</option><option value="4">Умм аль-Кура, Мекка</option><option value="5">Египетское управление</option><option value="1">Карачи</option></select><label for="latitudeAdjustment">Поправка для высоких широт</label><select id="latitudeAdjustment"><option value="1">Середина ночи</option><option value="2">Одна седьмая ночи</option><option value="3">По углу</option></select><div class="small">Расчётное время необходимо сверять с расписанием местной мечети.</div><div class="small" id="prayerStatus">Местоположение не задано.</div></div>
 <div class="card"><b>Автоматические уведомления</b><p class="small">Приложение будет отправлять напоминание об утренних азкарах во время Фаджра и о вечерних — во время Магриба. Уведомления используют расписание намазов, уже загруженное во вкладке «Намаз». Повторный запрос GPS не выполняется.</p><button class="btn primary" id="enableReminders" style="width:100%">Включить / переподключить уведомления</button><button class="btn" id="disableReminders" style="width:100%;margin-top:8px">Отключить уведомления</button><div class="small" id="reminderStatus">Сначала загрузи расписание во вкладке «Намаз», затем разреши уведомления.</div><p class="small">На iPhone/iPad установи приложение на экран «Домой» через Safari. Поддержка Web Push — iOS/iPadOS 16.4 и новее.</p></div>
 </div>
+<div class="card"><div class="row"><div><b>Версия приложения</b><p class="small" style="margin:5px 0 0">Установленная версия</p></div><strong id="appVersionLabel">1.0.3</strong></div></div>
 <div class="card"><b>Данные приложения</b><div class="settingLine row"><span class="small">Хранение</span><b id="storageModeLabel">На устройстве и в облаке</b></div><div class="settingLine row"><span class="small">Синхронизация</span><b id="cloudSyncStatus">Подключение…</b></div><div class="settingLine row"><span class="small">Офлайн-режим</span><b id="offlineStatus">Проверка…</b></div><p class="small">Счётчики и настройки сначала сохраняются на устройстве, затем копируются в защищённое облачное хранилище. Уведомления остаются привязанными к этому устройству.</p><button class="btn danger" id="resetCurrent" style="margin-top:10px">Обнулить текущие счётчики</button></div>
 <div class="card iphoneInstall">
 <b class="installTitle">Установка на iPhone</b>
@@ -667,7 +668,9 @@ html:not([data-current-page="home"]) .hero .brandRow{margin-bottom:0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
+const APP_VERSION='1.0.3';
 const $=id=>document.getElementById(id);
+const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
   try{
     let panel=document.getElementById('runtimeError');
@@ -1163,6 +1166,8 @@ $('resetCurrent').onclick=()=>{if(confirm('Обнулить все счётчи�
 let pendingAppUpdateRegistration = null;
 let pendingAppRelease = null;
 let appUpdateReloadApproved = false;
+let appUpdateReloadStarted = false;
+let appUpdateInstallTimer = null;
 function closeAppUpdateModal(){
  const modal=$('appUpdateModal');
  modal.classList.remove('visible');
@@ -1192,7 +1197,6 @@ function isAppUpdateDismissed(version){
  if(!value)return false;
  try{
   if(localStorage.getItem('mzp_update_dismissed_version')===value)return true;
-  // Переносим ранее сохранённое решение из sessionStorage в постоянное хранилище.
   if(sessionStorage.getItem('mzp_update_dismissed')===value){localStorage.setItem('mzp_update_dismissed_version',value);return true;}
  }catch(error){}
  return false;
@@ -1201,6 +1205,26 @@ function rememberAppUpdateDismissed(version){
  const value=String(version||'');
  if(!value)return;
  try{localStorage.setItem('mzp_update_dismissed_version',value);sessionStorage.setItem('mzp_update_dismissed',value)}catch(error){console.warn('Could not save update decision',error)}
+}
+function finishApprovedAppUpdate(){
+ if(!appUpdateReloadApproved||appUpdateReloadStarted)return;
+ const registration=pendingAppUpdateRegistration;
+ if(!registration?.active||registration.active.state!=='activated')return;
+ appUpdateReloadStarted=true;
+ if(appUpdateInstallTimer){clearTimeout(appUpdateInstallTimer);appUpdateInstallTimer=null;}
+ if(pendingAppRelease?.version)rememberAppUpdateDismissed(pendingAppRelease.version);
+ $('appUpdateNow').textContent='Установлено. Перезапускаем…';
+ setTimeout(()=>location.reload(),350);
+}
+function reportAppUpdateFailure(){
+ if(appUpdateReloadStarted)return;
+ appUpdateReloadApproved=false;
+ if(appUpdateInstallTimer){clearTimeout(appUpdateInstallTimer);appUpdateInstallTimer=null;}
+ const button=$('appUpdateNow');
+ button.disabled=false;
+ button.textContent='Повторить обновление';
+ const status=$('offlineStatus');
+ if(status)status.textContent='Не удалось установить обновление. Проверь интернет и повтори попытку.';
 }
 async function showWaitingAppUpdate(registration){
  if(!registration?.waiting||!navigator.onLine)return;
@@ -1219,17 +1243,29 @@ $('appUpdateLater').onclick=()=>{
 };
 $('appUpdateModal').addEventListener('click',event=>{if(event.target===$('appUpdateModal'))$('appUpdateLater').click()});
 $('appUpdateNow').onclick=()=>{
- const waiting=pendingAppUpdateRegistration?.waiting;
+ const registration=pendingAppUpdateRegistration;
+ const waiting=registration?.waiting;
  if(!waiting)return;
  appUpdateReloadApproved=true;
- if(pendingAppRelease?.version)rememberAppUpdateDismissed(pendingAppRelease.version);
- $('appUpdateNow').disabled=true;
- $('appUpdateNow').textContent='Устанавливаем…';
+ appUpdateReloadStarted=false;
+ const button=$('appUpdateNow');
+ button.disabled=true;
+ button.textContent='Устанавливаем…';
+ waiting.addEventListener('statechange',()=>{
+  if(waiting.state==='activated'){
+   finishApprovedAppUpdate();
+   setTimeout(finishApprovedAppUpdate,500);
+  }else if(waiting.state==='redundant'){
+   reportAppUpdateFailure();
+  }
+ });
+ if(appUpdateInstallTimer)clearTimeout(appUpdateInstallTimer);
+ appUpdateInstallTimer=setTimeout(()=>{
+  if(!appUpdateReloadStarted)reportAppUpdateFailure();
+ },20000);
  waiting.postMessage({type:'MZP_SKIP_WAITING'});
 };
-navigator.serviceWorker?.addEventListener('controllerchange',()=>{
- if(appUpdateReloadApproved){location.reload()}
-});
+navigator.serviceWorker?.addEventListener('controllerchange',finishApprovedAppUpdate);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   // Service Worker updates take effect without reloading the active page.
   // Never reload automatically on controllerchange: it can restart the startup
