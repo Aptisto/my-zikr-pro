@@ -1015,7 +1015,7 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.23';
+const APP_VERSION='1.1.24';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1604,6 +1604,10 @@ $('resetCurrent').onclick=()=>{if(confirm('Обнулить все счётчи�
 
 let pendingAppUpdateRegistration = null;
 let pendingAppRelease = null;
+let updateCheckInFlight = false;
+let updateModalInFlight = false;
+let verifiedWaitingWorker = null;
+function workerRelease(worker){return new Promise(resolve=>{const channel=new MessageChannel();const timer=setTimeout(()=>{channel.port1.close();resolve(null)},3000);channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data?.version||null)};try{worker.postMessage({type:'MZP_GET_VERSION'},[channel.port2])}catch(_){clearTimeout(timer);channel.port1.close();resolve(null)}})}
 let appUpdateReloadApproved = false;
 let appUpdateReloadStarted = false;
 let appUpdateInstallTimer = null;
@@ -1671,6 +1675,7 @@ function openAppUpdateModal(release){
  const modal=$('appUpdateModal');modal.classList.add('visible');modal.setAttribute('aria-hidden','false');$('appUpdateNow').focus();
 }
 initInstalledAppTracking();
+try{const expected=sessionStorage.getItem('mzp_expected_version');if(expected){sessionStorage.removeItem('mzp_expected_version');const status=$('manualAppUpdateStatus');if(status)status.textContent=compareAppVersions(APP_VERSION,expected)>=0?'Обновление установлено: '+APP_VERSION:'Версия не подтверждена. Повтори проверку обновлений.';}}catch(_){}
 
 function isNewerAppRelease(version){
  const parts=value=>String(value||'0').split('.').map(x=>parseInt(x,10)||0);
@@ -1683,17 +1688,17 @@ function isNewerAppRelease(version){
  return false;
 }
 async function checkAppRelease(registration){
- if(!registration||!navigator.onLine)return;
+ if(!registration||!navigator.onLine||updateCheckInFlight)return;
+ updateCheckInFlight=true;
  try{
   const response=await fetch('./release.json?check='+Date.now(),{cache:'no-store'});
   if(!response.ok)return;
   const release=await response.json();
   if(!isNewerAppRelease(release.version)||isAppUpdateSnoozed(release.version))return;
   pendingAppUpdateRegistration=registration;
-  if(registration.waiting){showWaitingAppUpdate(registration);return;}
   await registration.update();
   if(registration.waiting)showWaitingAppUpdate(registration);
- }catch(error){console.warn('App release check failed',error)}
+ }catch(error){console.warn('App release check failed',error)}finally{updateCheckInFlight=false}
 }
 
 function finishApprovedAppUpdate(){
@@ -1703,7 +1708,7 @@ function finishApprovedAppUpdate(){
  appUpdateReloadStarted=true;
  if(appUpdateInstallTimer){clearTimeout(appUpdateInstallTimer);appUpdateInstallTimer=null;}
  persist(false);
- $('appUpdateNow').textContent='Установлено. Перезапускаем…';
+ $('appUpdateNow').textContent='Проверяем установленную версию…';
  setTimeout(()=>location.reload(),350);
 }
 function reportAppUpdateFailure(){
@@ -1717,8 +1722,10 @@ function reportAppUpdateFailure(){
  if(status)status.textContent='Не удалось установить обновление. Проверь интернет и повтори попытку.';
 }
 async function showWaitingAppUpdate(registration){
- if(!registration?.waiting||!navigator.onLine)return;
+ if(!registration?.waiting||!navigator.onLine||updateModalInFlight)return;
+ updateModalInFlight=true;
  try{
+  const worker=registration.waiting;
   const response=await fetch('./release.json?'+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('release metadata unavailable');
   const release=await response.json();
@@ -1731,9 +1738,11 @@ async function showWaitingAppUpdate(registration){
   release.releases=all.filter(entry=>compareAppVersions(entry.version,installedVersion)>0&&compareAppVersions(entry.version,release.version)<=0).sort((a,b)=>compareAppVersions(b.version,a.version));
   if(!release.releases.length)release.releases=[{version:release.version,date:release.date||'2026-11-30',title:release.title,changes:release.changes||[]}];
   release.previousVersion=installedVersion;
+  if(await workerRelease(worker)!==release.version||registration.waiting!==worker)return;
+  verifiedWaitingWorker=worker;
   pendingAppUpdateRegistration=registration;
   openAppUpdateModal(release);
- }catch(error){console.warn('Could not load update history',error)}
+ }catch(error){console.warn('Could not load update history',error)}finally{updateModalInFlight=false}
 }
 $('appUpdateLater').onclick=()=>{
  if(pendingAppRelease?.version)snoozeAppUpdate(pendingAppRelease.version);
@@ -1743,8 +1752,9 @@ $('appUpdateModal').addEventListener('click',event=>{if(event.target===$('appUpd
 $('appUpdateNow').onclick=()=>{
  const registration=pendingAppUpdateRegistration;
  const waiting=registration?.waiting;
- if(!waiting)return;
+ if(!waiting||waiting!==verifiedWaitingWorker){closeAppUpdateModal();checkAppRelease(registration);return;}
  pendingAppUpdateWorker=waiting;
+ try{sessionStorage.setItem('mzp_expected_version',pendingAppRelease.version)}catch(_){}
  appUpdateReloadApproved=true;
  appUpdateReloadStarted=false;
  const button=$('appUpdateNow');
@@ -1782,7 +1792,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       // Проверяем обновления при запуске, возвращении в приложение и периодически.
       const checkAppUpdate = () => {
         if (document.visibilityState === 'visible' && navigator.onLine) {
-          registration.update().catch(() => {});
           checkAppRelease(registration);
         }
       };
