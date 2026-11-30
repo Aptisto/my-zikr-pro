@@ -741,6 +741,36 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom)) !important}
  .bottomTabs .tabIcon svg{width:16px !important;height:16px !important}
 }
 
+
+/* Consistent label/value alignment across settings and information rows */
+.settingLine.row{
+ display:grid !important;
+ grid-template-columns:minmax(0, 0.9fr) minmax(0, 1.1fr) !important;
+ align-items:center !important;
+ column-gap:14px !important;
+ width:100% !important;
+}
+.settingLine.row>span:first-child{
+ min-width:0 !important;
+ max-width:none !important;
+ text-align:left !important;
+ overflow-wrap:break-word !important;
+}
+.settingLine.row>strong:last-child,
+.settingLine.row>b:last-child{
+ min-width:0 !important;
+ max-width:none !important;
+ justify-self:stretch !important;
+ text-align:right !important;
+ overflow-wrap:anywhere !important;
+ word-break:normal !important;
+ line-height:1.35 !important;
+}
+@media(max-width:380px){
+ .settingLine.row{grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr) !important;column-gap:10px !important}
+ .settingsGrid>.card{padding:18px}
+}
+
 </style></head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -812,7 +842,7 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom)) !important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.0';
+const APP_VERSION='1.1.1';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
