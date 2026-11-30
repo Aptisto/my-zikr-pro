@@ -771,7 +771,7 @@ const COMMUNITY_STATS_URL='https://npuzokbkpkabsccxazkq.supabase.co/rest/v1/rpc/
 function getCommunityInstallationId(){let id=localStorage.getItem('mzp_community_installation');if(!id){id=crypto.randomUUID();localStorage.setItem('mzp_community_installation',id)}return id}
 function recordCommunityActivity(eventType,amount=1){try{fetch(COMMUNITY_STATS_URL+'record_community_activity',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY,'Prefer':'return=minimal'},body:JSON.stringify({p_installation_id:getCommunityInstallationId(),p_event_type:eventType,p_amount:amount})}).catch(()=>{})}catch(_){}}
 let communityStatsLoading=false;
-async function loadCommunityStats(){if(communityStatsLoading)return;communityStatsLoading=true;try{const response=await fetch(COMMUNITY_STATS_URL+'get_community_stats',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},body:'{}'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();$('totalMetric').textContent=Number(data.zikr_repeats||0).toLocaleString('ru-RU');$('zikrMetric').textContent=Number(data.azkar_completed||0).toLocaleString('ru-RU');$('streakMetric').textContent=Number(data.active_users||0).toLocaleString('ru-RU');$('communityUpdated').textContent='Общая статистика · обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}catch(error){$('communityUpdated').textContent='Не удалось загрузить общую статистику. Проверь подключение к интернету.';}finally{communityStatsLoading=false}}
+async function loadCommunityStats(){if(communityStatsLoading)return;communityStatsLoading=true;try{const response=await fetch(COMMUNITY_STATS_URL+'get_community_stats',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},body:'{}',cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();$('totalMetric').textContent=Number(data.zikr_repeats||0).toLocaleString('ru-RU');$('zikrMetric').textContent=Number(data.azkar_completed||0).toLocaleString('ru-RU');$('streakMetric').textContent=Number(data.active_users||0).toLocaleString('ru-RU');$('communityUpdated').textContent='Общая статистика · обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}catch(error){$('communityUpdated').textContent='Не удалось загрузить общую статистику. Проверь подключение к интернету.';}finally{communityStatsLoading=false}}
 const COMMUNITY_TIME_ZONE='Europe/Moscow';
 function communityDateKey(){return new Intl.DateTimeFormat('en-CA',{timeZone:COMMUNITY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 let lastCommunityDate=communityDateKey();
@@ -882,7 +882,7 @@ function renderPrayer(){
  $('prayerCaption').textContent='Следующий намаз · '+p[nextEntry[0]];$('prayerDateLabel').textContent=db.prayerDate||'Сегодня';updatePrayerCountdown();
 }
 function updatePrayerCountdown(){const target=Number($('prayerCountdown').dataset.target);if(!Number.isFinite(target)){$('prayerCountdown').textContent='--:--:--';return}const sec=Math.max(0,Math.floor((target-Date.now())/1000)),hh=Math.floor(sec/3600),mm=Math.floor(sec%3600/60),ss=sec%60;$('prayerCountdown').textContent=[hh,mm,ss].map(v=>String(v).padStart(2,'0')).join(':');if(sec===0)renderPrayer()}
-function navigate(page){currentPage=page;document.documentElement.dataset.currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page))}
+function navigate(page){currentPage=page;document.documentElement.dataset.currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));if(page==='home')loadCommunityStats()}
 document.querySelectorAll('.bottomTabs button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 $('tapButton').onclick=()=>{freeTasbihCount++;localStorage.setItem('mzp_free_tasbih_count',String(freeTasbihCount));if(freeTasbihCount%99===33){playAppSound('milestone33');playAppVibration('milestone33')}else if(freeTasbihCount%99===66){playAppSound('milestone66');playAppVibration('milestone66')}else if(freeTasbihCount%99===0){playAppSound('zikrComplete');playAppVibration('zikrComplete')}renderTasbih()};
 function openAdd(){navigate('home');$('addForm').classList.remove('hidden');$('fName').focus()}
@@ -1110,7 +1110,9 @@ if(startupLoader){
   },startupDelay);
 }
 loadCommunityStats();
-setInterval(loadCommunityStats,60000);
+setInterval(loadCommunityStats,30000);
+window.addEventListener('online',loadCommunityStats);
+window.addEventListener('pageshow',()=>loadCommunityStats());
 const requestedAzkar=new URLSearchParams(location.search).get('azkar');
 if(requestedAzkar==='morning'||requestedAzkar==='evening'){navigate('adhkar');setAdhkarTab(requestedAzkar)}
 function refreshDailyPeriod(){let k=periodKey();if(k!==window.__period){window.__period=k;render()}}
