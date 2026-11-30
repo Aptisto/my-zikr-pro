@@ -1065,11 +1065,12 @@ function sendReminder(title,body){if('Notification'in window&&Notification.permi
 $('resetCurrent').onclick=()=>{if(confirm('Обнулить все счётчики за текущий период? История прошлых периодов останется.')){db.items.forEach(x=>{x.counts=x.counts||{};x.counts[periodKey()]=0});syncDailyHistory();persist();toast('Текущий период обнулён')}};
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  let refreshingForUpdate = false;
+  // Service Worker updates take effect without reloading the active page.
+  // Never reload automatically on controllerchange: it can restart the startup
+  // loader repeatedly on mobile browsers and installed PWAs.
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (refreshingForUpdate) return;
-    refreshingForUpdate = true;
-    location.reload();
+    const status = $('offlineStatus');
+    if (status) status.textContent = 'Обновление готово — новая версия будет использована при следующем запуске';
   });
 
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
@@ -1094,7 +1095,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         if (!installing) return;
         installing.addEventListener('statechange', () => {
           if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-            $('offlineStatus').textContent = 'Доступно обновление — приложение обновляется…';
+            $('offlineStatus').textContent = 'Новая версия готова — применится при следующем запуске';
           }
         });
       });
