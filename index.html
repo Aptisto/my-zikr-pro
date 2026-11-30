@@ -1076,8 +1076,19 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     .then(registration => {
       preparePushDependencies();
       $('offlineStatus').textContent = 'Офлайн-режим и автообновление включены';
-      // Проверяем новую версию при каждом открытии приложения.
-      registration.update().catch(() => {});
+      // Проверяем обновления при запуске, возвращении в приложение и периодически.
+      const checkAppUpdate = () => {
+        if (document.visibilityState === 'visible' && navigator.onLine) {
+          registration.update().catch(() => {});
+        }
+      };
+      checkAppUpdate();
+      window.addEventListener('focus', checkAppUpdate);
+      window.addEventListener('pageshow', checkAppUpdate);
+      window.addEventListener('online', checkAppUpdate);
+      document.addEventListener('visibilitychange', checkAppUpdate);
+      // Проверка раз в минуту для открытого приложения.
+      setInterval(checkAppUpdate, 60000);
       registration.addEventListener('updatefound', () => {
         const installing = registration.installing;
         if (!installing) return;

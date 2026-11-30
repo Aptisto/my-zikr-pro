@@ -1,0 +1,32 @@
+name: Refresh PWA service worker version
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  bump-service-worker:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Increment service worker cache version
+        shell: bash
+        run: |
+          set -euo pipefail
+          current=$(grep -oE 'moy-zikr-pro-v[0-9]+' sw.js | head -n 1 | sed 's/.*v//')
+          next=$((current + 1))
+          sed -i "s/moy-zikr-pro-v${current}/moy-zikr-pro-v${next}/g" sw.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sw.js
+          git commit -m "chore: refresh PWA cache version [skip ci]"
+          git push origin main
