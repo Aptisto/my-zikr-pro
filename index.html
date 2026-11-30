@@ -931,7 +931,7 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.13';
+const APP_VERSION='1.1.14';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1451,9 +1451,20 @@ async function restoreAutomaticPushState(){
     status.textContent='Push-подписка на устройстве найдена. Повторно включать уведомления не нужно.';
    }
   }else if(db.pushEnabled){
-   status.textContent=Notification.permission==='denied'
-    ?'Уведомления запрещены в настройках браузера. Разреши их, чтобы восстановить напоминания.'
-    :'Подписка на уведомления не найдена. Нажми «Включить / переподключить уведомления».';
+   if(Notification.permission==='denied'){
+    status.textContent='Уведомления запрещены в настройках браузера. Разреши их в настройках iPhone, затем вернись в приложение.';
+   }else if(Notification.permission==='granted'){
+    status.textContent='Восстанавливаем Push-подписку. Повторно разрешать уведомления не потребуется…';
+    const prepared=await preparePushDependencies();
+    if(!prepared||!pushRegistrationCache||!pushPublicKeyBytesCache){
+     status.textContent='Не удалось подготовить восстановление Push-подписки. Проверь интернет и нажми «Включить / переподключить уведомления» для повторной попытки.';
+    }else{
+     // Разрешение уже выдано ранее. Восстанавливаем подписку без нового системного запроса.
+     await enableAutomaticPush();
+    }
+   }else{
+    status.textContent='Ранее включённые уведомления требуют повторного разрешения. Нажми «Включить / переподключить уведомления».';
+   }
   }else{
    status.textContent='Уведомления выключены. Их можно включить в любой момент.';
   }
