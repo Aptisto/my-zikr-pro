@@ -1,4 +1,4 @@
-const APP_VERSION = '1.1.42';
+const APP_VERSION = '1.1.43';
 const CACHE_NAME = 'moy-zikr-pro-v97';
 const CORE_ASSETS = [
   './',
