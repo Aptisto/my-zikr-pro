@@ -1288,7 +1288,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.45';
+const APP_VERSION='1.1.46';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1447,7 +1447,7 @@ let communityStatsLoading=false;
 const statsNum=n=>n!==null&&n!==undefined&&n!==''&&Number.isFinite(Number(n))&&Number(n)>=0?Number(n):null;
 const statsFmt=n=>Number(n).toLocaleString('ru-RU');
 const COMMUNITY_LIFETIME_CACHE_KEY='mzp_community_lifetime_stats_v1';
-const COMMUNITY_LIFETIME_CHECK_KEY='mzp_community_lifetime_checked_v1';
+const COMMUNITY_LIFETIME_CHECK_KEY='mzp_community_lifetime_checked_v2';
 let allTimeCommunity=null,allTimeLoading=false;
 try{
  const stored=JSON.parse(localStorage.getItem(COMMUNITY_LIFETIME_CACHE_KEY)||'null');
@@ -1519,11 +1519,11 @@ async function requestAllTime(){
   allTimeCommunity=totals;
   try{localStorage.setItem(COMMUNITY_LIFETIME_CACHE_KEY,JSON.stringify({data:totals}))}catch(_){}
   $('globalTotalsStatus').textContent='Шкалы показывают долю сегодняшних результатов в общих показателях.';
+  try{localStorage.setItem(COMMUNITY_LIFETIME_CHECK_KEY,date)}catch(_){}
  }catch(error){
-  if(!allTimeCommunity)$('globalTotalsStatus').textContent='Сервер пока не предоставляет общие итоги за всё время. Сегодняшние показатели и личная история доступны отдельно.';
+  if(!allTimeCommunity)$('globalTotalsStatus').textContent='Не удалось загрузить общую статистику. Проверь интернет и открой этот раздел ещё раз.';
   console.warn('All-time totals unavailable',error);
  }finally{
-  try{localStorage.setItem(COMMUNITY_LIFETIME_CHECK_KEY,date)}catch(_){}
   allTimeLoading=false;renderAllTime();
  }
 }
