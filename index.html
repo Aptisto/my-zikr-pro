@@ -1234,7 +1234,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.39';
+const APP_VERSION='1.1.40';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1500,7 +1500,7 @@ async function loadCommunityStats(){
    communityLastShownDay=date;
    cachedForToday=true;
    // Кэш нужен для мгновенного отображения, но не должен замораживать дневные цифры до полуночи.
-   const fresh=Number.isFinite(Number(snapshot.fetchedAt))&&Date.now()-Number(snapshot.fetchedAt)<5*60*1000;
+   const fresh=Number.isFinite(Number(snapshot.fetchedAt))&&Date.now()-Number(snapshot.fetchedAt)<60*1000;
    if(fresh)return;
   }
  }catch(error){console.warn('Community statistics cache unreadable:',error)}
