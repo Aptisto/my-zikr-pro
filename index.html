@@ -901,7 +901,25 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 <div class="card"><b>Начало нового дня</b><p class="small">Новый дневной период начинается по расчётному времени Магриба. Расписание загружается автоматически по местоположению устройства.</p><div class="actions"><button class="btn primary grow" id="locatePrayer">Определить по GPS</button></div><label for="calcMethod">Метод расчёта времени молитв</label><select id="calcMethod"><option value="14">ДУМ РФ (метод AlAdhan)</option><option value="3">Мусульманская мировая лига</option><option value="2">ISNA</option><option value="4">Умм аль-Кура, Мекка</option><option value="5">Египетское управление</option><option value="1">Карачи</option></select><label for="latitudeAdjustment">Поправка для высоких широт</label><select id="latitudeAdjustment"><option value="1">Середина ночи</option><option value="2">Одна седьмая ночи</option><option value="3">По углу</option></select><div class="small">Расчётное время необходимо сверять с расписанием местной мечети.</div><div class="small" id="prayerStatus">Местоположение не задано.</div></div>
 <div class="card"><b>Автоматические уведомления</b><p class="small">Приложение будет отправлять напоминание об утренних азкарах во время Фаджра и о вечерних — во время Асра. Уведомления используют расписание намазов, уже загруженное во вкладке «Намаз». Повторный запрос GPS не выполняется.</p><button class="btn primary" id="enableReminders" style="width:100%">Включить / переподключить уведомления</button><button class="btn" id="disableReminders" style="width:100%;margin-top:8px">Отключить уведомления</button><div class="small" id="reminderStatus">Сначала загрузи расписание во вкладке «Намаз», затем разреши уведомления.</div><p class="small">На iPhone/iPad установи приложение на экран «Домой» через Safari. Поддержка Web Push — iOS/iPadOS 16.4 и новее.</p></div>
 <div class="card appVersionCard"><b>Версия приложения</b><div class="settingLine row"><span class="small">Установленная версия</span><strong id="appVersionLabel">1.0.9</strong></div><div class="settingLine row"><span class="small">Последнее обновление</span><strong id="appLastUpdatedLabel">Сегодня</strong></div></div>
-<div class="card"><b>Данные приложения</b><div class="settingLine row"><span class="small">Хранение</span><b id="storageModeLabel">На устройстве и в облаке</b></div><div class="settingLine row"><span class="small">Синхронизация</span><b id="cloudSyncStatus">Подключение…</b></div><div class="settingLine row"><span class="small">Офлайн-режим</span><b id="offlineStatus">Проверка…</b></div><p class="small">Счётчики и настройки сначала сохраняются на устройстве, затем копируются в защищённое облачное хранилище. Уведомления остаются привязанными к этому устройству.</p><button class="btn danger" id="resetCurrent" style="margin-top:10px">Обнулить текущие счётчики</button></div>
+<div class="card"><b>Данные приложения</b><div class="settingLine row"><span class="small">Хранение</span><b id="storageModeLabel">На устройстве и в облаке</b></div><div class="settingLine row"><span class="small">Синхронизация</span><b id="cloudSyncStatus">Подключение…</b></div><div class="settingLine row"><span class="small">Офлайн-режим</span><b id="offlineStatus">Проверка…</b></div><p class="small">Счётчики и настройки сначала сохраняются на устройстве, затем копируются в защищённое облачное хранилище. Уведомления остаются привязанными к этому устройству.</p><button class="btn danger" id="resetCurrent" style="margin-top:10px">Обнулить текущие счётчики</button><div class="card" id="supportCard">
+<div class="row" style="align-items:center;gap:12px"><div style="width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:var(--greenSoft);color:var(--green);font-size:21px">✉</div><div style="flex:1;min-width:0"><b>Поддержка</b><div class="small">Помощь и обратная связь</div></div></div>
+<p class="small">Сообщи об ошибке, предложи улучшение или задай вопрос. Обращение сохранится в службе поддержки Мой Зикр Pro.</p>
+<button class="btn primary" id="supportOpen" type="button" style="width:100%">Написать в поддержку</button>
+<form id="supportForm" hidden style="margin-top:14px;display:none;gap:10px">
+<label for="supportCategory">Тема обращения</label>
+<select id="supportCategory" required><option value="bug">Сообщить об ошибке</option><option value="idea">Предложить улучшение</option><option value="complaint">Оставить жалобу</option><option value="question">Задать вопрос</option></select>
+<label for="supportMessage">Сообщение</label>
+<textarea id="supportMessage" rows="4" maxlength="5000" placeholder="Опиши ситуацию подробнее (не менее 10 символов)" required style="width:100%;box-sizing:border-box;resize:vertical"></textarea>
+<label for="supportContact">Контакт для ответа (необязательно)</label>
+<input id="supportContact" type="text" maxlength="254" autocomplete="email" placeholder="Email или Telegram">
+<label for="supportAttachment">Скриншот (необязательно, до 3 МБ)</label>
+<input id="supportAttachment" type="file" accept="image/jpeg,image/png,image/webp">
+<div class="small" id="supportFormStatus" role="status">Не указывай пароли, коды подтверждения и другие секретные данные.</div>
+<button class="btn primary" id="supportSubmit" type="submit" style="width:100%">Отправить обращение</button>
+<button class="btn" id="supportCancel" type="button" style="width:100%">Отмена</button>
+</form>
+</div>
+</div>
 </div>
 <div class="card iphoneInstall">
 <b class="installTitle">Установка на iPhone</b>
@@ -921,7 +939,7 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.8';
+const APP_VERSION='1.1.9';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1689,4 +1707,49 @@ if(requestedAzkar==='morning'||requestedAzkar==='evening'){navigate('adhkar');se
 function refreshDailyPeriod(){let k=periodKey();if(k!==window.__period){window.__period=k;render()}}
 setInterval(refreshDailyPeriod,15000);window.__period=periodKey();
 setInterval(updatePrayerCountdown,1000);
+
+const supportForm=$('supportForm');
+$('supportOpen')?.addEventListener('click',()=>{
+ if(!supportForm)return;
+ supportForm.hidden=false;supportForm.style.display='grid';
+ $('supportOpen').hidden=true;
+ $('supportMessage')?.focus();
+});
+$('supportCancel')?.addEventListener('click',()=>{
+ supportForm.reset();supportForm.hidden=true;supportForm.style.display='none';
+ $('supportOpen').hidden=false;$('supportFormStatus').textContent='Не указывай пароли, коды подтверждения и другие секретные данные.';
+});
+supportForm?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const button=$('supportSubmit'),status=$('supportFormStatus');
+ const category=$('supportCategory').value,message=$('supportMessage').value.trim(),contact=$('supportContact').value.trim();
+ const file=$('supportAttachment').files?.[0]||null;
+ if(message.length<10){status.textContent='Добавь немного больше подробностей (минимум 10 символов).';return}
+ if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>3*1024*1024)){status.textContent='Можно прикрепить JPG, PNG или WebP размером до 3 МБ.';return}
+ button.disabled=true;button.textContent='Отправляем…';status.textContent='Передаём обращение в службу поддержки…';
+ try{
+  let attachment=null;
+  if(file){
+   const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Не удалось прочитать файл'));reader.readAsDataURL(file)});
+   attachment={name:file.name,mimeType:file.type,base64:String(dataUrl).split(',')[1]};
+  }
+  const response=await fetch(PUSH_PROJECT_URL+'/functions/v1/support-submit',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
+   body:JSON.stringify({category,message,contact:contact||null,appVersion:APP_VERSION,deviceInfo:{platform:navigator.platform||'',userAgent:navigator.userAgent||'',language:navigator.language||'',screen:screen?screen.width+'x'+screen.height:''},attachment})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok){
+   const messages={429:'Слишком много обращений с этого подключения. Попробуй позже.',413:'Файл слишком большой.',400:'Проверь тему, текст и прикреплённый файл.'};
+   throw new Error(messages[response.status]||'Не удалось отправить обращение. Проверь интернет и попробуй ещё раз.');
+  }
+  status.textContent='Обращение №'+result.ticketNumber+' отправлено. Спасибо!';
+  $('supportMessage').value='';$('supportContact').value='';$('supportAttachment').value='';
+  button.textContent='Отправлено';
+  setTimeout(()=>{button.textContent='Отправить обращение';button.disabled=false},1800);
+ }catch(error){
+  status.textContent=error?.message||'Ошибка отправки. Попробуй ещё раз.';
+  button.disabled=false;button.textContent='Повторить отправку';
+ }
+});
 </script></body></html>
