@@ -1418,62 +1418,41 @@ async function restoreAutomaticPushState(){
  const status=$('reminderStatus');
  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))return;
  try{
-  const registration=await navigator.serviceWorker.ready;
-  const subscription=await registration.pushManager.getSubscription();
-  if(Notification.permission==='granted'&&subscription){
-   const hasCoords=db.coords&&Number.isFinite(Number(db.coords.lat))&&Number.isFinite(Number(db.coords.lon));
-   if(hasCoords){
-    const now=new Date(),todayKey=String(now.getDate()).padStart(2,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+now.getFullYear();
-    let prayerTimes=db.prayerTimes;
-    const validTimes=times=>times&&/^\d{2}:\d{2}$/.test(String(times.Fajr||''))&&/^\d{2}:\d{2}$/.test(String(times.Asr||''));
-    if(db.prayerDate!==todayKey||!validTimes(prayerTimes)){
-     status.textContent='Подписка найдена. Обновляем расписание без повторного включения уведомлений…';
-     await loadPrayer(Number(db.coords.lat),Number(db.coords.lon));
-     prayerTimes=db.prayerTimes;
-    }
-    if(validTimes(prayerTimes)){
-     const currentSchedule=db.prayerDate===todayKey;
-     const prayerDate=currentSchedule
-      ?now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0')
-      :'2000-01-01';
-     const response=await fetch(PUSH_PROJECT_URL+'/functions/v1/push',{
-      method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
-      body:JSON.stringify({action:'register',installationId:getInstallationId(),subscription:subscription.toJSON(),latitude:Number(db.coords.lat),longitude:Number(db.coords.lon),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',method:Number(db.method||14),school:0,latitudeAdjustmentMethod:Number(db.latitudeAdjustmentMethod||1),prayerDate,fajrTime:prayerTimes.Fajr,asrTime:prayerTimes.Asr})
-     });
-     const raw=await response.text();let result={};try{result=raw?JSON.parse(raw):{}}catch(_){result={error:raw}}
-     if(!response.ok)throw new Error(pushErrorText(result.error||result)||('HTTP '+response.status));
-     db.pushEnabled=true;persist(false);
-     status.textContent=currentSchedule
-      ?'Автоматические уведомления включены. Утром — Фаджр, вечером — Аср.'
-      :'Подписка сохранена. Сервер автоматически обновит расписание намазов; повторно включать уведомления не нужно.';
-    }else{
-     status.textContent='Push-подписка найдена и сохранена. Не отключай уведомления: сервер продолжает обслуживать её. Проверь интернет, чтобы обновить расписание.';
-    }
-   }else{
-    status.textContent='Push-подписка на устройстве найдена. Повторно включать уведомления не нужно.';
-   }
-  }else if(db.pushEnabled){
-   if(Notification.permission==='denied'){
-    status.textContent='Уведомления запрещены в настройках браузера. Разреши их в настройках iPhone, затем вернись в приложение.';
-   }else if(Notification.permission==='granted'){
-    status.textContent='Восстанавливаем Push-подписку. Повторно разрешать уведомления не потребуется…';
-    const prepared=await preparePushDependencies();
-    if(!prepared||!pushRegistrationCache||!pushPublicKeyBytesCache){
-     status.textContent='Не удалось подготовить восстановление Push-подписки. Проверь интернет и нажми «Включить / переподключить уведомления» для повторной попытки.';
-    }else{
-     // Разрешение уже выдано ранее. Восстанавливаем подписку без нового системного запроса.
-     await enableAutomaticPush();
-    }
-   }else{
-    status.textContent='Ранее включённые уведомления требуют повторного разрешения. Нажми «Включить / переподключить уведомления».';
-   }
-  }else{
-   status.textContent='Уведомления выключены. Их можно включить в любой момент.';
+  if(Notification.permission==='denied'){
+   status.textContent=db.pushEnabled?'Уведомления запрещены в настройках устройства. Разреши их, чтобы восстановить напоминания.':'Уведомления выключены.';
+   return;
   }
- }catch(error){
-  console.warn('Push subscription restore failed',error);
-  status.textContent='Не удалось проверить подписку: '+pushErrorText(error)+'. Если подписка уже была включена, повторно включать её пока не нужно.';
- }
+  if(Notification.permission!=='granted'){
+   status.textContent=db.pushEnabled?'Разрешение на уведомления больше не выдано. Проверь настройки уведомлений устройства.':'Уведомления выключены. Их можно включить в любой момент.';
+   return;
+  }
+  status.textContent='Проверяем и восстанавливаем Push-подписку…';
+  const prepared=await withPushTimeout(preparePushDependencies(),'Не удалось подготовить уведомления за 20 секунд.',22000);
+  if(!prepared||!pushRegistrationCache||!pushPublicKeyBytesCache){status.textContent='Не удалось проверить Push-подписку. Проверь интернет и повтори попытку позже.';return;}
+  let subscription=pushSubscriptionCache||await pushRegistrationCache.pushManager.getSubscription();
+  if(!subscription){
+   try{
+    subscription=await withPushTimeout(pushRegistrationCache.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushPublicKeyBytesCache}),'Браузер не разрешил автоматически восстановить подписку.',15000);
+    pushSubscriptionCache=subscription;
+   }catch(subscribeError){
+    status.textContent='Разрешение на уведомления сохранено, но подписка устройства отсутствует. Нажми «Включить / переподключить уведомления» для восстановления.';
+    return;
+   }
+  }
+  if(!db.coords||!Number.isFinite(Number(db.coords.lat))||!Number.isFinite(Number(db.coords.lon))){status.textContent='Push-подписка устройства найдена. Для восстановления расписания открой вкладку «Намаз» и укажи местоположение.';return;}
+  const latitude=Number(db.coords.lat),longitude=Number(db.coords.lon);
+  const now=new Date(),todayKey=String(now.getDate()).padStart(2,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+now.getFullYear();
+  let prayerTimes=db.prayerTimes;
+  const validTimes=times=>times&&/^\d{2}:\d{2}$/.test(String(times.Fajr||''))&&/^\d{2}:\d{2}$/.test(String(times.Asr||''));
+  if(db.prayerDate!==todayKey||!validTimes(prayerTimes)){status.textContent='Подписка найдена. Обновляем расписание без повторного запроса разрешения…';await loadPrayer(latitude,longitude);prayerTimes=db.prayerTimes;}
+  if(!validTimes(prayerTimes)||db.prayerDate!==todayKey){status.textContent='Подписка устройства сохранена, но актуальное расписание не удалось обновить. Проверь интернет и повтори попытку.';return;}
+  const prayerDate=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  const response=await withPushTimeout(fetch(PUSH_PROJECT_URL+'/functions/v1/push',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},body:JSON.stringify({action:'register',installationId:getInstallationId(),subscription:subscription.toJSON(),latitude,longitude,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',method:Number(db.method||14),school:0,latitudeAdjustmentMethod:Number(db.latitudeAdjustmentMethod||1),prayerDate,fajrTime:prayerTimes.Fajr,asrTime:prayerTimes.Asr})}),'Сервер не ответил при восстановлении Push-подписки за 20 секунд.',20000);
+  const raw=await response.text();let result={};try{result=raw?JSON.parse(raw):{}}catch(_){result={error:raw}}
+  if(!response.ok)throw new Error(pushErrorText(result.error||result)||('HTTP '+response.status));
+  db.pushEnabled=true;persist(false);
+  status.textContent='Автоматические уведомления подключены и проверены. Утром — Фаджр, вечером — Аср.';
+ }catch(error){console.warn('Push subscription restore failed',error);status.textContent='Не удалось автоматически восстановить уведомления: '+pushErrorText(error)+'. Нажми «Включить / переподключить уведомления», если проблема сохраняется.';}
 }
 function sendReminder(title,body){if('Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker?.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'./icon.svg',badge:'./icon.svg'})).catch(()=>{})}}
 $('resetCurrent').onclick=()=>{if(confirm('Обнулить все счётчики за текущий период? История прошлых периодов останется.')){db.items.forEach(x=>{x.counts=x.counts||{};x.counts[periodKey()]=0});syncDailyHistory();persist();toast('Текущий период обнулён')}};
