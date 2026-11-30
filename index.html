@@ -1057,6 +1057,28 @@ body{
 #page-settings .mzpSoundTest{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:47px;margin:0;padding:11px 12px;border-radius:13px;background:var(--greenSoft);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 24%,var(--line));font-weight:750}
 #page-settings .mzpSoundTest svg{flex-shrink:0}
 #page-settings .mzpSoundStatus{margin:0;line-height:1.45}
+
+/* v1.1.38 — centered prayer time cards and uniform branded schedule settings */
+#page-namaz .prayerScheduleCard .prayer{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;min-height:112px;padding:24px 10px 14px;text-align:center}
+#page-namaz .prayerScheduleCard .prayerCardCopy{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0;gap:7px;text-align:center}
+#page-namaz .prayerScheduleCard .prayerCardLabel{display:block;width:100%;margin:0;color:var(--muted);font-size:clamp(12px,2.8vw,15px);line-height:1.25;text-align:center}
+#page-namaz .prayerScheduleCard .prayerCardTime{display:block;width:100%;margin:0;color:var(--ink);font-size:clamp(19px,4.8vw,24px);font-weight:750;line-height:1.2;font-variant-numeric:tabular-nums;text-align:center}
+#page-namaz .prayerScheduleCard .prayerCardIcon{position:absolute;right:10px;top:10px;display:grid;place-items:center;width:23px;height:23px;color:var(--muted);opacity:.75;pointer-events:none}
+#page-namaz .prayerScheduleCard .prayerCardIcon svg{display:block;width:21px;height:21px}
+#page-namaz .prayerScheduleCard .prayer.next .prayerCardIcon{color:var(--green);opacity:1}
+#page-namaz .prayerConfigCard{padding:0;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+#page-namaz .prayerConfigTop{display:flex;align-items:center;gap:12px;padding:15px 16px}
+#page-namaz .prayerConfigIcon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:var(--surface2);color:var(--ink)}
+#page-namaz .prayerConfigIcon svg{width:24px;height:24px}
+#page-namaz .prayerConfigHeading{display:grid;gap:4px;min-width:0}
+#page-namaz .prayerConfigHeading b{font-size:clamp(15px,3.8vw,18px);font-weight:750;line-height:1.25}
+#page-namaz .prayerConfigHeading small{font-size:12px;color:var(--muted);line-height:1.3}
+#page-namaz .prayerConfigBody{display:grid;gap:13px;padding:14px 16px 16px;border-top:1px solid var(--line)}
+#page-namaz .prayerConfigHint{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+#page-namaz .prayerConfigStatus{min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+#page-namaz .prayerConfigButton{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin:0;padding:12px 14px;border-radius:13px;font-size:14px;font-weight:750}
+#page-namaz .prayerConfigButton svg{flex:none}
+@media(max-width:350px){#page-namaz .prayerScheduleCard .prayer{min-height:106px;padding:23px 6px 12px}#page-namaz .prayerScheduleCard .prayerCardIcon{top:8px;right:8px;width:19px;height:19px}#page-namaz .prayerScheduleCard .prayerCardIcon svg{width:19px;height:19px}#page-namaz .prayerConfigTop{padding:13px 12px}#page-namaz .prayerConfigBody{padding:13px 12px}}
 </style><style id="releaseCardsStyle">
 #appUpdateModal .updateModalPanel{width:min(100%,420px);padding:22px 18px 16px}
 #appUpdateModal .updateVersionLine span:first-child,#appUpdateModal .updateVersionLine strong{padding:6px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
@@ -1129,7 +1151,9 @@ body{
 <div class="sectionHead"><h2>Время намаза</h2><button class="btn soft" id="refreshPrayer">Обновить</button></div>
 <div class="prayerHero"><div class="prayerHeroLabel">СЛЕДУЮЩИЙ НАМАЗ</div><div class="prayerHeroName" id="prayerNext">—</div><div class="prayerCountdown" id="prayerCountdown">--:--:--</div><div class="prayerHeroNote" id="prayerCaption">Расписание молитв на сегодня</div></div>
 <div class="card prayerScheduleCard"><div class="sectionHead"><div><b>Расписание на сегодня</b><div class="small">Время зависит от местоположения</div></div><span class="pill" id="prayerDateLabel">Сегодня</span></div><div class="prayerGrid" id="prayerGrid"><div class="small">Добавь местоположение в настройках, чтобы получить расписание.</div></div></div>
-<div class="card"><b>Настройка расписания</b><p class="small">Местоположение и метод расчёта можно изменить в настройках приложения. Сверяй время с расписанием местной мечети.</p><button class="btn primary" type="button" onclick="navigate('settings')">Открыть настройки</button><div class="small" id="prayerStatus" style="margin-top:9px">Местоположение не задано.</div></div>
+<div class="card prayerConfigCard">
+<div class="prayerConfigTop"><span class="prayerConfigIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="prayerConfigHeading"><b>Настройка расписания</b><small>Местоположение и метод расчёта</small></span></div>
+<div class="prayerConfigBody"><p class="prayerConfigHint">Выбери местоположение и метод расчёта. Сверяй время молитв с расписанием местной мечети.</p><div class="prayerConfigStatus" id="prayerStatus" role="status">Местоположение не задано.</div><button class="btn primary prayerConfigButton" type="button" onclick="navigate('settings')"><span>Открыть настройки</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
 </section>
 <section id="page-settings" class="page">
 <h2>Настройки приложения</h2><div class="settingsGrid">
@@ -1208,7 +1232,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.37';
+const APP_VERSION='1.1.38';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1696,6 +1720,15 @@ renderAdhkar();if($('statsExpandButton').getAttribute('aria-expanded')==='true')
 
 $('calcMethod').value=String(db.method||14);$('latitudeAdjustment').value=String(db.latitudeAdjustmentMethod||1);syncPrayerChoiceCards();syncThemeChoices();$('soundEnabled').checked=db.soundEnabled!==false;$('soundVolume').value=Math.round((Number.isFinite(Number(db.soundVolume))?Number(db.soundVolume):0.35)*100);syncSoundVolumeVisual();renderPrayer();$('offlineStatus').textContent=navigator.onLine?'Онлайн':'Офлайн'}
 
+const PRAYER_CARD_ICONS={
+ Fajr:'<path d="M19.3 14.7A8.3 8.3 0 0 1 9.3 4.7a8.3 8.3 0 1 0 10 10Z"/><path d="m17 3 .6 1.4 1.4.6-1.4.6L17 7l-.6-1.4L15 5l1.4-.6Z"/>',
+ Sunrise:'<path d="M3 20h18M7 16h10M8 16a4 4 0 0 1 8 0M12 3v5m-6.5 2-2-2m15 2 2-2"/><path d="m9 7 3-3 3 3"/>',
+ Dhuhr:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/>',
+ Asr:'<circle cx="14" cy="9" r="4"/><path d="M14 2v1m0 12v1M7 9h1m12 0h1M9 4l1 1m8 8 1 1m0-10-1 1M9 14l-1 1M3 20h18M7 17l-3 3"/>',
+ Maghrib:'<path d="M3 20h18M7 16h10M8 16a4 4 0 0 1 8 0M12 3v7m-3-3 3 3 3-3M5 10 3 8m16 2 2-2"/>',
+ Isha:'<path d="M20 15.5A9 9 0 0 1 8.5 4a9 9 0 1 0 11.5 11.5Z"/><path d="m17 3 .6 1.5L19 5l-1.4.6L17 7l-.6-1.4L15 5l1.4-.5ZM20 9l.4 1.1L21.5 10.5l-1.1.4L20 12l-.4-1.1-1.1-.4 1.1-.4Z"/>'
+};
+function prayerCardIcon(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PRAYER_CARD_ICONS[key]||'')+'</svg>'}
 function renderPrayer(){
  let p=db.prayerTimes;
  if(!p){$('prayerGrid').innerHTML='<div class="small">Включи геолокацию в настройках, чтобы получить расписание.</div>';$('prayerNext').textContent='Расписание не задано';$('prayerCountdown').textContent='--:--:--';$('prayerCaption').textContent='Добавь местоположение в настройках приложения.';$('prayerDateLabel').textContent='Нет данных';return}
@@ -1703,7 +1736,7 @@ function renderPrayer(){
  for(const [key,label] of prayerNames){const [hh,mm]=p[key].split(':').map(Number),candidate=new Date(now);candidate.setHours(hh,mm,0,0);if(candidate>now){nextEntry=[key,label];nextDate=candidate;break}}
  if(!nextEntry){nextEntry=['Fajr','Фаджр'];nextDate=new Date(now);nextDate.setDate(nextDate.getDate()+1);const [hh,mm]=p.Fajr.split(':').map(Number);nextDate.setHours(hh,mm,0,0)}
  $('prayerNext').textContent=nextEntry[1];$('prayerCountdown').dataset.target=String(nextDate.getTime());
- $('prayerGrid').innerHTML=names.map(([key,label])=>'<div class="prayer '+(nextEntry[0]===key?'next':'')+'"><span>'+label+'</span><b>'+p[key]+'</b></div>').join('');
+ $('prayerGrid').innerHTML=names.map(([key,label])=>'<div class="prayer '+(nextEntry[0]===key?'next':'')+'"><span class="prayerCardIcon" aria-hidden="true">'+prayerCardIcon(key)+'</span><div class="prayerCardCopy"><span class="prayerCardLabel">'+label+'</span><b class="prayerCardTime">'+p[key]+'</b></div></div>').join('');
  $('prayerCaption').textContent='Следующий намаз · '+p[nextEntry[0]];$('prayerDateLabel').textContent=db.prayerDate||'Сегодня';updatePrayerCountdown();
 }
 function updatePrayerCountdown(){const target=Number($('prayerCountdown').dataset.target);if(!Number.isFinite(target)){$('prayerCountdown').textContent='--:--:--';return}const remainingMs=target-Date.now(),sec=Math.max(0,Math.ceil(remainingMs/1000)),hh=Math.floor(sec/3600),mm=Math.floor(sec%3600/60),ss=sec%60;$('prayerCountdown').textContent=[hh,mm,ss].map(v=>String(v).padStart(2,'0')).join(':');if(remainingMs<=0&&!window.__mzpPrayerRefreshPending){window.__mzpPrayerRefreshPending=true;setTimeout(()=>{try{renderPrayer()}finally{window.__mzpPrayerRefreshPending=false}},1000)}}
