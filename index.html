@@ -688,6 +688,16 @@ body{padding-bottom:calc(148px + env(safe-area-inset-bottom)) !important}
  .bottom{height:88px !important;min-height:88px !important}
 }
 
+
+/* Scrollable, grouped release history inside the update dialog */
+.updateReleaseList{max-height:38vh;overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 8px 0}
+.updateReleaseEntry{padding:10px 0 11px 20px;border-bottom:1px solid var(--line)}
+.updateReleaseEntry:last-child{border-bottom:0}
+.updateReleaseEntryHead{font-weight:800;font-size:13px;line-height:1.4;margin-bottom:6px;color:var(--ink)}
+.updateReleaseEntryChanges{margin:0;padding:0 0 0 15px;display:grid;gap:4px;list-style:disc}
+.updateReleaseEntryChanges li{padding:0;font-size:12px;line-height:1.4;color:var(--muted)}
+.updateReleaseEntryChanges li:before{content:none}
+
 </style></head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -738,7 +748,7 @@ body{padding-bottom:calc(148px + env(safe-area-inset-bottom)) !important}
 <div class="card"><b>Звук и вибрация</b><p class="small">Мягкая обратная связь при нажатиях, этапах зикра и завершении азкаров.</p><div class="settingLine row"><label for="soundEnabled" style="margin:0">Звуковые эффекты</label><input id="soundEnabled" type="checkbox" style="width:22px;height:22px;margin:0;accent-color:var(--green)"></div><div class="settingLine row"><label for="vibrationEnabled" style="margin:0">Вибрация</label><input id="vibrationEnabled" type="checkbox" style="width:22px;height:22px;margin:0;accent-color:var(--green)"></div><label for="soundVolume">Громкость звука</label><input id="soundVolume" type="range" min="0" max="100" step="5" value="35"><div class="row"><span class="small" id="soundVolumeLabel">35%</span><button class="btn soft" id="soundTest" type="button">Проверить</button></div><div class="small" id="soundStatus">Настройки звука и вибрации сохраняются на этом устройстве.</div></div>
 <div class="card"><b>Начало нового дня</b><p class="small">Новый дневной период начинается по расчётному времени Магриба. Расписание загружается автоматически по местоположению устройства.</p><div class="actions"><button class="btn primary grow" id="locatePrayer">Определить по GPS</button></div><label for="calcMethod">Метод расчёта времени молитв</label><select id="calcMethod"><option value="14">ДУМ РФ (метод AlAdhan)</option><option value="3">Мусульманская мировая лига</option><option value="2">ISNA</option><option value="4">Умм аль-Кура, Мекка</option><option value="5">Египетское управление</option><option value="1">Карачи</option></select><label for="latitudeAdjustment">Поправка для высоких широт</label><select id="latitudeAdjustment"><option value="1">Середина ночи</option><option value="2">Одна седьмая ночи</option><option value="3">По углу</option></select><div class="small">Расчётное время необходимо сверять с расписанием местной мечети.</div><div class="small" id="prayerStatus">Местоположение не задано.</div></div>
 <div class="card"><b>Автоматические уведомления</b><p class="small">Приложение будет отправлять напоминание об утренних азкарах во время Фаджра и о вечерних — во время Магриба. Уведомления используют расписание намазов, уже загруженное во вкладке «Намаз». Повторный запрос GPS не выполняется.</p><button class="btn primary" id="enableReminders" style="width:100%">Включить / переподключить уведомления</button><button class="btn" id="disableReminders" style="width:100%;margin-top:8px">Отключить уведомления</button><div class="small" id="reminderStatus">Сначала загрузи расписание во вкладке «Намаз», затем разреши уведомления.</div><p class="small">На iPhone/iPad установи приложение на экран «Домой» через Safari. Поддержка Web Push — iOS/iPadOS 16.4 и новее.</p></div>
-<div class="card appVersionCard"><b>Версия приложения</b><div class="settingLine row"><span class="small">Установленная версия</span><strong id="appVersionLabel">1.0.8</strong></div></div>
+<div class="card appVersionCard"><b>Версия приложения</b><div class="settingLine row"><span class="small">Установленная версия</span><strong id="appVersionLabel">1.0.9</strong></div><div class="settingLine row"><span class="small">Последнее обновление</span><strong id="appLastUpdatedLabel">Сегодня</strong></div></div>
 <div class="card"><b>Данные приложения</b><div class="settingLine row"><span class="small">Хранение</span><b id="storageModeLabel">На устройстве и в облаке</b></div><div class="settingLine row"><span class="small">Синхронизация</span><b id="cloudSyncStatus">Подключение…</b></div><div class="settingLine row"><span class="small">Офлайн-режим</span><b id="offlineStatus">Проверка…</b></div><p class="small">Счётчики и настройки сначала сохраняются на устройстве, затем копируются в защищённое облачное хранилище. Уведомления остаются привязанными к этому устройству.</p><button class="btn danger" id="resetCurrent" style="margin-top:10px">Обнулить текущие счётчики</button></div>
 </div>
 <div class="card iphoneInstall">
@@ -759,7 +769,7 @@ body{padding-bottom:calc(148px + env(safe-area-inset-bottom)) !important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.0.8';
+const APP_VERSION='1.0.9';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1277,25 +1287,64 @@ function closeAppUpdateModal(){
  modal.classList.remove('visible');
  modal.setAttribute('aria-hidden','true');
 }
+function compareAppVersions(a,b){
+ const pa=String(a||'0').split('.').map(x=>parseInt(x,10)||0),pb=String(b||'0').split('.').map(x=>parseInt(x,10)||0);
+ for(let i=0;i<Math.max(pa.length,pb.length);i++){const x=pa[i]||0,y=pb[i]||0;if(x!==y)return x-y;}
+ return 0;
+}
+function initInstalledAppTracking(){
+ try{
+  let version=localStorage.getItem('mzp_installed_app_version');
+  if(!version){version=APP_VERSION;localStorage.setItem('mzp_installed_app_version',version);localStorage.setItem('mzp_installed_app_at',new Date().toISOString());}
+  if($('appVersionLabel'))$('appVersionLabel').textContent=version;
+  const at=localStorage.getItem('mzp_installed_app_at');
+  if($('appLastUpdatedLabel'))$('appLastUpdatedLabel').textContent=at?new Date(at).toLocaleDateString('ru-RU'):'Дата не сохранена';
+ }catch(error){console.warn('Installed version tracking unavailable',error)}
+}
+function getInstalledAppVersion(){
+ try{return localStorage.getItem('mzp_installed_app_version')||APP_VERSION}catch(error){return APP_VERSION}
+}
+function recordInstalledAppVersion(version){
+ try{
+  const value=String(version||APP_VERSION);
+  localStorage.setItem('mzp_installed_app_version',value);
+  localStorage.setItem('mzp_installed_app_at',new Date().toISOString());
+  if($('appVersionLabel'))$('appVersionLabel').textContent=value;
+  if($('appLastUpdatedLabel'))$('appLastUpdatedLabel').textContent=new Date().toLocaleDateString('ru-RU');
+ }catch(error){console.warn('Could not record installed version',error)}
+}
+function isAppUpdateSnoozed(version){
+ try{return sessionStorage.getItem('mzp_update_snoozed_version')===String(version||'')}catch(error){return false}
+}
+function snoozeAppUpdate(version){
+ try{sessionStorage.setItem('mzp_update_snoozed_version',String(version||''))}catch(error){}
+}
 function openAppUpdateModal(release){
  if(!release||!pendingAppUpdateRegistration?.waiting)return;
  pendingAppRelease=release;
- $('appUpdateFrom').textContent=release.previousVersion||'Предыдущая';
+ $('appUpdateFrom').textContent=release.fromVersion||release.previousVersion||'Предыдущая';
  $('appUpdateTo').textContent=release.version||'Новая';
- $('appUpdateTitle').textContent=release.title||'Доступно новое обновление';
- const list=$('appUpdateChanges');
- list.replaceChildren();
- (Array.isArray(release.changes)?release.changes:[]).forEach(change=>{
-  const item=document.createElement('li');
-  item.textContent=String(change);
-  list.appendChild(item);
- });
+ const releases=Array.isArray(release.releases)?release.releases:[];
+ $('appUpdateTitle').textContent=releases.length>1?'Накопились обновления':(release.title||'Доступно новое обновление');
+ $('appUpdateDescription').textContent=releases.length>1?'С момента последней установки вышло обновлений: '+releases.length+'. Просмотри список изменений ниже.':'В новой версии:';
+ const list=$('appUpdateChanges');list.replaceChildren();
+ if(releases.length){
+  releases.forEach(entry=>{
+   const item=document.createElement('li');item.className='updateReleaseEntry';
+   const head=document.createElement('div');head.className='updateReleaseEntryHead';
+   head.textContent='Версия '+entry.version+(entry.date?' · '+new Date(entry.date+'T00:00:00').toLocaleDateString('ru-RU'):'')+' — '+String(entry.title||'Обновление');
+   item.appendChild(head);
+   const details=document.createElement('ul');details.className='updateReleaseEntryChanges';
+   (Array.isArray(entry.changes)?entry.changes:[]).forEach(change=>{const detail=document.createElement('li');detail.textContent=String(change);details.appendChild(detail)});
+   item.appendChild(details);list.appendChild(item);
+  });
+ }else{
+  (Array.isArray(release.changes)?release.changes:[]).forEach(change=>{const item=document.createElement('li');item.textContent=String(change);list.appendChild(item)});
+ }
  if(!list.children.length){const item=document.createElement('li');item.textContent='Улучшения стабильности и работы приложения';list.appendChild(item)}
- const modal=$('appUpdateModal');
- modal.classList.add('visible');
- modal.setAttribute('aria-hidden','false');
- $('appUpdateNow').focus();
+ const modal=$('appUpdateModal');modal.classList.add('visible');modal.setAttribute('aria-hidden','false');$('appUpdateNow').focus();
 }
+initInstalledAppTracking();
 
 function isNewerAppRelease(version){
  const parts=value=>String(value||'0').split('.').map(x=>parseInt(x,10)||0);
@@ -1313,34 +1362,21 @@ async function checkAppRelease(registration){
   const response=await fetch('./release.json?check='+Date.now(),{cache:'no-store'});
   if(!response.ok)return;
   const release=await response.json();
-  if(!isNewerAppRelease(release.version)||isAppUpdateDismissed(release.version))return;
+  if(!isNewerAppRelease(release.version)||isAppUpdateSnoozed(release.version))return;
   pendingAppUpdateRegistration=registration;
   if(registration.waiting){showWaitingAppUpdate(registration);return;}
   await registration.update();
   if(registration.waiting)showWaitingAppUpdate(registration);
  }catch(error){console.warn('App release check failed',error)}
 }
-function isAppUpdateDismissed(version){
- const value=String(version||'');
- if(!value)return false;
- try{
-  if(localStorage.getItem('mzp_update_dismissed_version')===value)return true;
-  if(sessionStorage.getItem('mzp_update_dismissed')===value){localStorage.setItem('mzp_update_dismissed_version',value);return true;}
- }catch(error){}
- return false;
-}
-function rememberAppUpdateDismissed(version){
- const value=String(version||'');
- if(!value)return;
- try{localStorage.setItem('mzp_update_dismissed_version',value);sessionStorage.setItem('mzp_update_dismissed',value)}catch(error){console.warn('Could not save update decision',error)}
-}
+
 function finishApprovedAppUpdate(){
  if(!appUpdateReloadApproved||appUpdateReloadStarted)return;
  const registration=pendingAppUpdateRegistration;
  if(pendingAppUpdateWorker?.state!=='activated'&&registration?.active?.state!=='activated')return;
  appUpdateReloadStarted=true;
  if(appUpdateInstallTimer){clearTimeout(appUpdateInstallTimer);appUpdateInstallTimer=null;}
- if(pendingAppRelease?.version)rememberAppUpdateDismissed(pendingAppRelease.version);
+ if(pendingAppRelease?.version)recordInstalledAppVersion(pendingAppRelease.version);
  $('appUpdateNow').textContent='Установлено. Перезапускаем…';
  setTimeout(()=>location.reload(),350);
 }
@@ -1360,13 +1396,21 @@ async function showWaitingAppUpdate(registration){
   const response=await fetch('./release.json?'+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('release metadata unavailable');
   const release=await response.json();
+  if(isAppUpdateSnoozed(release.version))return;
+  const historyResponse=await fetch('./release-history.json?'+Date.now(),{cache:'no-store'});
+  const history=historyResponse.ok?await historyResponse.json():{releases:[]};
+  const installedVersion=getInstalledAppVersion();
+  const all=Array.isArray(history.releases)?history.releases:[];
+  release.fromVersion=installedVersion;
+  release.releases=all.filter(entry=>compareAppVersions(entry.version,installedVersion)>0&&compareAppVersions(entry.version,release.version)<=0).sort((a,b)=>compareAppVersions(a.version,b.version));
+  if(!release.releases.length)release.releases=[{version:release.version,date:release.date||'2026-11-30',title:release.title,changes:release.changes||[]}];
+  release.previousVersion=installedVersion;
   pendingAppUpdateRegistration=registration;
-  if(isAppUpdateDismissed(release.version))return;
   openAppUpdateModal(release);
- }catch(error){console.warn('Could not load update details',error)}
+ }catch(error){console.warn('Could not load update history',error)}
 }
 $('appUpdateLater').onclick=()=>{
- if(pendingAppRelease?.version)rememberAppUpdateDismissed(pendingAppRelease.version);
+ if(pendingAppRelease?.version)snoozeAppUpdate(pendingAppRelease.version);
  closeAppUpdateModal();
 };
 $('appUpdateModal').addEventListener('click',event=>{if(event.target===$('appUpdateModal'))$('appUpdateLater').click()});
