@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moy-zikr-pro-v79';
+const CACHE_NAME = 'moy-zikr-pro-v80';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,12 +8,12 @@ const CORE_ASSETS = [
   './icons/icon-192.png?v=22'
 ];
 
-// Новая версия активируется автоматически после загрузки.
+// Новая версия ожидает подтверждения пользователя.
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(CORE_ASSETS))
-      .then(() => self.skipWaiting())
+      .then(() => true)
   );
 });
 
@@ -53,20 +53,10 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (request.mode === 'navigate') {
-    // Serve the currently installed app shell first. Refresh it in the background.
-    // This keeps the old release UI running until the user approves the waiting worker.
-    const networkUpdate = caches.open(CACHE_NAME).then(async cache => {
-      const response = await fetch(request);
-      if (response.ok) await cache.put('./index.html', response.clone());
-      return response;
-    }).catch(() => null);
-    event.waitUntil(networkUpdate.then(() => undefined));
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const fresh = await networkUpdate;
-      if (fresh && fresh.ok) return fresh;
-      return await cache.match('./index.html') || await cache.match(request) || Response.error();
-    })());
+    event.respondWith(caches.open(CACHE_NAME).then(async cache => {
+      const cached = await cache.match('./index.html');
+      return cached || fetch(request);
+    }));
     return;
   }
 
