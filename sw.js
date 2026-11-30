@@ -6,13 +6,19 @@ const CORE_ASSETS = [
   './icons/icon-192.png?v=21'
 ];
 
-// Установка новой версии и немедленная передача ей управления.
+// Новая версия ожидает подтверждения пользователя.
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(CORE_ASSETS))
-      .then(() => self.skipWaiting())
+      .then(() => true)
   );
+});
+
+
+// Activate an update only after the user confirms it in the app UI.
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'MZP_SKIP_WAITING') self.skipWaiting();
 });
 
 // Удаляем кэши предыдущих версий.

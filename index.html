@@ -588,6 +588,15 @@ html:not([data-current-page="home"]) .hero .brandRow{margin-bottom:0}
 .prayerScheduleCard{padding:16px}.prayerScheduleCard .prayerGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.prayerScheduleCard .prayer{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--surface2)}.prayerScheduleCard .prayer b{font-size:19px;margin-top:4px;font-variant-numeric:tabular-nums}.prayerScheduleCard .prayer.next{background:var(--greenSoft);border:1px solid var(--green)}
 .bottomTabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 @media(min-width:650px){.prayerScheduleCard .prayerGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Диалог обновления приложения */
+.updateReleaseList{margin:0 0 20px;padding:0;list-style:none;text-align:left;display:grid;gap:9px}
+.updateReleaseList li{position:relative;padding-left:20px;color:var(--ink);font-size:13px;line-height:1.45}
+.updateReleaseList li:before{content:'✓';position:absolute;left:0;top:0;color:var(--green);font-weight:900}
+.updateVersionLine{display:flex;align-items:center;justify-content:center;gap:9px;margin:12px 0 14px;font-size:13px;color:var(--muted);font-weight:750}
+.updateVersionLine strong{color:var(--green);font-size:15px}
+.updateModalPanel{max-height:min(82vh,620px);overflow:auto}
+.updateModalPanel .appModalActions{grid-template-columns:1fr 1.2fr}
 </style></head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -654,7 +663,7 @@ html:not([data-current-page="home"]) .hero .brandRow{margin-bottom:0}
 </div></section>
 <footer class="small">Мой Зикр Pro · Личные данные хранятся под твоим контролем</footer>
 </main>
-<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="home" class="active"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.8 10.8 12 4l8.2 6.8v9H4z"/><path d="M9 19.8v-6h6v6"/></svg></span><span>Главная</span></button><button type="button" data-page="adhkar"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2 14.2 8l5 1.8-5 2.2-2.2 5-2.2-5-5-2.2 5-1.8z"/><path d="m12 17 1.5 2.2L12 21l-1.5-1.8z"/></svg></span><span>Азкары</span></button><button type="button" data-page="namaz"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.8 3.1c-2.9-.5-5.3 1.5-5.3 4.5v2.1c0 1.1-.5 2-1.4 2.7l-1.3 1h5.1c3.4 0 6.1-2.7 6.1-6.1 0-1.9-1.2-3.6-3.2-4.2Z"/><path d="M10.2 9.4c1.2-.4 2.1-1.4 2.4-2.7M8.8 9.7 6.5 6.8l-1.8.9 2.7 4.2M10.9 13.4l-.6 7.5M10.3 20.9h7.2M10.7 14.2l4.8 1.4 2.2 4.8M13.2 14.9l-2.3 3.1"/></svg></span><span>Намаз</span></button><button type="button" data-page="tasbih"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.1"/><path d="M12 2v2M12 20v2"/></svg></span><span>Тасбих</span></button><button type="button" data-page="settings"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5v2M12 18.5v2M3.5 12h2m13 0h2M6 6l1.5 1.5m9 9L18 18m0-12-1.5 1.5m-9 9L6 18"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.8"/></svg></span><span>Настройки</span></button></nav></div><div class="appModal" id="tasbihResetModal" aria-hidden="true"><div class="appModalBackdrop"></div><section class="appModalPanel" role="dialog" aria-modal="true" aria-labelledby="tasbihResetTitle" aria-describedby="tasbihResetDescription"><div class="appModalMark" aria-hidden="true"><span>↻</span></div><h3 id="tasbihResetTitle">Сбросить счётчик?</h3><p id="tasbihResetDescription">Текущее значение свободного тасбиха будет обнулено.</p><div class="appModalActions"><button class="btn" id="cancelTasbihReset" type="button">Отмена</button><button class="btn primary" id="confirmTasbihReset" type="button">Сбросить</button></div></section></div><div class="toast" id="toast"></div>
+<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="home" class="active"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.8 10.8 12 4l8.2 6.8v9H4z"/><path d="M9 19.8v-6h6v6"/></svg></span><span>Главная</span></button><button type="button" data-page="adhkar"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2 14.2 8l5 1.8-5 2.2-2.2 5-2.2-5-5-2.2 5-1.8z"/><path d="m12 17 1.5 2.2L12 21l-1.5-1.8z"/></svg></span><span>Азкары</span></button><button type="button" data-page="namaz"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.8 3.1c-2.9-.5-5.3 1.5-5.3 4.5v2.1c0 1.1-.5 2-1.4 2.7l-1.3 1h5.1c3.4 0 6.1-2.7 6.1-6.1 0-1.9-1.2-3.6-3.2-4.2Z"/><path d="M10.2 9.4c1.2-.4 2.1-1.4 2.4-2.7M8.8 9.7 6.5 6.8l-1.8.9 2.7 4.2M10.9 13.4l-.6 7.5M10.3 20.9h7.2M10.7 14.2l4.8 1.4 2.2 4.8M13.2 14.9l-2.3 3.1"/></svg></span><span>Намаз</span></button><button type="button" data-page="tasbih"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.1"/><path d="M12 2v2M12 20v2"/></svg></span><span>Тасбих</span></button><button type="button" data-page="settings"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5v2M12 18.5v2M3.5 12h2m13 0h2M6 6l1.5 1.5m9 9L18 18m0-12-1.5 1.5m-9 9L6 18"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.8"/></svg></span><span>Настройки</span></button></nav></div><div class="appModal" id="tasbihResetModal" aria-hidden="true"><div class="appModalBackdrop"></div><section class="appModalPanel" role="dialog" aria-modal="true" aria-labelledby="tasbihResetTitle" aria-describedby="tasbihResetDescription"><div class="appModalMark" aria-hidden="true"><span>↻</span></div><h3 id="tasbihResetTitle">Сбросить счётчик?</h3><p id="tasbihResetDescription">Текущее значение свободного тасбиха будет обнулено.</p><div class="appModalActions"><button class="btn" id="cancelTasbihReset" type="button">Отмена</button><button class="btn primary" id="confirmTasbihReset" type="button">Сбросить</button></div></section></div><div class="appModal" id="appUpdateModal" aria-hidden="true"><div class="appModalBackdrop"></div><section class="appModalPanel updateModalPanel" role="dialog" aria-modal="true" aria-labelledby="appUpdateTitle" aria-describedby="appUpdateDescription"><div class="appModalMark" aria-hidden="true"><span>↑</span></div><h3 id="appUpdateTitle">Доступно новое обновление</h3><div class="updateVersionLine"><span id="appUpdateFrom">1.0.0</span><span aria-hidden="true">→</span><strong id="appUpdateTo">1.0.1</strong></div><p id="appUpdateDescription">В новой версии:</p><ul class="updateReleaseList" id="appUpdateChanges"></ul><div class="appModalActions"><button class="btn" id="appUpdateLater" type="button">Позже</button><button class="btn primary" id="appUpdateNow" type="button">Обновить</button></div></section></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
@@ -1064,6 +1073,60 @@ async function restoreAutomaticPushState(){
 function sendReminder(title,body){if('Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker?.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'./icon.svg',badge:'./icon.svg'})).catch(()=>{})}}
 $('resetCurrent').onclick=()=>{if(confirm('Обнулить все счётчики за текущий период? История прошлых периодов останется.')){db.items.forEach(x=>{x.counts=x.counts||{};x.counts[periodKey()]=0});syncDailyHistory();persist();toast('Текущий период обнулён')}};
 
+let pendingAppUpdateRegistration = null;
+let pendingAppRelease = null;
+let appUpdateReloadApproved = false;
+function closeAppUpdateModal(){
+ const modal=$('appUpdateModal');
+ modal.classList.remove('visible');
+ modal.setAttribute('aria-hidden','true');
+}
+function openAppUpdateModal(release){
+ if(!release||!pendingAppUpdateRegistration?.waiting)return;
+ pendingAppRelease=release;
+ $('appUpdateFrom').textContent=release.previousVersion||'Предыдущая';
+ $('appUpdateTo').textContent=release.version||'Новая';
+ $('appUpdateTitle').textContent=release.title||'Доступно новое обновление';
+ const list=$('appUpdateChanges');
+ list.replaceChildren();
+ (Array.isArray(release.changes)?release.changes:[]).forEach(change=>{
+  const item=document.createElement('li');
+  item.textContent=String(change);
+  list.appendChild(item);
+ });
+ if(!list.children.length){const item=document.createElement('li');item.textContent='Улучшения стабильности и работы приложения';list.appendChild(item)}
+ const modal=$('appUpdateModal');
+ modal.classList.add('visible');
+ modal.setAttribute('aria-hidden','false');
+ $('appUpdateNow').focus();
+}
+async function showWaitingAppUpdate(registration){
+ if(!registration?.waiting||!navigator.onLine)return;
+ try{
+  const response=await fetch('./release.json?'+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('release metadata unavailable');
+  const release=await response.json();
+  pendingAppUpdateRegistration=registration;
+  if(sessionStorage.getItem('mzp_update_dismissed')===String(release.version))return;
+  openAppUpdateModal(release);
+ }catch(error){console.warn('Could not load update details',error)}
+}
+$('appUpdateLater').onclick=()=>{
+ if(pendingAppRelease?.version)sessionStorage.setItem('mzp_update_dismissed',String(pendingAppRelease.version));
+ closeAppUpdateModal();
+};
+$('appUpdateModal').addEventListener('click',event=>{if(event.target===$('appUpdateModal'))$('appUpdateLater').click()});
+$('appUpdateNow').onclick=()=>{
+ const waiting=pendingAppUpdateRegistration?.waiting;
+ if(!waiting)return;
+ appUpdateReloadApproved=true;
+ $('appUpdateNow').disabled=true;
+ $('appUpdateNow').textContent='Устанавливаем…';
+ waiting.postMessage({type:'MZP_SKIP_WAITING'});
+};
+navigator.serviceWorker?.addEventListener('controllerchange',()=>{
+ if(appUpdateReloadApproved){location.reload()}
+});
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   // Service Worker updates take effect without reloading the active page.
   // Never reload automatically on controllerchange: it can restart the startup
@@ -1090,12 +1153,14 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       document.addEventListener('visibilitychange', checkAppUpdate);
       // Проверка раз в минуту для открытого приложения.
       setInterval(checkAppUpdate, 60000);
-      registration.addEventListener('updatefound', () => {
-        const installing = registration.installing;
-        if (!installing) return;
-        installing.addEventListener('statechange', () => {
-          if (installing.state === 'installed' && navigator.serviceWorker.controller) {
-            $('offlineStatus').textContent = 'Новая версия готова — применится при следующем запуске';
+      if(registration.waiting&&navigator.serviceWorker.controller)showWaitingAppUpdate(registration);
+      registration.addEventListener('updatefound',()=>{
+        const installing=registration.installing;
+        if(!installing)return;
+        installing.addEventListener('statechange',()=>{
+          if(installing.state==='installed'&&navigator.serviceWorker.controller){
+            $('offlineStatus').textContent='Доступно обновление приложения';
+            showWaitingAppUpdate(registration);
           }
         });
       });
