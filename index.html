@@ -972,10 +972,10 @@ body{
 }
 
 /* v1.1.32 — expandable fourth community metric */
-html[data-current-page="home"] .hero .metrics{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(5px,1vw,10px)!important}
-html[data-current-page="home"] .hero .metric{min-width:0;padding:clamp(7px,1.8vw,13px)}
-html[data-current-page="home"] .hero .metric b{font-size:clamp(18px,4.7vw,25px)}
-html[data-current-page="home"] .hero .metric span{font-size:clamp(9px,2.1vw,11px);overflow-wrap:anywhere}
+#page-adhkar > .metrics{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(5px,1vw,10px)!important;margin:0 0 14px}
+#page-adhkar > .metrics .metric{min-width:0;padding:clamp(7px,1.8vw,13px);background:var(--surface);border:1px solid var(--line);border-radius:clamp(15px,3vw,20px);box-shadow:var(--shadow)}
+#page-adhkar > .metrics .metric b{font-size:clamp(18px,4.7vw,25px)}
+#page-adhkar > .metrics .metric span{font-size:clamp(9px,2.1vw,11px);overflow-wrap:anywhere}
 .statsExpandButton{width:100%;margin:0;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;text-align:left;color:var(--ink);-webkit-tap-highlight-color:transparent}
 .statsExpandButton svg{width:24px;height:24px;color:var(--green)}
 .statsExpandButton strong{font-size:clamp(10px,2.4vw,13px);line-height:1.2}
@@ -996,8 +996,8 @@ html[data-current-page="home"] .hero .metric span{font-size:clamp(9px,2.1vw,11px
 .statsExpandGauge i{display:block;height:100%;width:0;background:var(--green);border-radius:20px;transition:width .6s cubic-bezier(.22,1,.36,1)}
 .statsExpandNote{font-size:11px;color:var(--muted);line-height:1.5;margin:10px 0}
 .statsExpandDays{margin-top:14px}
-html:not([data-current-page="home"]) .hero .statsExpandPanel{display:none!important}
-@media(max-width:365px){html[data-current-page="home"] .hero .metric{padding:7px 5px}.statsExpandButton svg{width:21px;height:21px}}
+#page-adhkar > .statsExpandPanel.open{margin-bottom:14px}
+@media(max-width:365px){#page-adhkar > .metrics .metric{padding:7px 5px}.statsExpandButton svg{width:21px;height:21px}}
 @media(prefers-reduced-motion:reduce){.statsExpandPanel,.statsExpandGauge i{transition:none!important}}
 </style><style id="releaseCardsStyle">
 #appUpdateModal .updateModalPanel{width:min(100%,420px);padding:22px 18px 16px}
@@ -1037,18 +1037,6 @@ html:not([data-current-page="home"]) .hero .statsExpandPanel{display:none!import
 </div>
 <header class="hero"><div class="shell" style="padding:0">
 <div class="top"><div class="grow"><div class="brand">Мой Зикр Pro</div><div class="sub">Твой личный помощник в поминании Аллаха</div></div><button class="themeQuick" id="themeQuickToggle" type="button" aria-label="Переключить тему" title="Переключить тему">◐</button></div>
-<div class="dateLine" id="dayLabel">Текущий день зикра</div>
-<div class="metrics"><div class="metric"><b id="totalMetric">—</b><span>Зикров сегодня</span></div><div class="metric"><b id="zikrMetric">—</b><span>Азкаров прочитано</span></div><div class="metric"><b id="streakMetric">—</b><span>Участников</span></div><button id="statsExpandButton" class="metric statsExpandButton" type="button" aria-expanded="false" aria-controls="statsExpandPanel" aria-label="Раскрыть статистику за всё время"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-8M10 20V5M16 20v-9M22 20V8"/></svg><strong>Статистика</strong><small>За всё время</small></button></div>
-<div class="statsExpandPanel" id="statsExpandPanel" aria-hidden="true"><div class="statsExpandClip"><section class="statsExpandCard" aria-label="Статистика за всё время"><h3>Статистика за всё время</h3><div class="statsExpandSection">Сообщество <span>Всего / сегодня</span></div>
-<div class="statsExpandRow"><div class="statsExpandNumbers"><span>Повторений зикров</span><strong id="globalZikrTotal">—</strong></div><div class="statsExpandGauge"><i id="globalZikrGauge"></i></div><small id="globalZikrToday">Сегодня: —</small></div>
-<div class="statsExpandRow"><div class="statsExpandNumbers"><span>Прочитанных азкаров</span><strong id="globalAzkarTotal">—</strong></div><div class="statsExpandGauge"><i id="globalAzkarGauge"></i></div><small id="globalAzkarToday">Сегодня: —</small></div>
-<div class="statsExpandRow"><div class="statsExpandNumbers"><span>Участников</span><strong id="globalUsersTotal">—</strong></div><div class="statsExpandGauge"><i id="globalUsersGauge"></i></div><small id="globalUsersToday">Сегодня: —</small></div>
-<p class="statsExpandNote" id="globalTotalsStatus" role="status">Загружаем суммарные данные сообщества…</p>
-<div class="statsExpandSection">Мой вклад <span>По сохранённой истории</span></div>
-<div class="statsExpandRow"><div class="statsExpandNumbers"><span>Повторений зикров</span><strong id="myZikrTotal">0</strong></div><div class="statsExpandGauge"><i id="myZikrGauge"></i></div><small id="myZikrToday">Сегодня: 0</small></div>
-<div class="statsExpandRow"><div class="statsExpandNumbers"><span>Прочитанных азкаров</span><strong id="myAzkarTotal">0</strong></div><div class="statsExpandGauge"><i id="myAzkarGauge"></i></div><small id="myAzkarToday">Сегодня: 0</small></div>
-<div class="statsExpandNumbers statsExpandDays"><span>Дней с активностью</span><strong id="myDaysTotal">0</strong></div></section></div></div>
-<div class="heroFoot" style="justify-content:flex-start"><span id="communityUpdated">Общая статистика сообщества · сегодня</span></div>
 </div></header>
 <main class="shell">
 <section id="page-home" class="page">
@@ -1064,8 +1052,16 @@ html:not([data-current-page="home"]) .hero .statsExpandPanel{display:none!import
 
 </section>
 <section id="page-adhkar" class="page active">
-<h2>Утренние и вечерние азкары</h2>
-<p class="small">Тексты, перевод, транскрипция и количество повторений приведены по материалам Azkar.ru. Отмечай каждый азкар после чтения. Прогресс сохраняется отдельно для утра и вечера и обнуляется в 00:00 по местному времени.</p>
+<div class="metrics"><div class="metric"><b id="totalMetric">—</b><span>Зикров сегодня</span></div><div class="metric"><b id="zikrMetric">—</b><span>Азкаров прочитано</span></div><div class="metric"><b id="streakMetric">—</b><span>Участников</span></div><button id="statsExpandButton" class="metric statsExpandButton" type="button" aria-expanded="false" aria-controls="statsExpandPanel" aria-label="Раскрыть статистику за всё время"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-8M10 20V5M16 20v-9M22 20V8"/></svg><strong>Статистика</strong><small>За всё время</small></button></div>
+<div class="statsExpandPanel" id="statsExpandPanel" aria-hidden="true"><div class="statsExpandClip"><section class="statsExpandCard" aria-label="Статистика за всё время"><h3>Статистика за всё время</h3><div class="statsExpandSection">Сообщество <span>Всего / сегодня</span></div>
+<div class="statsExpandRow"><div class="statsExpandNumbers"><span>Повторений зикров</span><strong id="globalZikrTotal">—</strong></div><div class="statsExpandGauge"><i id="globalZikrGauge"></i></div><small id="globalZikrToday">Сегодня: —</small></div>
+<div class="statsExpandRow"><div class="statsExpandNumbers"><span>Прочитанных азкаров</span><strong id="globalAzkarTotal">—</strong></div><div class="statsExpandGauge"><i id="globalAzkarGauge"></i></div><small id="globalAzkarToday">Сегодня: —</small></div>
+<div class="statsExpandRow"><div class="statsExpandNumbers"><span>Участников</span><strong id="globalUsersTotal">—</strong></div><div class="statsExpandGauge"><i id="globalUsersGauge"></i></div><small id="globalUsersToday">Сегодня: —</small></div>
+<p class="statsExpandNote" id="globalTotalsStatus" role="status">Загружаем суммарные данные сообщества…</p>
+<div class="statsExpandSection">Мой вклад <span>По сохранённой истории</span></div>
+<div class="statsExpandRow"><div class="statsExpandNumbers"><span>Повторений зикров</span><strong id="myZikrTotal">0</strong></div><div class="statsExpandGauge"><i id="myZikrGauge"></i></div><small id="myZikrToday">Сегодня: 0</small></div>
+<div class="statsExpandRow"><div class="statsExpandNumbers"><span>Прочитанных азкаров</span><strong id="myAzkarTotal">0</strong></div><div class="statsExpandGauge"><i id="myAzkarGauge"></i></div><small id="myAzkarToday">Сегодня: 0</small></div>
+<div class="statsExpandNumbers statsExpandDays"><span>Дней с активностью</span><strong id="myDaysTotal">0</strong></div></section></div></div>
 <div class="adhkarTabs"><button id="morningTab" class="active" onclick="setAdhkarTab('morning')">Утро</button><button id="eveningTab" onclick="setAdhkarTab('evening')">Вечер</button></div>
 <div class="card"><div class="row"><b id="adhkarHeading">Утренние азкары</b><span class="pill" id="adhkarProgress">0 / 0</span></div><div class="bar"><i id="adhkarBar" style="width:0%"></i></div><div class="small" id="adhkarHint">Отметь прочитанные азкары по мере выполнения.</div></div>
 <div id="adhkarItems"></div>
@@ -1129,7 +1125,7 @@ html:not([data-current-page="home"]) .hero .statsExpandPanel{display:none!import
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.32';
+const APP_VERSION='1.1.33';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1282,7 +1278,14 @@ function recordCommunityActivity(eventType,amount=1){try{fetch(COMMUNITY_STATS_U
 let communityStatsLoading=false;
 const statsNum=n=>n!==null&&n!==undefined&&n!==''&&Number.isFinite(Number(n))&&Number(n)>=0?Number(n):null;
 const statsFmt=n=>Number(n).toLocaleString('ru-RU');
-let allTimeCommunity=null,allTimeChecked=0,allTimeLoading=false;
+const COMMUNITY_LIFETIME_CACHE_KEY='mzp_community_lifetime_stats_v1';
+const COMMUNITY_LIFETIME_CHECK_KEY='mzp_community_lifetime_checked_v1';
+let allTimeCommunity=null,allTimeLoading=false;
+try{
+ const stored=JSON.parse(localStorage.getItem(COMMUNITY_LIFETIME_CACHE_KEY)||'null');
+ if(stored?.data&&typeof stored.data==='object')allTimeCommunity=stored.data;
+}catch(error){console.warn('Lifetime community cache unavailable:',error)}
+
 function statsGauge(id,day,total){
  const a=statsNum(day),b=statsNum(total);
  $(id).style.width=a!==null&&b!==null&&b>0?Math.min(100,Math.max(0,100*a/b))+'%':'0%';
@@ -1323,7 +1326,21 @@ function renderAllTime(){
  statsGauge('myZikrGauge',p.todayZikr,p.zikr);statsGauge('myAzkarGauge',p.todayAzkar,p.azkar);
 }
 async function requestAllTime(){
- if(allTimeLoading||(allTimeChecked&&Date.now()-allTimeChecked<180000))return;
+ const date=communityDateKey();
+ if(allTimeLoading)return;
+ let checkedToday=false;
+ try{checkedToday=localStorage.getItem(COMMUNITY_LIFETIME_CHECK_KEY)===date}catch(_){}
+ if(checkedToday){
+  $('globalTotalsStatus').textContent=allTimeCommunity
+   ?'Шкалы показывают долю сегодняшних результатов в общих показателях.'
+   :'Сервер пока не предоставляет общие итоги за всё время. Сегодняшние показатели и личная история доступны отдельно.';
+  renderAllTime();
+  return;
+ }
+ if(!navigator.onLine){
+  $('globalTotalsStatus').textContent='Нет интернета. Личная статистика доступна по сохранённой истории.';
+  return;
+ }
  allTimeLoading=true;
  $('globalTotalsStatus').textContent='Получаем суммарные данные сообщества…';
  try{
@@ -1332,11 +1349,15 @@ async function requestAllTime(){
   const totals=parseCommunityTotals(await response.json());
   if(!totals)throw Error('Missing totals');
   allTimeCommunity=totals;
+  try{localStorage.setItem(COMMUNITY_LIFETIME_CACHE_KEY,JSON.stringify({data:totals}))}catch(_){}
   $('globalTotalsStatus').textContent='Шкалы показывают долю сегодняшних результатов в общих показателях.';
  }catch(error){
   if(!allTimeCommunity)$('globalTotalsStatus').textContent='Сервер пока не предоставляет общие итоги за всё время. Сегодняшние показатели и личная история доступны отдельно.';
   console.warn('All-time totals unavailable',error);
- }finally{allTimeChecked=Date.now();allTimeLoading=false;renderAllTime()}
+ }finally{
+  try{localStorage.setItem(COMMUNITY_LIFETIME_CHECK_KEY,date)}catch(_){}
+  allTimeLoading=false;renderAllTime();
+ }
 }
 $('statsExpandButton').addEventListener('click',()=>{
  const button=$('statsExpandButton'),opened=button.getAttribute('aria-expanded')!=='true';
@@ -1347,11 +1368,43 @@ $('statsExpandButton').addEventListener('click',()=>{
  if(opened){renderAllTime();requestAllTime()}
 });
 
-async function loadCommunityStats(){if(communityStatsLoading)return;communityStatsLoading=true;try{const response=await fetch(COMMUNITY_STATS_URL+'get_community_stats',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},body:'{}',cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();$('totalMetric').textContent=Number(data.zikr_repeats||0).toLocaleString('ru-RU');$('zikrMetric').textContent=Number(data.azkar_completed||0).toLocaleString('ru-RU');$('streakMetric').textContent=Number(data.active_users||0).toLocaleString('ru-RU');$('communityUpdated').textContent='Общая статистика · обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}catch(error){$('communityUpdated').textContent='Не удалось загрузить общую статистику. Проверь подключение к интернету.';}finally{communityStatsLoading=false}}
+const COMMUNITY_DAILY_CACHE_KEY='mzp_community_daily_stats_v1';
+let communityLastShownDay='',communityLastAttempt=0;
+function applyCommunityDaily(data){
+ const nums=[statsNum(data?.zikr_repeats),statsNum(data?.azkar_completed),statsNum(data?.active_users)];
+ if(nums.some(x=>x===null))return false;
+ ['totalMetric','zikrMetric','streakMetric'].forEach((id,i)=>$(id).textContent=statsFmt(nums[i]));
+ if($('statsExpandButton').getAttribute('aria-expanded')==='true')renderAllTime();
+ return true;
+}
+async function loadCommunityStats(){
+ const date=communityDateKey();
+ try{
+  const snapshot=JSON.parse(localStorage.getItem(COMMUNITY_DAILY_CACHE_KEY)||'null');
+  if(snapshot?.date===date&&applyCommunityDaily(snapshot.data)){
+   communityLastShownDay=date;
+   return;
+  }
+ }catch(error){console.warn('Community statistics cache unreadable:',error)}
+ if(communityLastShownDay!==date){
+  communityLastShownDay=date;
+  ['totalMetric','zikrMetric','streakMetric'].forEach(id=>$(id).textContent='—');
+ }
+ if(communityStatsLoading||!navigator.onLine||Date.now()-communityLastAttempt<60000)return;
+ communityStatsLoading=true;communityLastAttempt=Date.now();
+ try{
+  const response=await fetch(COMMUNITY_STATS_URL+'get_community_stats',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},body:'{}',cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  if(!applyCommunityDaily(data))throw new Error('Invalid community statistics');
+  try{localStorage.setItem(COMMUNITY_DAILY_CACHE_KEY,JSON.stringify({date,data}))}catch(error){console.warn('Community statistics cache unavailable:',error)}
+ }catch(error){console.warn('Daily community statistics unavailable:',error)}
+ finally{communityStatsLoading=false}
+}
 const COMMUNITY_TIME_ZONE='Europe/Moscow';
 function communityDateKey(){return new Intl.DateTimeFormat('en-CA',{timeZone:COMMUNITY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 let lastCommunityDate=communityDateKey();
-setInterval(()=>{const key=communityDateKey();if(key!==lastCommunityDate){lastCommunityDate=key;loadCommunityStats()}},30000);
+setInterval(()=>{const key=communityDateKey();if(key!==lastCommunityDate){lastCommunityDate=key;loadCommunityStats()}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDailyPeriod();const key=communityDateKey();if(key!==lastCommunityDate)lastCommunityDate=key;loadCommunityStats()}});
 
 const SETTINGS_BACKUP_KEY='mzp_settings_backup_v1';
@@ -1553,7 +1606,6 @@ function renderAdhkar(){
  }
 }
 function render(){let k=periodKey();syncDailyHistory(k);let all=db.items,done=all.filter(x=>getCount(x)>=x.target).length,avg=all.length?all.reduce((a,x)=>a+pct(x),0)/all.length:0,total=Number(db.history[k])||0;
-$('dayLabel').textContent='Статистика сообщества за сегодня';
 let f=$('filter').value,filtered=all.filter(x=>f==='all'||(f==='active'&&getCount(x)<x.target)||(f==='done'&&getCount(x)>=x.target));$('zikrList').innerHTML=filtered.length?filtered.map(zikrCard).join(''):'<div class="empty small">Здесь пока пусто. Добавь свой первый зикр.</div>';
 renderAdhkar();if($('statsExpandButton').getAttribute('aria-expanded')==='true')renderAllTime();
 
@@ -1570,7 +1622,7 @@ function renderPrayer(){
  $('prayerCaption').textContent='Следующий намаз · '+p[nextEntry[0]];$('prayerDateLabel').textContent=db.prayerDate||'Сегодня';updatePrayerCountdown();
 }
 function updatePrayerCountdown(){const target=Number($('prayerCountdown').dataset.target);if(!Number.isFinite(target)){$('prayerCountdown').textContent='--:--:--';return}const remainingMs=target-Date.now(),sec=Math.max(0,Math.ceil(remainingMs/1000)),hh=Math.floor(sec/3600),mm=Math.floor(sec%3600/60),ss=sec%60;$('prayerCountdown').textContent=[hh,mm,ss].map(v=>String(v).padStart(2,'0')).join(':');if(remainingMs<=0&&!window.__mzpPrayerRefreshPending){window.__mzpPrayerRefreshPending=true;setTimeout(()=>{try{renderPrayer()}finally{window.__mzpPrayerRefreshPending=false}},1000)}}
-function navigate(page){currentPage=page;document.documentElement.dataset.currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));if(page==='home')loadCommunityStats()}
+function navigate(page){currentPage=page;document.documentElement.dataset.currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));if(page==='adhkar')loadCommunityStats()}
 document.querySelectorAll('.bottomTabs button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 $('tapButton').onclick=()=>{freeTasbihCount++;localStorage.setItem('mzp_free_tasbih_count',String(freeTasbihCount));queuePersonalCloudSync();if(freeTasbihCount%99===33){playAppSound('milestone33');playAppVibration('milestone33')}else if(freeTasbihCount%99===66){playAppSound('milestone66');playAppVibration('milestone66')}else if(freeTasbihCount%99===0){playAppSound('zikrComplete');playAppVibration('zikrComplete')}renderTasbih()};
 function openAdd(){navigate('home');$('addForm').classList.remove('hidden');$('fName').focus()}
@@ -2062,7 +2114,6 @@ if(startupLoader){
   },startupDelay);
 }
 loadCommunityStats();
-setInterval(loadCommunityStats,30000);
 window.addEventListener('online',loadCommunityStats);
 window.addEventListener('pageshow',()=>loadCommunityStats());
 const requestedAzkar=new URLSearchParams(location.search).get('azkar');
