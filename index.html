@@ -1493,14 +1493,18 @@ function applyCommunityDaily(data){
 }
 async function loadCommunityStats(){
  const date=communityDateKey();
+ let cachedForToday=false;
  try{
   const snapshot=JSON.parse(localStorage.getItem(COMMUNITY_DAILY_CACHE_KEY)||'null');
   if(snapshot?.date===date&&applyCommunityDaily(snapshot.data)){
    communityLastShownDay=date;
-   return;
+   cachedForToday=true;
+   // Кэш нужен для мгновенного отображения, но не должен замораживать дневные цифры до полуночи.
+   const fresh=Number.isFinite(Number(snapshot.fetchedAt))&&Date.now()-Number(snapshot.fetchedAt)<5*60*1000;
+   if(fresh)return;
   }
  }catch(error){console.warn('Community statistics cache unreadable:',error)}
- if(communityLastShownDay!==date){
+ if(!cachedForToday&&communityLastShownDay!==date){
   communityLastShownDay=date;
   ['totalMetric','zikrMetric','streakMetric'].forEach(id=>$(id).textContent='—');
  }
@@ -1511,7 +1515,7 @@ async function loadCommunityStats(){
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
   if(!applyCommunityDaily(data))throw new Error('Invalid community statistics');
-  try{localStorage.setItem(COMMUNITY_DAILY_CACHE_KEY,JSON.stringify({date,data}))}catch(error){console.warn('Community statistics cache unavailable:',error)}
+  try{localStorage.setItem(COMMUNITY_DAILY_CACHE_KEY,JSON.stringify({date,data,fetchedAt:Date.now()}))}catch(error){console.warn('Community statistics cache unavailable:',error)}
  }catch(error){console.warn('Daily community statistics unavailable:',error)}
  finally{communityStatsLoading=false}
 }
