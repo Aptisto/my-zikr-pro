@@ -1,4 +1,5 @@
-const CACHE_NAME = 'moy-zikr-pro-v78';
+const APP_VERSION = '1.1.24';
+const CACHE_NAME = 'moy-zikr-pro-v79';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,7 +13,22 @@ const CORE_ASSETS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(CORE_ASSETS))
+      .then(async cache => {
+        const responses = await Promise.all(CORE_ASSETS.map(async path => {
+          const url = new URL(path, self.registration.scope);
+          url.searchParams.set('build', APP_VERSION);
+          const response = await fetch(url.href, {cache:'no-store'});
+          if (!response.ok) throw Error('Asset unavailable: '+path);
+          if (path === './' || path === './index.html') {
+            const html = await response.clone().text();
+            if (!html.includes("const APP_VERSION='"+APP_VERSION+"';")) throw Error('HTML version mismatch');
+          }
+          if (path === './release.json' && (await response.clone().json()).version !== APP_VERSION) throw Error('Release mismatch');
+          if (path === './release-history.json' && !(await response.clone().json()).releases.some(x=>x.version===APP_VERSION)) throw Error('History mismatch');
+          return response;
+        }));
+        await Promise.all(CORE_ASSETS.map((path,i)=>cache.put(path,responses[i])));
+      })
       .then(() => true)
   );
 });
@@ -20,7 +36,8 @@ self.addEventListener('install', event => {
 
 // Compatibility with older clients.
 self.addEventListener('message', event => {
-  if (event.data && event.data.type === 'MZP_SKIP_WAITING') self.skipWaiting();
+  if (event.data?.type === 'MZP_GET_VERSION') event.ports[0]?.postMessage({version:APP_VERSION});
+  if (event.data?.type === 'MZP_SKIP_WAITING') event.waitUntil(self.skipWaiting());
 });
 
 // Удаляем кэши предыдущих версий.
@@ -46,16 +63,13 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   if (/\/release(?:-history)?\.json$/.test(url.pathname)) {
-    event.respondWith(fetch(request).then(async response => {
-      if(response.ok){const cache=await caches.open(CACHE_NAME);await cache.put(url.pathname.endsWith('release-history.json')?'./release-history.json':'./release.json',response.clone());}
-      return response;
-    }).catch(()=>caches.open(CACHE_NAME).then(cache=>cache.match(url.pathname.endsWith('release-history.json')?'./release-history.json':'./release.json')).then(response=>response||Response.error())));
+    event.respondWith(fetch(request,{cache:'no-store'}).catch(()=>Response.error()));
     return;
   }
   if (request.mode === 'navigate') {
     event.respondWith(caches.open(CACHE_NAME).then(async cache => {
       const cached = await cache.match('./index.html');
-      return cached || fetch(request);
+      return cached || Response.error();
     }));
     return;
   }
@@ -69,7 +83,7 @@ self.addEventListener('fetch', event => {
         }
         return response;
       });
-      return cached || network.catch(() => caches.match('./index.html'));
+      return cached || network.catch(() => Response.error());
     })
   );
 });
