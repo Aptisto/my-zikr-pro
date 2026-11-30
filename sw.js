@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moy-zikr-pro-v64';
+const CACHE_NAME = 'moy-zikr-pro-v65';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -44,17 +44,22 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request).then(hit => hit || caches.match('./index.html')))
-    );
+    // Serve the currently installed app shell first. Refresh it in the background.
+    // This keeps the old release UI running until the user approves the waiting worker.
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match('./index.html') || await cache.match(request);
+      const networkUpdate = fetch(request).then(response => {
+        if (response.ok) cache.put('./index.html', response.clone());
+        return response;
+      }).catch(() => null);
+      if (cached) {
+        event.waitUntil(networkUpdate.then(() => undefined));
+        return cached;
+      }
+      const fresh = await networkUpdate;
+      return fresh || Response.error();
+    })());
     return;
   }
 
