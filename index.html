@@ -905,6 +905,8 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 @media(max-width:390px){.filters{gap:8px}.filterControl{flex-basis:48%;min-width:132px}.filterTrigger{padding:0 11px;font-size:13px}.filterMenu{min-width:190px}.zikrEditPanel{padding:20px 17px calc(16px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.filterMenu,.filterTrigger:after{transition:none}}
 
+.updateQuick{position:relative;flex:none}.updateQuick #updateFlower{position:absolute;top:3px;right:3px}.updateQuick #updateFlower[hidden]{display:none}.top{gap:8px}.top .grow{min-width:0}.top .brand{overflow-wrap:anywhere}
+#appUpdateModal{padding:0;background:var(--surface)}.whatsNewPanel{width:100%;max-width:680px;height:100%;max-height:100%;border:0;border-radius:0;box-shadow:none;padding:0;display:flex;flex-direction:column;overflow:hidden;text-align:left;box-sizing:border-box}.whatsNewScroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:calc(24px + env(safe-area-inset-top)) 24px 24px}.whatsNewMark{display:grid;place-items:center;width:64px;height:64px;border-radius:20px;background:#e3f2eb;color:#20966e;margin:0 auto}.whatsNewMark svg{width:32px;height:32px}.whatsNewScroll h2,.whatsNewScroll>p{text-align:center}.whatsNewBanner{display:grid;gap:6px;background:#174e3c;color:white;border-radius:20px;padding:24px;margin:22px 0}.whatsNewBanner strong{font-size:24px}.whatsNewBanner span{font-size:13px;color:#c6e8d8}.whatsNewRelease{padding:18px 0;border-bottom:1px solid var(--line)}.whatsNewRelease h3{margin:0 0 12px;font-size:17px}.whatsNewRelease small{display:block;opacity:.65;margin-bottom:8px}.whatsNewItem{display:flex;gap:12px;align-items:flex-start;margin:12px 0;font-size:14px;line-height:1.45}.whatsNewItem svg{flex:none;width:36px;height:36px;padding:8px;box-sizing:border-box;border-radius:12px;background:#e3f2eb;color:#20966e}.whatsNewFooter{flex:none;padding:12px 24px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}.whatsNewFooter button{width:100%;background:#20966e;color:white}
 </style></head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -914,7 +916,7 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
   </div>
 </div>
 <header class="hero"><div class="shell" style="padding:0">
-<div class="top"><div class="grow"><div class="brand">Мой Зикр Pro</div><div class="sub">Твой личный помощник в поминании Аллаха</div></div><button class="themeQuick" id="themeQuickToggle" type="button" aria-label="Переключить тему" title="Переключить тему">◐</button></div>
+<div class="top"><div class="grow"><div class="brand">Мой Зикр Pro</div><div class="sub">Твой личный помощник в поминании Аллаха</div></div><button class="themeQuick updateQuick" id="updateQuick" type="button" aria-label="Что нового" title="Что нового"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="4"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><svg id="updateFlower" hidden viewBox="-5 -5 10 10" width="10" height="10" aria-hidden="true" fill="#ef4444"><ellipse cy="-2.4" rx="2" ry="2.5" transform="rotate(0)"/><ellipse cy="-2.4" rx="2" ry="2.5" transform="rotate(60)"/><ellipse cy="-2.4" rx="2" ry="2.5" transform="rotate(120)"/><ellipse cy="-2.4" rx="2" ry="2.5" transform="rotate(180)"/><ellipse cy="-2.4" rx="2" ry="2.5" transform="rotate(240)"/><ellipse cy="-2.4" rx="2" ry="2.5" transform="rotate(300)"/><circle r="2"/></svg></button><button class="themeQuick" id="themeQuickToggle" type="button" aria-label="Переключить тему" title="Переключить тему">◐</button></div>
 <div class="dateLine" id="dayLabel">Текущий день зикра</div>
 <div class="metrics"><div class="metric"><b id="totalMetric">—</b><span>Зикров сегодня</span></div><div class="metric"><b id="zikrMetric">—</b><span>Азкаров прочитано</span></div><div class="metric"><b id="streakMetric">—</b><span>Участников</span></div></div>
 <div class="heroFoot" style="justify-content:flex-start"><span id="communityUpdated">Общая статистика сообщества · сегодня</span></div>
@@ -994,11 +996,11 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 </div></section>
 <footer class="small">Мой Зикр Pro · Личные данные хранятся под твоим контролем</footer>
 </main>
-<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="home" class="active"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.8 10.8 12 4l8.2 6.8v9H4z"/><path d="M9 19.8v-6h6v6"/></svg></span><span>Главная</span></button><button type="button" data-page="adhkar"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2 14.2 8l5 1.8-5 2.2-2.2 5-2.2-5-5-2.2 5-1.8z"/><path d="m12 17 1.5 2.2L12 21l-1.5-1.8z"/></svg></span><span>Азкары</span></button><button type="button" data-page="namaz"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.8 3.1c-2.9-.5-5.3 1.5-5.3 4.5v2.1c0 1.1-.5 2-1.4 2.7l-1.3 1h5.1c3.4 0 6.1-2.7 6.1-6.1 0-1.9-1.2-3.6-3.2-4.2Z"/><path d="M10.2 9.4c1.2-.4 2.1-1.4 2.4-2.7M8.8 9.7 6.5 6.8l-1.8.9 2.7 4.2M10.9 13.4l-.6 7.5M10.3 20.9h7.2M10.7 14.2l4.8 1.4 2.2 4.8M13.2 14.9l-2.3 3.1"/></svg></span><span>Намаз</span></button><button type="button" data-page="tasbih"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.1"/><path d="M12 2v2M12 20v2"/></svg></span><span>Тасбих</span></button><button type="button" data-page="settings"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5v2M12 18.5v2M3.5 12h2m13 0h2M6 6l1.5 1.5m9 9L18 18m0-12-1.5 1.5m-9 9L6 18"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.8"/></svg></span><span>Настройки</span></button></nav></div><div class="appModal" id="tasbihResetModal" aria-hidden="true"><div class="appModalBackdrop"></div><section class="appModalPanel" role="dialog" aria-modal="true" aria-labelledby="tasbihResetTitle" aria-describedby="tasbihResetDescription"><div class="appModalMark" aria-hidden="true"><span>↻</span></div><h3 id="tasbihResetTitle">Сбросить счётчик?</h3><p id="tasbihResetDescription">Текущее значение свободного тасбиха будет обнулено.</p><div class="appModalActions"><button class="btn" id="cancelTasbihReset" type="button">Отмена</button><button class="btn primary" id="confirmTasbihReset" type="button">Сбросить</button></div></section></div><div class="appModal" id="appUpdateModal" aria-hidden="true"><div class="appModalBackdrop"></div><section class="appModalPanel updateModalPanel" role="dialog" aria-modal="true" aria-labelledby="appUpdateTitle" aria-describedby="appUpdateDescription"><div class="appModalMark" aria-hidden="true"><span>↑</span></div><h3 id="appUpdateTitle">Доступно новое обновление</h3><div class="updateVersionLine"><span id="appUpdateFrom">1.0.0</span><span aria-hidden="true">→</span><strong id="appUpdateTo">1.0.1</strong></div><p id="appUpdateDescription">В новой версии:</p><ul class="updateReleaseList" id="appUpdateChanges"></ul><div class="appModalActions"><button class="btn" id="appUpdateLater" type="button">Позже</button><button class="btn primary" id="appUpdateNow" type="button">Обновить</button></div></section></div><div class="appModal" id="editZikrModal" aria-hidden="true"><div class="appModalBackdrop" id="editZikrBackdrop"></div><section class="appModalPanel zikrEditPanel" role="dialog" aria-modal="true" aria-labelledby="editZikrTitle"><div class="appModalMark" aria-hidden="true">✎</div><h3 id="editZikrTitle">Редактировать зикр</h3><label for="editZikrName">Название зикра</label><input id="editZikrName" type="text" maxlength="100" autocomplete="off" placeholder="Название зикра"><label for="editZikrTarget">Цель повторений</label><input id="editZikrTarget" type="number" min="1" step="1" inputmode="numeric"><div class="appModalActions"><button class="btn" id="cancelEditZikr" type="button">Отмена</button><button class="btn primary" id="saveEditZikr" type="button">Сохранить</button></div></section></div><div class="toast" id="toast"></div>
+<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="home" class="active"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.8 10.8 12 4l8.2 6.8v9H4z"/><path d="M9 19.8v-6h6v6"/></svg></span><span>Главная</span></button><button type="button" data-page="adhkar"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2 14.2 8l5 1.8-5 2.2-2.2 5-2.2-5-5-2.2 5-1.8z"/><path d="m12 17 1.5 2.2L12 21l-1.5-1.8z"/></svg></span><span>Азкары</span></button><button type="button" data-page="namaz"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.8 3.1c-2.9-.5-5.3 1.5-5.3 4.5v2.1c0 1.1-.5 2-1.4 2.7l-1.3 1h5.1c3.4 0 6.1-2.7 6.1-6.1 0-1.9-1.2-3.6-3.2-4.2Z"/><path d="M10.2 9.4c1.2-.4 2.1-1.4 2.4-2.7M8.8 9.7 6.5 6.8l-1.8.9 2.7 4.2M10.9 13.4l-.6 7.5M10.3 20.9h7.2M10.7 14.2l4.8 1.4 2.2 4.8M13.2 14.9l-2.3 3.1"/></svg></span><span>Намаз</span></button><button type="button" data-page="tasbih"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.1"/><path d="M12 2v2M12 20v2"/></svg></span><span>Тасбих</span></button><button type="button" data-page="settings"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5v2M12 18.5v2M3.5 12h2m13 0h2M6 6l1.5 1.5m9 9L18 18m0-12-1.5 1.5m-9 9L6 18"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.8"/></svg></span><span>Настройки</span></button></nav></div><div class="appModal" id="tasbihResetModal" aria-hidden="true"><div class="appModalBackdrop"></div><section class="appModalPanel" role="dialog" aria-modal="true" aria-labelledby="tasbihResetTitle" aria-describedby="tasbihResetDescription"><div class="appModalMark" aria-hidden="true"><span>↻</span></div><h3 id="tasbihResetTitle">Сбросить счётчик?</h3><p id="tasbihResetDescription">Текущее значение свободного тасбиха будет обнулено.</p><div class="appModalActions"><button class="btn" id="cancelTasbihReset" type="button">Отмена</button><button class="btn primary" id="confirmTasbihReset" type="button">Сбросить</button></div></section></div><div class="appModal" id="appUpdateModal" aria-hidden="true"><section class="appModalPanel whatsNewPanel" role="dialog" aria-modal="true" aria-labelledby="appUpdateTitle"><div class="whatsNewScroll"><div class="whatsNewMark"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="4"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div><h2 id="appUpdateTitle">Что нового</h2><p>История развития Мой Зикр Pro</p><div class="whatsNewBanner"><strong>Новый этап</strong><span>Больше удобства. Меньше отвлечений.</span></div><div id="appUpdateChanges" aria-live="polite"></div></div><div class="whatsNewFooter"><button class="btn primary" id="appUpdateDone" type="button">Готово</button></div></section></div><div class="appModal" id="editZikrModal" aria-hidden="true"><div class="appModalBackdrop" id="editZikrBackdrop"></div><section class="appModalPanel zikrEditPanel" role="dialog" aria-modal="true" aria-labelledby="editZikrTitle"><div class="appModalMark" aria-hidden="true">✎</div><h3 id="editZikrTitle">Редактировать зикр</h3><label for="editZikrName">Название зикра</label><input id="editZikrName" type="text" maxlength="100" autocomplete="off" placeholder="Название зикра"><label for="editZikrTarget">Цель повторений</label><input id="editZikrTarget" type="number" min="1" step="1" inputmode="numeric"><div class="appModalActions"><button class="btn" id="cancelEditZikr" type="button">Отмена</button><button class="btn primary" id="saveEditZikr" type="button">Сохранить</button></div></section></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.18';
+const APP_VERSION='1.1.19';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1565,211 +1567,26 @@ async function restoreAutomaticPushState(){
 function sendReminder(title,body){if('Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker?.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'./icon.svg',badge:'./icon.svg'})).catch(()=>{})}}
 $('resetCurrent').onclick=()=>{if(confirm('Обнулить все счётчики за текущий период? История прошлых периодов останется.')){db.items.forEach(x=>{x.counts=x.counts||{};x.counts[periodKey()]=0});syncDailyHistory();persist();toast('Текущий период обнулён')}};
 
-let pendingAppUpdateRegistration = null;
-let pendingAppRelease = null;
-let appUpdateReloadApproved = false;
-let appUpdateReloadStarted = false;
-let appUpdateInstallTimer = null;
-let pendingAppUpdateWorker = null;
-function closeAppUpdateModal(){
- const modal=$('appUpdateModal');
- modal.classList.remove('visible');
- modal.setAttribute('aria-hidden','true');
-}
-function compareAppVersions(a,b){
- const pa=String(a||'0').split('.').map(x=>parseInt(x,10)||0),pb=String(b||'0').split('.').map(x=>parseInt(x,10)||0);
- for(let i=0;i<Math.max(pa.length,pb.length);i++){const x=pa[i]||0,y=pb[i]||0;if(x!==y)return x-y;}
- return 0;
-}
-function initInstalledAppTracking(){
- try{
-  let version=localStorage.getItem('mzp_installed_app_version');
-  if(!version){version=APP_VERSION;localStorage.setItem('mzp_installed_app_version',version);localStorage.setItem('mzp_installed_app_at',new Date().toISOString());}
-  if($('appVersionLabel'))$('appVersionLabel').textContent=version;
-  const at=localStorage.getItem('mzp_installed_app_at');
-  if($('appLastUpdatedLabel'))$('appLastUpdatedLabel').textContent=at?new Date(at).toLocaleDateString('ru-RU'):'Дата не сохранена';
- }catch(error){console.warn('Installed version tracking unavailable',error)}
-}
-function getInstalledAppVersion(){
- try{return localStorage.getItem('mzp_installed_app_version')||APP_VERSION}catch(error){return APP_VERSION}
-}
-function recordInstalledAppVersion(version){
- try{
-  const value=String(version||APP_VERSION);
-  localStorage.setItem('mzp_installed_app_version',value);
-  localStorage.setItem('mzp_installed_app_at',new Date().toISOString());
-  if($('appVersionLabel'))$('appVersionLabel').textContent=value;
-  if($('appLastUpdatedLabel'))$('appLastUpdatedLabel').textContent=new Date().toLocaleDateString('ru-RU');
- }catch(error){console.warn('Could not record installed version',error)}
-}
-function isAppUpdateSnoozed(version){
- try{return sessionStorage.getItem('mzp_update_snoozed_version')===String(version||'')}catch(error){return false}
-}
-function snoozeAppUpdate(version){
- try{sessionStorage.setItem('mzp_update_snoozed_version',String(version||''))}catch(error){}
-}
-function openAppUpdateModal(release){
- if(!release||!pendingAppUpdateRegistration?.waiting)return;
- pendingAppRelease=release;
- $('appUpdateFrom').textContent=release.fromVersion||release.previousVersion||'Предыдущая';
- $('appUpdateTo').textContent=release.version||'Новая';
- const releases=Array.isArray(release.releases)?release.releases:[];
- $('appUpdateTitle').textContent=releases.length>1?'Накопились обновления':(release.title||'Доступно новое обновление');
- $('appUpdateDescription').textContent=releases.length>1?'С момента последней установки вышло обновлений: '+releases.length+'. Просмотри список изменений ниже.':'В новой версии:';
- const list=$('appUpdateChanges');list.replaceChildren();
- if(releases.length){
-  releases.forEach(entry=>{
-   const item=document.createElement('li');item.className='updateReleaseEntry';
-   const head=document.createElement('div');head.className='updateReleaseEntryHead';
-   head.textContent='Версия '+entry.version+(entry.date?' · '+new Date(entry.date+'T00:00:00').toLocaleDateString('ru-RU'):'')+' — '+String(entry.title||'Обновление');
-   item.appendChild(head);
-   const details=document.createElement('ul');details.className='updateReleaseEntryChanges';
-   (Array.isArray(entry.changes)?entry.changes:[]).forEach(change=>{const detail=document.createElement('li');detail.textContent=String(change);details.appendChild(detail)});
-   item.appendChild(details);list.appendChild(item);
-  });
- }else{
-  (Array.isArray(release.changes)?release.changes:[]).forEach(change=>{const item=document.createElement('li');item.textContent=String(change);list.appendChild(item)});
- }
- if(!list.children.length){const item=document.createElement('li');item.textContent='Улучшения стабильности и работы приложения';list.appendChild(item)}
- const modal=$('appUpdateModal');modal.classList.add('visible');modal.setAttribute('aria-hidden','false');$('appUpdateNow').focus();
-}
-initInstalledAppTracking();
-
-function isNewerAppRelease(version){
- const parts=value=>String(value||'0').split('.').map(x=>parseInt(x,10)||0);
- const remote=parts(version),current=parts(APP_VERSION);
- for(let i=0;i<Math.max(remote.length,current.length);i++){
-  const a=remote[i]||0,b=current[i]||0;
-  if(a>b)return true;
-  if(a<b)return false;
- }
- return false;
-}
-async function checkAppRelease(registration){
- if(!registration||!navigator.onLine)return;
- try{
-  const response=await fetch('./release.json?check='+Date.now(),{cache:'no-store'});
-  if(!response.ok)return;
-  const release=await response.json();
-  if(!isNewerAppRelease(release.version)||isAppUpdateSnoozed(release.version))return;
-  pendingAppUpdateRegistration=registration;
-  if(registration.waiting){showWaitingAppUpdate(registration);return;}
-  await registration.update();
-  if(registration.waiting)showWaitingAppUpdate(registration);
- }catch(error){console.warn('App release check failed',error)}
+let updateCheckBusy=false;
+function compareAppVersions(a,b){const x=String(a||'0').split('.').map(Number),y=String(b||'0').split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0}
+function refreshUpdateFlower(){let seen='0';try{seen=localStorage.getItem('mzp_seen_release')||'0'}catch(_){}$('updateFlower').hidden=compareAppVersions(APP_VERSION,seen)<=0}
+try{const old=localStorage.getItem('mzp_installed_app_version');if(old!==APP_VERSION){localStorage.setItem('mzp_installed_app_version',APP_VERSION);localStorage.setItem('mzp_installed_app_at',new Date().toISOString())}if($('appVersionLabel'))$('appVersionLabel').textContent=APP_VERSION;const at=localStorage.getItem('mzp_installed_app_at');if(at&&$('appLastUpdatedLabel'))$('appLastUpdatedLabel').textContent=new Date(at).toLocaleDateString('ru-RU')}catch(_){}
+refreshUpdateFlower();
+let historyRequest=0;
+function closeAppUpdateModal(){historyRequest++;const modal=$('appUpdateModal');modal.classList.remove('visible');modal.setAttribute('aria-hidden','true');$('updateQuick').focus()}
+$('appUpdateDone').onclick=closeAppUpdateModal;
+$('updateQuick').onclick=async()=>{const token=++historyRequest;const modal=$('appUpdateModal'),list=$('appUpdateChanges');modal.classList.add('visible');modal.setAttribute('aria-hidden','false');list.textContent='Загрузка истории…';$('appUpdateDone').focus();try{const response=await fetch('./release-history.json',{cache:'no-store'});if(!response.ok)throw Error('history');const data=await response.json();if(token!==historyRequest)return;const releases=(data.releases||[]).filter(r=>compareAppVersions(r.version,APP_VERSION)<=0).sort((a,b)=>compareAppVersions(b.version,a.version));if(!releases.length)throw Error('empty history');list.replaceChildren();for(const release of releases){const section=document.createElement('section');section.className='whatsNewRelease';const meta=document.createElement('small');meta.textContent='Версия '+release.version+' · '+(release.date||'');const heading=document.createElement('h3');heading.textContent=release.title||'Обновление';section.append(meta,heading);for(const change of release.changes||[]){const row=document.createElement('div');row.className='whatsNewItem';row.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="4"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>';const copy=document.createElement('span');copy.textContent=change;row.append(copy);section.append(row)}list.append(section)}try{localStorage.setItem('mzp_seen_release',APP_VERSION)}catch(_){}refreshUpdateFlower()}catch(_){if(token===historyRequest)list.textContent='История временно недоступна. Проверь интернет и открой раздел снова.'}};
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration=>{
+ preparePushDependencies();
+ const status=$('offlineStatus');if(status)status.textContent='Офлайн-режим и автообновление включены';
+ const check=async()=>{if(updateCheckBusy||!navigator.onLine||document.visibilityState!=='visible')return;updateCheckBusy=true;try{await registration.update();if(registration.waiting)registration.waiting.postMessage({type:'MZP_SKIP_WAITING'})}catch(_){}finally{updateCheckBusy=false}};
+ registration.addEventListener('updatefound',()=>{const worker=registration.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&registration.waiting)registration.waiting.postMessage({type:'MZP_SKIP_WAITING'})})});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(status)status.textContent='Обновление установлено. Новая версия откроется при следующем запуске.'});
+ check();window.addEventListener('focus',check);window.addEventListener('pageshow',check);window.addEventListener('online',check);document.addEventListener('visibilitychange',check);setInterval(check,60000);
+ }).catch(()=>{if($('offlineStatus'))$('offlineStatus').textContent='Не удалось включить офлайн-режим и автообновление'});
 }
 
-function finishApprovedAppUpdate(){
- if(!appUpdateReloadApproved||appUpdateReloadStarted)return;
- const registration=pendingAppUpdateRegistration;
- if(pendingAppUpdateWorker?.state!=='activated'&&registration?.active?.state!=='activated')return;
- appUpdateReloadStarted=true;
- if(appUpdateInstallTimer){clearTimeout(appUpdateInstallTimer);appUpdateInstallTimer=null;}
- if(pendingAppRelease?.version)recordInstalledAppVersion(pendingAppRelease.version);
- $('appUpdateNow').textContent='Установлено. Перезапускаем…';
- setTimeout(()=>location.reload(),350);
-}
-function reportAppUpdateFailure(){
- if(appUpdateReloadStarted)return;
- appUpdateReloadApproved=false;
- if(appUpdateInstallTimer){clearTimeout(appUpdateInstallTimer);appUpdateInstallTimer=null;}
- const button=$('appUpdateNow');
- button.disabled=false;
- button.textContent='Повторить обновление';
- const status=$('offlineStatus');
- if(status)status.textContent='Не удалось установить обновление. Проверь интернет и повтори попытку.';
-}
-async function showWaitingAppUpdate(registration){
- if(!registration?.waiting||!navigator.onLine)return;
- try{
-  const response=await fetch('./release.json?'+Date.now(),{cache:'no-store'});
-  if(!response.ok)throw new Error('release metadata unavailable');
-  const release=await response.json();
-  if(isAppUpdateSnoozed(release.version))return;
-  const historyResponse=await fetch('./release-history.json?'+Date.now(),{cache:'no-store'});
-  const history=historyResponse.ok?await historyResponse.json():{releases:[]};
-  const installedVersion=getInstalledAppVersion();
-  const all=Array.isArray(history.releases)?history.releases:[];
-  release.fromVersion=installedVersion;
-  release.releases=all.filter(entry=>compareAppVersions(entry.version,installedVersion)>0&&compareAppVersions(entry.version,release.version)<=0).sort((a,b)=>compareAppVersions(a.version,b.version));
-  if(!release.releases.length)release.releases=[{version:release.version,date:release.date||'2026-11-30',title:release.title,changes:release.changes||[]}];
-  release.previousVersion=installedVersion;
-  pendingAppUpdateRegistration=registration;
-  openAppUpdateModal(release);
- }catch(error){console.warn('Could not load update history',error)}
-}
-$('appUpdateLater').onclick=()=>{
- if(pendingAppRelease?.version)snoozeAppUpdate(pendingAppRelease.version);
- closeAppUpdateModal();
-};
-$('appUpdateModal').addEventListener('click',event=>{if(event.target===$('appUpdateModal'))$('appUpdateLater').click()});
-$('appUpdateNow').onclick=()=>{
- const registration=pendingAppUpdateRegistration;
- const waiting=registration?.waiting;
- if(!waiting)return;
- pendingAppUpdateWorker=waiting;
- appUpdateReloadApproved=true;
- appUpdateReloadStarted=false;
- const button=$('appUpdateNow');
- button.disabled=true;
- button.textContent='Устанавливаем…';
- waiting.addEventListener('statechange',()=>{
-  if(waiting.state==='activated'){
-   finishApprovedAppUpdate();
-   setTimeout(finishApprovedAppUpdate,500);
-  }else if(waiting.state==='redundant'){
-   reportAppUpdateFailure();
-  }
- });
- if(appUpdateInstallTimer)clearTimeout(appUpdateInstallTimer);
- appUpdateInstallTimer=setTimeout(()=>{
-  if(pendingAppUpdateWorker?.state==='activated')finishApprovedAppUpdate();
-  else if(!appUpdateReloadStarted)reportAppUpdateFailure();
- },20000);
- waiting.postMessage({type:'MZP_SKIP_WAITING'});
-};
-navigator.serviceWorker?.addEventListener('controllerchange',finishApprovedAppUpdate);
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  // Service Worker updates take effect without reloading the active page.
-  // Never reload automatically on controllerchange: it can restart the startup
-  // loader repeatedly on mobile browsers and installed PWAs.
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    const status = $('offlineStatus');
-    if (status) status.textContent = 'Обновление готово — новая версия будет использована при следующем запуске';
-  });
-
-  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-    .then(registration => {
-      preparePushDependencies();
-      $('offlineStatus').textContent = 'Офлайн-режим и автообновление включены';
-      // Проверяем обновления при запуске, возвращении в приложение и периодически.
-      const checkAppUpdate = () => {
-        if (document.visibilityState === 'visible' && navigator.onLine) {
-          registration.update().catch(() => {});
-          checkAppRelease(registration);
-        }
-      };
-      checkAppUpdate();
-      window.addEventListener('focus', checkAppUpdate);
-      window.addEventListener('pageshow', checkAppUpdate);
-      window.addEventListener('online', checkAppUpdate);
-      document.addEventListener('visibilitychange', checkAppUpdate);
-      // Проверка раз в минуту для открытого приложения.
-      setInterval(checkAppUpdate, 60000);
-      if(registration.waiting&&navigator.serviceWorker.controller)showWaitingAppUpdate(registration);
-      registration.addEventListener('updatefound',()=>{
-        const installing=registration.installing;
-        if(!installing)return;
-        installing.addEventListener('statechange',()=>{
-          if(installing.state==='installed'&&navigator.serviceWorker.controller){
-            $('offlineStatus').textContent='Доступно обновление приложения';
-            showWaitingAppUpdate(registration);
-          }
-        });
-      });
-    })
-    .catch(() => $('offlineStatus').textContent = 'Не удалось включить офлайн-режим и автообновление');
-}
 render();
 saveSettingsBackup();
 initPersonalCloudSync();
