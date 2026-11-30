@@ -46,17 +46,16 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     // Serve the currently installed app shell first. Refresh it in the background.
     // This keeps the old release UI running until the user approves the waiting worker.
+    const networkUpdate = caches.open(CACHE_NAME).then(async cache => {
+      const response = await fetch(request);
+      if (response.ok) await cache.put('./index.html', response.clone());
+      return response;
+    }).catch(() => null);
+    event.waitUntil(networkUpdate.then(() => undefined));
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match('./index.html') || await cache.match(request);
-      const networkUpdate = fetch(request).then(response => {
-        if (response.ok) cache.put('./index.html', response.clone());
-        return response;
-      }).catch(() => null);
-      if (cached) {
-        event.waitUntil(networkUpdate.then(() => undefined));
-        return cached;
-      }
+      if (cached) return cached;
       const fresh = await networkUpdate;
       return fresh || Response.error();
     })());
