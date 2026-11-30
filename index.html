@@ -908,6 +908,38 @@ $('themeQuickToggle').addEventListener('click',()=>{let dark=document.documentEl
 syncThemeToggle();
 const PUSH_PROJECT_URL='https://npuzokbkpkabsccxazkq.supabase.co';
 const PUSH_ANON_KEY='sb_publishable_kKMikuTaZJUCJsw7UxYrRg_GOYuH_ZT';
+
+let pushRegistrationCache=null,pushPublicKeyBytesCache=null,pushSubscriptionCache=null,pushPreparationError=null,pushPreparationPromise=null;
+function withPushTimeout(promise,label,ms=20000){
+ let timer;
+ return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label)),ms)})]).finally(()=>clearTimeout(timer));
+}
+function preparePushDependencies(){
+ if(pushPreparationPromise)return pushPreparationPromise;
+ pushPreparationPromise=(async()=>{
+  try{
+   const [registration,keyResponse]=await Promise.all([
+    navigator.serviceWorker.ready,
+    fetch(PUSH_PROJECT_URL+'/functions/v1/push?action=public-key',{headers:{apikey:PUSH_ANON_KEY}})
+   ]);
+   if(!keyResponse.ok)throw new Error('Не удалось получить публичный Push-ключ (HTTP '+keyResponse.status+').');
+   const keyData=await keyResponse.json();
+   if(!keyData.publicKey)throw new Error('Сервер не вернул публичный Push-ключ.');
+   pushRegistrationCache=registration;
+   pushPublicKeyBytesCache=base64UrlToBytes(keyData.publicKey);
+   pushSubscriptionCache=await registration.pushManager.getSubscription();
+   if(pushSubscriptionCache){
+    const currentKey=pushSubscriptionCache.options.applicationServerKey;
+    const matches=currentKey&&currentKey.length===pushPublicKeyBytesCache.length&&currentKey.every((value,index)=>value===pushPublicKeyBytesCache[index]);
+    if(!matches){await pushSubscriptionCache.unsubscribe();pushSubscriptionCache=null;}
+   }
+   pushPreparationError=null;
+   return true;
+  }catch(error){pushPreparationError=error;console.warn('Push preparation failed',error);return false;}
+ })();
+ return pushPreparationPromise;
+}
+
 function base64UrlToBytes(value){const pad='='.repeat((4-value.length%4)%4);const base=(value+pad).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(base);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)))}
 function getInstallationId(){let id=localStorage.getItem('mzp_push_installation');if(!id){id=crypto.randomUUID();localStorage.setItem('mzp_push_installation',id)}return id}
 function pushErrorText(value){
@@ -919,20 +951,35 @@ function pushErrorText(value){
 }
 async function enableAutomaticPush(){
  const status=$('reminderStatus');
- if(!window.isSecureContext||!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){status.textContent='Этот браузер не поддерживает Push. Открой приложение по HTTPS в современном браузере.';return}
+ if(!window.isSecureContext||!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){status.textContent='Этот браузер не поддерживает Web Push. Открой установленное приложение на современном устройстве.';return}
+ const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+ const isStandalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ if(isIOS&&!isStandalone){status.textContent='На iPhone Web Push работает только в приложении, добавленном на экран «Домой». Открой приложение с иконки на экране «Домой», не во вкладке Safari.';return}
  let stage='подготовка';
  try{
+  if(!pushRegistrationCache||!pushPublicKeyBytesCache){
+   status.textContent='Компоненты уведомлений ещё загружаются. Подожди несколько секунд и нажми кнопку ещё раз.';
+   preparePushDependencies();
+   return;
+  }
   stage='разрешение уведомлений';status.textContent='Запрашиваем разрешение на уведомления…';
   const permission=await Notification.requestPermission();
-  if(permission!=='granted'){status.textContent='Разрешение на уведомления не получено. Разреши их в настройках браузера.';return}
+  if(permission!=='granted'){status.textContent='Разрешение на уведомления не получено. Разреши их в настройках iPhone.';return}
+  stage='создание Push-подписки';
+  let subscription=pushSubscriptionCache;
+  if(!subscription){
+   status.textContent='Разрешение получено. Создаём Push-подписку на устройстве…';
+   subscription=await withPushTimeout(pushRegistrationCache.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushPublicKeyBytesCache}),'iPhone не завершил создание Push-подписки за 20 секунд. Проверь, что приложение открыто с иконки на экране «Домой», и повтори попытку.',20000);
+   pushSubscriptionCache=subscription;
+  }
+  stage='определение местоположения';
   if(!db.coords||!Number.isFinite(Number(db.coords.lat))||!Number.isFinite(Number(db.coords.lon))){
-   stage='определение местоположения';
    if(!navigator.geolocation)throw new Error('Браузер не предоставляет доступ к геолокации.');
-   status.textContent='Определяем местоположение для расчёта времени намазов…';
-   const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:20000,maximumAge:3600000}));
+   status.textContent='Подписка создана. Определяем местоположение для расчёта времени намазов…';
+   const position=await withPushTimeout(new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:20000,maximumAge:3600000})),'Не удалось определить местоположение за 20 секунд.',22000);
    await loadPrayer(position.coords.latitude,position.coords.longitude);
   }
-  let latitude=Number(db.coords?.lat),longitude=Number(db.coords?.lon);
+  const latitude=Number(db.coords?.lat),longitude=Number(db.coords?.lon);
   if(!Number.isFinite(latitude)||!Number.isFinite(longitude))throw new Error('Не удалось сохранить координаты. Разреши доступ к геолокации и повтори попытку.');
   stage='проверка расписания внутри приложения';
   const now=new Date(),todayKey=String(now.getDate()).padStart(2,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+now.getFullYear();
@@ -942,26 +989,11 @@ async function enableAutomaticPush(){
    throw new Error('Не удалось получить актуальное расписание. Проверь интернет и доступ к геолокации во вкладке «Намаз».');
   }
   const prayerDate=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-  stage='подключение Service Worker';const registration=await navigator.serviceWorker.ready;
-  stage='получение Push-ключа';
-  const keyResponse=await fetch(PUSH_PROJECT_URL+'/functions/v1/push?action=public-key',{headers:{apikey:PUSH_ANON_KEY}});
-  const keyText=await keyResponse.text();let keyData={};try{keyData=keyText?JSON.parse(keyText):{}}catch(_){keyData={error:keyText}}
-  if(!keyResponse.ok)throw new Error(pushErrorText(keyData.error||keyData)||('HTTP '+keyResponse.status));
-  const publicKey=keyData.publicKey;
-  if(!publicKey)throw new Error('Сервер не вернул публичный Push-ключ.');
-  stage='создание Push-подписки';let subscription=await registration.pushManager.getSubscription();
-  const expectedKey=base64UrlToBytes(publicKey);
-  if(subscription){
-   const currentKey=subscription.options.applicationServerKey;
-   const matches=currentKey&&currentKey.length===expectedKey.length&&currentKey.every((value,index)=>value===expectedKey[index]);
-   if(!matches){await subscription.unsubscribe();subscription=null;}
-  }
-  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:expectedKey});
-  stage='регистрация устройства';status.textContent='Регистрируем устройство на сервере…';
-  const response=await fetch(PUSH_PROJECT_URL+'/functions/v1/push',{
+  stage='регистрация устройства';status.textContent='Регистрируем Push-подписку на сервере…';
+  const response=await withPushTimeout(fetch(PUSH_PROJECT_URL+'/functions/v1/push',{
    method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
    body:JSON.stringify({action:'register',installationId:getInstallationId(),subscription:subscription.toJSON(),latitude,longitude,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',method:Number(db.method||14),school:0,latitudeAdjustmentMethod:Number(db.latitudeAdjustmentMethod||1),prayerDate,fajrTime:prayerTimes.Fajr,maghribTime:prayerTimes.Maghrib})
-  });
+  }),'Сервер не ответил при регистрации устройства за 20 секунд.',20000);
   const responseText=await response.text();let result={};try{result=responseText?JSON.parse(responseText):{}}catch(_){result={error:responseText}}
   if(!response.ok)throw new Error(pushErrorText(result.error||result)||('HTTP '+response.status));
   db.pushEnabled=true;db.coords={lat:latitude,lon:longitude};persist();
@@ -1001,15 +1033,21 @@ async function restoreAutomaticPushState(){
   const registration=await navigator.serviceWorker.ready;
   const subscription=await registration.pushManager.getSubscription();
   if(Notification.permission==='granted'&&subscription){
-   if(db.coords&&Number.isFinite(db.coords.lat)&&Number.isFinite(db.coords.lon)){
+   const now=new Date(),todayKey=String(now.getDate()).padStart(2,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+now.getFullYear();
+   const prayerTimes=db.prayerTimes;
+   if(db.coords&&Number.isFinite(db.coords.lat)&&Number.isFinite(db.coords.lon)&&prayerTimes&&/^\d{2}:\d{2}$/.test(String(prayerTimes.Fajr||''))&&/^\d{2}:\d{2}$/.test(String(prayerTimes.Maghrib||''))&&db.prayerDate===todayKey){
+    const prayerDate=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
     const response=await fetch(PUSH_PROJECT_URL+'/functions/v1/push',{
      method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
-     body:JSON.stringify({action:'register',installationId:getInstallationId(),subscription:subscription.toJSON(),latitude:db.coords.lat,longitude:db.coords.lon,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',method:Number(db.method||14),school:Number(db.school||0),latitudeAdjustmentMethod:Number(db.latitudeAdjustmentMethod||1)})
+     body:JSON.stringify({action:'register',installationId:getInstallationId(),subscription:subscription.toJSON(),latitude:db.coords.lat,longitude:db.coords.lon,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',method:Number(db.method||14),school:0,latitudeAdjustmentMethod:Number(db.latitudeAdjustmentMethod||1),prayerDate,fajrTime:prayerTimes.Fajr,maghribTime:prayerTimes.Maghrib})
     });
-    if(!response.ok)throw new Error('HTTP '+response.status);
+    const raw=await response.text();let result={};try{result=raw?JSON.parse(raw):{}}catch(_){result={error:raw}}
+    if(!response.ok)throw new Error(pushErrorText(result.error||result)||('HTTP '+response.status));
+    db.pushEnabled=true;persist(false);
+    status.textContent='Автоматические уведомления включены. Подписка восстановлена.';
+   }else{
+    status.textContent='Разрешение на уведомления есть. Обнови расписание во вкладке «Намаз», затем переподключи уведомления.';
    }
-   db.pushEnabled=true;persist(false);
-   status.textContent='Автоматические уведомления включены. Подписка восстановлена.';
   }else if(db.pushEnabled){
    status.textContent=Notification.permission==='denied'
     ?'Уведомления запрещены в настройках браузера. Разреши их, чтобы восстановить напоминания.'
@@ -1019,7 +1057,7 @@ async function restoreAutomaticPushState(){
   }
  }catch(error){
   console.warn('Push subscription restore failed',error);
-  status.textContent='Не удалось проверить подписку. Сохранённые настройки не сброшены.';
+  status.textContent='Не удалось проверить подписку: '+pushErrorText(error);
  }
 }
 
@@ -1036,6 +1074,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
     .then(registration => {
+      preparePushDependencies();
       $('offlineStatus').textContent = 'Офлайн-режим и автообновление включены';
       // Проверяем новую версию при каждом открытии приложения.
       registration.update().catch(() => {});
