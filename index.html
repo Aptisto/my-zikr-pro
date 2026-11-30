@@ -905,6 +905,27 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 @media(max-width:390px){.filters{gap:8px}.filterControl{flex-basis:48%;min-width:132px}.filterTrigger{padding:0 11px;font-size:13px}.filterMenu{min-width:190px}.zikrEditPanel{padding:20px 17px calc(16px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.filterMenu,.filterTrigger:after{transition:none}}
 
+
+/* Update dialog: scoped layout, independent scrolling and fixed actions. */
+#appUpdateModal .updateModalPanel{width:min(100%,420px);max-height:min(86vh,680px);max-height:min(86dvh,680px);padding:20px 16px 16px;gap:0}
+#appUpdateModal .appModalMark{flex-shrink:0;margin-bottom:12px}
+#appUpdateModal #appUpdateTitle{font-size:20px;line-height:1.25}
+#appUpdateModal .updateVersionLine{margin:12px 0 8px}
+#appUpdateModal #appUpdateDescription{margin:4px 0 14px}
+#appUpdateModal #appUpdateChanges{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;gap:12px;padding:2px 2px 6px;margin:0 0 10px;list-style:none}
+#appUpdateModal #appUpdateChanges > .updateReleaseEntry{flex:0 0 auto;padding:14px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--green) 5%,var(--surface))}
+#appUpdateModal .updateReleaseEntryHead{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:12px}
+#appUpdateModal .releaseVersion{justify-self:start;padding:5px 9px;border-radius:8px;background:color-mix(in srgb,var(--green) 13%,var(--surface));font-size:12px}
+#appUpdateModal .releaseDate{font-weight:500;font-size:11px}
+#appUpdateModal .releaseTitle{grid-column:1/-1;font-size:15px;line-height:1.35}
+#appUpdateModal .updateReleaseEntryChanges{display:grid;gap:10px;padding:0;list-style:none}
+#appUpdateModal .updateReleaseEntryChanges li{padding:0;display:flex;align-items:flex-start;gap:9px;font-weight:400;font-size:13px;line-height:1.5}
+#appUpdateModal #appUpdateChanges li:before{content:none}
+#appUpdateModal .releaseChangeIcon{width:24px;height:24px;flex:0 0 24px;border-radius:7px}
+#appUpdateModal .releaseChangeText{padding-top:2px;font-weight:400}
+#appUpdateModal .appModalActions{flex:0 0 auto;margin:0;padding-top:12px;background:var(--surface)}
+#appUpdateModal .appModalActions .btn{min-height:46px}
+@media(max-height:550px){#appUpdateModal .updateModalPanel{padding:10px 12px;max-height:92dvh}#appUpdateModal .appModalMark{display:none}#appUpdateModal #appUpdateDescription{margin:2px 0 6px}#appUpdateModal .updateVersionLine{margin:6px 0}}
 </style><style id="releaseCardsStyle">
 #appUpdateModal .updateModalPanel{width:min(100%,420px);padding:22px 18px 16px}
 #appUpdateModal .updateVersionLine span:first-child,#appUpdateModal .updateVersionLine strong{padding:6px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
@@ -1015,7 +1036,7 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.24';
+const APP_VERSION='1.1.25';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1672,7 +1693,7 @@ function openAppUpdateModal(release){
   (Array.isArray(release.changes)?release.changes:[]).forEach(change=>{const item=document.createElement('li');item.textContent=String(change);list.appendChild(item)});
  }
  if(!list.children.length){const item=document.createElement('li');item.textContent='Улучшения стабильности и работы приложения';list.appendChild(item)}
- const modal=$('appUpdateModal');modal.classList.add('visible');modal.setAttribute('aria-hidden','false');$('appUpdateNow').focus();
+ const modal=$('appUpdateModal');modal.classList.add('visible');modal.setAttribute('aria-hidden','false');list.scrollTop=0;$('appUpdateNow').focus({preventScroll:true});
 }
 initInstalledAppTracking();
 try{const expected=sessionStorage.getItem('mzp_expected_version');if(expected){sessionStorage.removeItem('mzp_expected_version');const status=$('manualAppUpdateStatus');if(status)status.textContent=compareAppVersions(APP_VERSION,expected)>=0?'Обновление установлено: '+APP_VERSION:'Версия не подтверждена. Повтори проверку обновлений.';}}catch(_){}
