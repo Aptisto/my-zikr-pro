@@ -371,6 +371,17 @@ footer{padding-bottom:26px}
 @media(max-width:390px){.installSteps{grid-template-columns:1fr}.installStep{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:10px}.installVisual{height:170px}.miniPhone{transform:scale(.9)}}
 
 
+
+/* Unified installation guide for iOS and Android */
+.installPlatformHead{display:flex;align-items:center;gap:11px;padding:13px 14px;margin:12px 0;border:1px solid var(--line);border-radius:15px;background:var(--surface2)}
+.installPlatformHead>div{display:flex;flex-direction:column;gap:3px}.installPlatformHead b{font-size:15px}.installPlatformHead small{font-size:12px;color:var(--muted)}
+.installPlatformIcon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--surface);color:var(--green);font-size:21px;font-weight:800;flex:none}
+.androidIcon{font-size:24px}.installAndroid{margin-top:20px;padding-top:5px;border-top:1px solid var(--line)}
+.installAndroidSteps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.installAndroidStep{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);min-width:0}
+.installNumber{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;background:var(--green);color:white;font-size:13px;font-weight:800;flex:none}
+.installAndroidStep b{font-size:13px;line-height:1.35}.installAndroidStep p{margin:5px 0 0}.installAndroidStep .installUrl{font-size:10px}
+@media(max-width:390px){.installAndroidSteps{grid-template-columns:1fr}}
 /* Responsive layout hardening for iOS and narrow screens */
 *,*::before,*::after{box-sizing:border-box}
 html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}
@@ -940,8 +951,9 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 <button class="btn primary" id="supportSubmit" type="submit" style="width:100%">Отправить обращение</button>
 <button class="btn" id="supportCancel" type="button" style="width:100%">Отмена</button>
 </form>
-</div></details><details class="card mzpSettingsItem"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg></span><span class="mzpSettingCopy"><strong>Установка на iPhone</strong><small>Как добавить на экран «Домой»</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody">
+</div></details><details class="card mzpSettingsItem"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg></span><span class="mzpSettingCopy"><strong>УСТАНОВКА ПРИЛОЖЕНИЯ</strong><small>Инструкция для iPhone и Android</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody">
 
+<div class="installPlatformHead"><span class="installPlatformIcon"></span><div><b>iPhone и iPad</b><small>Установка через Safari</small></div></div>
 <p class="small">Добавь My Zikr Pro на экран «Домой» — тогда приложение будет открываться отдельно, как обычное приложение.</p>
 <div class="installSteps">
  <div class="installStep"><div class="installVisual"><div class="miniPhone"><div class="miniStatus">9:41　●●●</div><div class="miniAddress">aptisto.github.io</div><div class="miniPage"><b>Мой Зикр Pro</b><div class="miniLine"></div><div class="miniLine short"></div><div class="miniTile"></div><div class="miniTile"></div></div><div class="miniSafari"><span>‹</span><span class="shareGlyph">↑</span><span>▢</span><span>•••</span></div></div></div><div class="installCopy"><b>1. Открой Safari</b><p class="small">Запусти именно Safari и перейди по адресу:</p><a class="installUrl" href="https://aptisto.github.io/my-zikr-pro/" target="_blank" rel="noopener noreferrer">aptisto.github.io/my-zikr-pro/ ↗</a></div></div>
@@ -949,7 +961,18 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
  <div class="installStep"><div class="installVisual"><div class="miniPhone"><div class="miniStatus">9:41　●●●</div><div class="miniSheet"><div class="miniHandle"></div><div class="miniMenuItem">✉　Отправить копию</div><div class="miniMenuItem">☆　Добавить закладку</div><div class="miniMenuItem selected">⊞　На экран «Домой» <b>＋</b></div><div class="miniMenuItem">⌕　Найти на странице</div></div></div></div><div class="installCopy"><b>3. Выбери «На экран “Домой”»</b><p class="small">Если пункта не видно, прокрути меню вниз.</p></div></div>
  <div class="installStep"><div class="installVisual"><div class="miniPhone"><div class="miniStatus">9:41　●●●</div><div class="miniHomePreview"><div class="miniAppIcon">۞</div><b>Мой Зикр Pro</b><div class="miniAdd">Добавить</div></div></div></div><div class="installCopy"><b>4. Нажми «Добавить»</b><p class="small">Подтверди название кнопкой «Добавить» вверху. Иконка приложения появится на экране «Домой».</p></div></div>
 </div>
-<p class="small installNote">Важно: установка выполняется через Safari, а не через Telegram, WhatsApp или другой встроенный браузер. Push-уведомления поддерживаются на iOS/iPadOS 16.4 и новее после добавления приложения на экран «Домой».</p>
+<p class="small installNote">Важно: на iPhone/iPad устанавливай приложение через Safari, а на Android — через Google Chrome. Для Web Push на iPhone/iPad требуется iOS/iPadOS 16.4 или новее и запуск с иконки на экране «Домой».</p>
+<div class="installAndroid">
+ <div class="installPlatformHead"><span class="installPlatformIcon androidIcon">◈</span><div><b>Android</b><small>Установка через Google Chrome</small></div></div>
+ <p class="small">На Android приложение можно добавить на главный экран. Для установки используй Google Chrome.</p>
+ <div class="installAndroidSteps">
+  <div class="installAndroidStep"><span class="installNumber">1</span><div><b>Открой Google Chrome</b><p class="small">Перейди на страницу приложения:</p><a class="installUrl" href="https://aptisto.github.io/my-zikr-pro/" target="_blank" rel="noopener noreferrer">aptisto.github.io/my-zikr-pro/ ↗</a></div></div>
+  <div class="installAndroidStep"><span class="installNumber">2</span><div><b>Открой меню браузера</b><p class="small">Нажми на три точки ⋮ в правом верхнем углу Chrome.</p></div></div>
+  <div class="installAndroidStep"><span class="installNumber">3</span><div><b>Выбери установку</b><p class="small">Нажми «Установить приложение». Если такого пункта нет, выбери «Добавить на главный экран».</p></div></div>
+  <div class="installAndroidStep"><span class="installNumber">4</span><div><b>Подтверди действие</b><p class="small">Нажми «Установить» или «Добавить». Значок «Мой Зикр Pro» появится среди приложений или на главном экране.</p></div></div>
+ </div>
+ <p class="small installNote">Если Chrome предлагает только «Добавить на главный экран», используй этот пункт. Названия пунктов могут немного отличаться в зависимости от модели телефона и версии Android.</p>
+</div>
 </div></details></div>
 </div></section>
 <footer class="small">Мой Зикр Pro · Личные данные хранятся под твоим контролем</footer>
@@ -958,7 +981,7 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.16';
+const APP_VERSION='1.1.17';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
