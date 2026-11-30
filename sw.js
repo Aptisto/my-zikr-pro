@@ -1,22 +1,24 @@
-const CACHE_NAME = 'moy-zikr-pro-v77';
+const CACHE_NAME = 'moy-zikr-pro-v78';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './release-history.json',
+  './release.json',
   './manifest.webmanifest',
   './icons/icon-192.png?v=22'
 ];
 
-// Новая версия ожидает подтверждения пользователя.
+// Новая версия активируется автоматически после загрузки.
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(CORE_ASSETS))
-      .then(() => true)
+      .then(() => self.skipWaiting())
   );
 });
 
 
-// Activate an update only after the user confirms it in the app UI.
+// Compatibility with older clients.
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'MZP_SKIP_WAITING') self.skipWaiting();
 });
@@ -43,6 +45,13 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  if (/\/release(?:-history)?\.json$/.test(url.pathname)) {
+    event.respondWith(fetch(request).then(async response => {
+      if(response.ok){const cache=await caches.open(CACHE_NAME);await cache.put(url.pathname.endsWith('release-history.json')?'./release-history.json':'./release.json',response.clone());}
+      return response;
+    }).catch(()=>caches.open(CACHE_NAME).then(cache=>cache.match(url.pathname.endsWith('release-history.json')?'./release-history.json':'./release.json')).then(response=>response||Response.error())));
+    return;
+  }
   if (request.mode === 'navigate') {
     // Serve the currently installed app shell first. Refresh it in the background.
     // This keeps the old release UI running until the user approves the waiting worker.
@@ -54,10 +63,9 @@ self.addEventListener('fetch', event => {
     event.waitUntil(networkUpdate.then(() => undefined));
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match('./index.html') || await cache.match(request);
-      if (cached) return cached;
       const fresh = await networkUpdate;
-      return fresh || Response.error();
+      if (fresh && fresh.ok) return fresh;
+      return await cache.match('./index.html') || await cache.match(request) || Response.error();
     })());
     return;
   }
