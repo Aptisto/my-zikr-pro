@@ -805,7 +805,7 @@ function persist(renderNow=true){
  if(renderNow)render();
 }
 let personalCloudTimer=null,personalCloudBusy=false,personalCloudReady=false,personalCloudApplying=false;
-function setPersonalCloudStatus(message){const node=$('cloudSyncStatus');if(node)node.textContent=message}
+function setPersonalCloudStatus(message){const node=$('cloudSyncStatus'),mode=$('storageModeLabel');if(node)node.textContent=message;if(mode)mode.textContent=/облаком|облака|из облака/i.test(message)?'На устройстве + облако':'На этом устройстве'}
 function buildPersonalCloudPayload(){
  const cloudDb=JSON.parse(JSON.stringify(db));
  delete cloudDb.pushEnabled;
@@ -872,6 +872,7 @@ async function syncPersonalCloud(){
    setPersonalCloudStatus('Данные восстановлены из облака');
   }
   personalCloudReady=true;
+  if(localStorage.getItem('mzp_cloud_dirty')==='1')queuePersonalCloudSync();
  }catch(error){
   console.warn('Personal cloud sync unavailable:',error);personalCloudReady=false;
   const message=String(error?.message||'');
