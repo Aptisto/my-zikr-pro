@@ -759,7 +759,7 @@ body{padding-bottom:calc(148px + env(safe-area-inset-bottom)) !important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.0.5';
+const APP_VERSION='1.0.6';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1044,15 +1044,27 @@ function setAdhkarCount(id,value){let k=periodKey(),items=BUILTIN_ADHKAR[activeA
 function changeAdhkar(id,delta){let item=BUILTIN_ADHKAR[activeAdhkarTab].find(x=>x.id===id);if(item)setAdhkarCount(id,getAdhkarCount(item)+delta)}
 function markAdhkar(id,checked){let item=BUILTIN_ADHKAR[activeAdhkarTab].find(x=>x.id===id);if(item)setAdhkarCount(id,checked?item.target:0)}
 function setAdhkarTab(tab){activeAdhkarTab=tab;renderAdhkar()}
+let renderingAdhkar=false;
 function renderAdhkar(){
- const items=BUILTIN_ADHKAR[activeAdhkarTab],done=items.filter(x=>getAdhkarCount(x)>=x.target).length;
- $('morningTab').classList.toggle('active',activeAdhkarTab==='morning');$('eveningTab').classList.toggle('active',activeAdhkarTab==='evening');
- $('adhkarHeading').textContent=activeAdhkarTab==='morning'?'Утренние азкары':'Вечерние азкары';
- $('adhkarProgress').textContent=`${done} / ${items.length} прочитано`;$('adhkarBar').style.width=(done/items.length*100)+'%';
- const builtinHtml=items.map(x=>{let count=getAdhkarCount(x),complete=count>=x.target;return `<article class="adhkarItem ${complete?'done':''}"><div class="row"><b class="name">${esc(x.title)}</b><span class="pill">${complete?'Прочитано':x.target>1?count+' / '+x.target:'Не прочитано'}</span></div><div class="arabic" dir="rtl">${esc(x.arabic)}</div><div class="adhkarTranslation">${esc(x.translation)}</div><div class="adhkarTranslit">${esc(x.translit)}</div><div class="adhkarSource">Источник: ${esc(x.source)} · ${x.target>1?x.target+' повторений':'количество повторений на странице не указано'}</div><div class="adhkarControls">${x.target>1?`<button class="btn round" onclick="changeAdhkar('${x.id}',-1)" aria-label="Убавить">−</button><b class="count grow" style="font-size:24px">${count} / ${x.target}</b><button class="btn round" onclick="changeAdhkar('${x.id}',1)" aria-label="Добавить повторение">＋</button>`:`<span class="grow small">${complete?'Отмечено как прочитанное':'После чтения отметь выполнение'}</span>`}<button class="btn adhkarDone" onclick="markAdhkar('${x.id}',${!complete})">${complete?'Снять отметку':'✓ Прочитал'}</button></div></article>`}).join('');
- const custom=db.items.filter(x=>x.group===activeAdhkarTab);
- const customHtml=custom.length?`<h3 style="margin:18px 0 8px">Добавленные тобой азкары</h3>`+custom.map(x=>`<article class="adhkarItem"><div class="row"><b class="name">${esc(x.name)}</b><span class="pill">${getCount(x)} / ${x.target}</span></div>${x.arabic?`<div class="arabic" dir="rtl">${esc(x.arabic)}</div>`:''}${x.translation?`<div class="adhkarTranslation">${esc(x.translation)}</div>`:''}<div class="adhkarControls"><button class="btn round" onclick="changeCount(${x.id},-1)">−</button><b class="count grow" style="font-size:24px">${getCount(x)} / ${x.target}</b><button class="btn round" onclick="changeCount(${x.id},1)">＋</button></div></article>`).join(''): '';
- $('adhkarItems').innerHTML=builtinHtml+customHtml;
+ if(renderingAdhkar)return;
+ renderingAdhkar=true;
+ try{
+  const items=BUILTIN_ADHKAR[activeAdhkarTab]||[],done=items.filter(x=>getAdhkarCount(x)>=x.target).length;
+  $('morningTab').classList.toggle('active',activeAdhkarTab==='morning');$('eveningTab').classList.toggle('active',activeAdhkarTab==='evening');
+  $('adhkarHeading').textContent=activeAdhkarTab==='morning'?'Утренние азкары':'Вечерние азкары';
+  $('adhkarProgress').textContent=`${done} / ${items.length} прочитано`;$('adhkarBar').style.width=(items.length?done/items.length*100:0)+'%';
+  const safeText=value=>{try{return esc(typeof value==='string'?value:String(value??''))}catch(_){return ''}};
+  const builtinHtml=items.map(x=>{let count=getAdhkarCount(x),complete=count>=x.target;return `<article class="adhkarItem ${complete?'done':''}"><div class="row"><b class="name">${safeText(x.title)}</b><span class="pill">${complete?'Прочитано':x.target>1?count+' / '+x.target:'Не прочитано'}</span></div><div class="arabic" dir="rtl">${safeText(x.arabic)}</div><div class="adhkarTranslation">${safeText(x.translation)}</div><div class="adhkarTranslit">${safeText(x.translit)}</div><div class="adhkarSource">Источник: ${safeText(x.source)} · ${x.target>1?x.target+' повторений':'количество повторений на странице не указано'}</div><div class="adhkarControls">${x.target>1?`<button class="btn round" onclick="changeAdhkar('${x.id}',-1)" aria-label="Убавить">−</button><b class="count grow" style="font-size:24px">${count} / ${x.target}</b><button class="btn round" onclick="changeAdhkar('${x.id}',1)" aria-label="Добавить повторение">＋</button>`:`<span class="grow small">${complete?'Отмечено как прочитанное':'После чтения отметь выполнение'}</span>`}<button class="btn adhkarDone" onclick="markAdhkar('${x.id}',${!complete})">${complete?'Снять отметку':'✓ Прочитал'}</button></div></article>`}).join('');
+  const custom=Array.isArray(db.items)?db.items.filter(x=>x&&x.group===activeAdhkarTab):[];
+  const customHtml=custom.length?`<h3 style="margin:18px 0 8px">Добавленные тобой азкары</h3>`+custom.map(x=>`<article class="adhkarItem"><div class="row"><b class="name">${safeText(x.name)}</b><span class="pill">${getCount(x)} / ${Number(x.target)||99}</span></div>${x.arabic?`<div class="arabic" dir="rtl">${safeText(x.arabic)}</div>`:''}${x.translation?`<div class="adhkarTranslation">${safeText(x.translation)}</div>`:''}<div class="adhkarControls"><button class="btn round" onclick="changeCount(${Number(x.id)},-1)">−</button><b class="count grow" style="font-size:24px">${getCount(x)} / ${Number(x.target)||99}</b><button class="btn round" onclick="changeCount(${Number(x.id)},1)">＋</button></div></article>`).join(''):'';
+  $('adhkarItems').innerHTML=builtinHtml+customHtml;
+ }catch(error){
+  console.error('Azkar rendering failed:',error);
+  const target=$('adhkarItems');
+  if(target)target.textContent='Не удалось отобразить азкары. Перезапусти приложение.';
+ }finally{
+  renderingAdhkar=false;
+ }
 }
 function render(){let k=periodKey();syncDailyHistory(k);let all=db.items,done=all.filter(x=>getCount(x)>=x.target).length,avg=all.length?all.reduce((a,x)=>a+pct(x),0)/all.length:0,total=Number(db.history[k])||0;
 $('dayLabel').textContent='Статистика сообщества за сегодня';
