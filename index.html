@@ -1321,7 +1321,7 @@ function preparePushDependencies(){
    }
    pushPreparationError=null;
    return true;
-  }catch(error){pushPreparationError=error;console.warn('Push preparation failed',error);return false;}
+  }catch(error){pushPreparationError=error;pushPreparationPromise=null;console.warn('Push preparation failed',error);return false;}
  })();
  return pushPreparationPromise;
 }
@@ -1344,9 +1344,11 @@ async function enableAutomaticPush(){
  let stage='подготовка';
  try{
   if(!pushRegistrationCache||!pushPublicKeyBytesCache){
-   status.textContent='Компоненты уведомлений ещё загружаются. Подожди несколько секунд и нажми кнопку ещё раз.';
-   preparePushDependencies();
-   return;
+   status.textContent='Подготавливаем восстановление уведомлений…';
+   const prepared=await preparePushDependencies();
+   if(!prepared||!pushRegistrationCache||!pushPublicKeyBytesCache){
+    throw new Error('Не удалось подготовить Push-службу. Проверь интернет и повтори попытку.');
+   }
   }
   stage='разрешение уведомлений';status.textContent='Запрашиваем разрешение на уведомления…';
   const permission=await Notification.requestPermission();
