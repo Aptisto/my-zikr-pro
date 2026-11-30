@@ -675,6 +675,19 @@ html:not([data-current-page="home"]) .hero .brandRow{margin-bottom:0}
   .bottomTabs button>span:last-child{font-size:8px}
 }
 
+
+/* Extra breathing room above the floating tab bar on iPhone */
+body{padding-bottom:calc(148px + env(safe-area-inset-bottom)) !important}
+.bottom{
+ bottom:12px !important;
+ height:calc(88px + env(safe-area-inset-bottom)) !important;
+ min-height:calc(88px + env(safe-area-inset-bottom)) !important;
+}
+@media(min-width:650px){
+ body{padding-bottom:148px !important}
+ .bottom{height:88px !important;min-height:88px !important}
+}
+
 </style></head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -746,7 +759,7 @@ html:not([data-current-page="home"]) .hero .brandRow{margin-bottom:0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.0.3';
+const APP_VERSION='1.0.5';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1271,6 +1284,30 @@ function openAppUpdateModal(release){
  modal.setAttribute('aria-hidden','false');
  $('appUpdateNow').focus();
 }
+
+function isNewerAppRelease(version){
+ const parts=value=>String(value||'0').split('.').map(x=>parseInt(x,10)||0);
+ const remote=parts(version),current=parts(APP_VERSION);
+ for(let i=0;i<Math.max(remote.length,current.length);i++){
+  const a=remote[i]||0,b=current[i]||0;
+  if(a>b)return true;
+  if(a<b)return false;
+ }
+ return false;
+}
+async function checkAppRelease(registration){
+ if(!registration||!navigator.onLine)return;
+ try{
+  const response=await fetch('./release.json?check='+Date.now(),{cache:'no-store'});
+  if(!response.ok)return;
+  const release=await response.json();
+  if(!isNewerAppRelease(release.version)||isAppUpdateDismissed(release.version))return;
+  pendingAppUpdateRegistration=registration;
+  if(registration.waiting){showWaitingAppUpdate(registration);return;}
+  await registration.update();
+  if(registration.waiting)showWaitingAppUpdate(registration);
+ }catch(error){console.warn('App release check failed',error)}
+}
 function isAppUpdateDismissed(version){
  const value=String(version||'');
  if(!value)return false;
@@ -1364,6 +1401,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       const checkAppUpdate = () => {
         if (document.visibilityState === 'visible' && navigator.onLine) {
           registration.update().catch(() => {});
+          checkAppRelease(registration);
         }
       };
       checkAppUpdate();
