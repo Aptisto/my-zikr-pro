@@ -1088,6 +1088,7 @@ if(localStorage.getItem('mzp_corrected_zikr_names_v1')!=='1'){
  let matched=0;
  corrected.forEach(c=>{const item=db.items.find(x=>c.old.includes(x.name));if(item){item.name=c.name;item.arabic=c.arabic;item.translation=c.translation;matched++;}});
  if(matched>=4&&!db.items.some(x=>x.name==='Ла хьавла вала къуввата илла биллах1')){
+  db.nextId=Math.max(Number(db.nextId)||1,...db.items.map(x=>(Number(x.id)||0)+1));
   db.items.push({id:db.nextId++,name:'Ла хьавла вала къуввата илла биллах1',arabic:'لا حول ولا قوة إلا بالله',translation:'«Нет силы и мощи ни у кого, кроме Аллаха»',target:99,group:'custom',counts:{}});
  }
  localStorage.setItem('mzp_corrected_zikr_names_v1','1');
