@@ -1168,6 +1168,7 @@ let pendingAppRelease = null;
 let appUpdateReloadApproved = false;
 let appUpdateReloadStarted = false;
 let appUpdateInstallTimer = null;
+let pendingAppUpdateWorker = null;
 function closeAppUpdateModal(){
  const modal=$('appUpdateModal');
  modal.classList.remove('visible');
@@ -1209,7 +1210,7 @@ function rememberAppUpdateDismissed(version){
 function finishApprovedAppUpdate(){
  if(!appUpdateReloadApproved||appUpdateReloadStarted)return;
  const registration=pendingAppUpdateRegistration;
- if(!registration?.active||registration.active.state!=='activated')return;
+ if(pendingAppUpdateWorker?.state!=='activated'&&registration?.active?.state!=='activated')return;
  appUpdateReloadStarted=true;
  if(appUpdateInstallTimer){clearTimeout(appUpdateInstallTimer);appUpdateInstallTimer=null;}
  if(pendingAppRelease?.version)rememberAppUpdateDismissed(pendingAppRelease.version);
@@ -1246,6 +1247,7 @@ $('appUpdateNow').onclick=()=>{
  const registration=pendingAppUpdateRegistration;
  const waiting=registration?.waiting;
  if(!waiting)return;
+ pendingAppUpdateWorker=waiting;
  appUpdateReloadApproved=true;
  appUpdateReloadStarted=false;
  const button=$('appUpdateNow');
@@ -1261,7 +1263,8 @@ $('appUpdateNow').onclick=()=>{
  });
  if(appUpdateInstallTimer)clearTimeout(appUpdateInstallTimer);
  appUpdateInstallTimer=setTimeout(()=>{
-  if(!appUpdateReloadStarted)reportAppUpdateFailure();
+  if(pendingAppUpdateWorker?.state==='activated')finishApprovedAppUpdate();
+  else if(!appUpdateReloadStarted)reportAppUpdateFailure();
  },20000);
  waiting.postMessage({type:'MZP_SKIP_WAITING'});
 };
