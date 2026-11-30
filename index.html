@@ -1100,6 +1100,34 @@ body{
 .shareInviteActions .btn{width:100%;min-height:46px}
 .shareInviteActions .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
 @media(prefers-reduced-motion:reduce){.shareInviteModal .appModalPanel{transition:none}}
+
+/* v1.1.44 — blue accents specifically for the prayer-time tab */
+#page-namaz{
+ --green:#2879db;
+ --green2:#4385d5;
+ --greenSoft:#e8f2ff;
+}
+[data-theme=dark] #page-namaz{
+ --green:#8ebeff;
+ --green2:#4385d5;
+ --greenSoft:#20364c;
+}
+#page-namaz .prayerScheduleCard .prayer.next{
+ border:1px solid var(--green);
+ background:var(--greenSoft);
+}
+#page-namaz .prayerScheduleCard .prayer.next .prayerCardIcon{
+ color:var(--green);
+ opacity:1;
+}
+#page-namaz .prayerConfigButton.primary,
+#page-namaz .prayerConfigButton.btn.primary{
+ background:var(--green);
+ border-color:var(--green);
+ color:#fff;
+}
+#page-namaz .prayerConfigButton.primary svg,
+#page-namaz .prayerConfigButton.btn.primary svg{color:currentColor}
 </style><style id="releaseCardsStyle">
 #appUpdateModal .updateModalPanel{width:min(100%,420px);padding:22px 18px 16px}
 #appUpdateModal .updateVersionLine span:first-child,#appUpdateModal .updateVersionLine strong{padding:6px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
@@ -1254,7 +1282,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.43';
+const APP_VERSION='1.1.44';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
