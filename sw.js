@@ -1,5 +1,5 @@
-const APP_VERSION = '1.1.28';
-const CACHE_NAME = 'moy-zikr-pro-v83';
+const APP_VERSION = '1.1.29';
+const CACHE_NAME = 'moy-zikr-pro-v84';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -67,25 +67,42 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (request.mode === 'navigate') {
-    event.respondWith(caches.open(CACHE_NAME).then(async cache => {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match('./index.html');
+      try {
+        // Проверяем сеть при каждом открытии, но не запускаем новую версию
+        // без подтверждения: HTML обязан совпадать с активным Service Worker.
+        const network = await fetch(request, {cache:'no-store'});
+        if (network.ok) {
+          const html = await network.clone().text();
+          if (html.includes("const APP_VERSION='"+APP_VERSION+"';")) {
+            await cache.put('./index.html', network.clone());
+            return network;
+          }
+        }
+      } catch (error) {
+        // Нет сети: используем заведомо совместимую офлайн-копию.
+      }
       return cached || Response.error();
-    }));
+    })());
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then(cached => {
-      const network = fetch(request).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-        }
-        return response;
-      });
-      return cached || network.catch(() => Response.error());
-    })
-  );
+  // Ресурсы обновляем по сети; офлайн-копию используем лишь при сбое сети.
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
+    try {
+      const response = await fetch(request, {cache:'no-store'});
+      if (response.ok && response.type !== 'opaque' && !url.search) {
+        const copy = response.clone();
+        event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(()=>{}));
+      }
+      return response;
+    } catch (error) {
+      return cached || Response.error();
+    }
+  })());
 });
 
 
