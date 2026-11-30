@@ -1,9 +1,9 @@
-const CACHE_NAME = 'moy-zikr-pro-v38';
+const CACHE_NAME = 'moy-zikr-pro-v39';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icons/icon-192.png'
+  './icons/icon-192.png?v=21'
 ];
 
 // Установка новой версии и немедленная передача ей управления.
