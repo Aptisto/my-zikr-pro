@@ -700,17 +700,17 @@ body{padding-bottom:calc(148px + env(safe-area-inset-bottom)) !important}
 
 
 /* Final compact bottom navigation override — single source of truth */
-body{padding-bottom:calc(94px + env(safe-area-inset-bottom)) !important}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom)) !important}
 .bottom{
  position:fixed !important;
- left:10px !important;right:10px !important;bottom:8px !important;
+ left:10px !important;right:10px !important;bottom:0 !important;
  width:auto !important;max-width:none !important;
  height:calc(72px + env(safe-area-inset-bottom)) !important;
  min-height:calc(72px + env(safe-area-inset-bottom)) !important;
  box-sizing:border-box !important;
  padding:5px 7px calc(5px + env(safe-area-inset-bottom)) !important;
  border:1px solid var(--line) !important;border-radius:20px !important;
- display:flex !important;align-items:stretch !important;overflow:hidden !important;
+ display:block !important;overflow:hidden !important;
 }
 .bottomTabs{
  width:100% !important;height:100% !important;min-height:0 !important;
@@ -730,8 +730,8 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom)) !important}
 .bottomTabs button>span:last-child{display:block !important;max-width:100% !important;overflow:hidden !important;text-overflow:ellipsis !important;font-size:clamp(8px,2.25vw,10px) !important;line-height:1.15 !important}
 .toast{bottom:calc(88px + env(safe-area-inset-bottom)) !important}
 @media(min-width:650px){
- body{padding-bottom:104px !important}
- .bottom{left:50% !important;right:auto !important;bottom:10px !important;width:min(760px,calc(100% - 32px)) !important;transform:translateX(-50%) !important;height:72px !important;min-height:72px !important;padding:5px 7px !important}
+ body{padding-bottom:86px !important}
+ .bottom{left:50% !important;right:auto !important;bottom:0 !important;width:min(760px,calc(100% - 32px)) !important;transform:translateX(-50%) !important;height:72px !important;min-height:72px !important;padding:5px 7px !important}
 }
 @media(max-width:360px){
  .bottom{left:6px !important;right:6px !important;height:calc(68px + env(safe-area-inset-bottom)) !important;min-height:calc(68px + env(safe-area-inset-bottom)) !important}
@@ -842,7 +842,7 @@ body{padding-bottom:calc(94px + env(safe-area-inset-bottom)) !important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.1';
+const APP_VERSION='1.1.2';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
