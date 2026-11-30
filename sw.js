@@ -1,12 +1,9 @@
-const CACHE_NAME = 'moy-zikr-pro-v37';
+const CACHE_NAME = 'moy-zikr-pro-v38';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icon.svg',
-  './icons/icon-180.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-192.png'
 ];
 
 // Установка новой версии и немедленная передача ей управления.
@@ -77,8 +74,8 @@ self.addEventListener('push', event => {
   const title = payload.title || 'Мой Зикр Pro';
   const options = {
     body: payload.body || 'Время для поминания Аллаха.',
-    icon: './icon.svg',
-    badge: './icon.svg',
+    icon: './icons/icon-192.png',
+    badge: './icons/icon-192.png',
     tag: payload.tag || 'moy-zikr-pro-push',
     renotify: true,
     data: { url: payload.url || './' }
