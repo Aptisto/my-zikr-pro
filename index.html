@@ -29,8 +29,8 @@ window.__mzpStartupAt=Date.now();
 })();
 </script>
 <style>
-:root{color-scheme:light;--bg:#f3f6f4;--surface:#fff;--surface2:#eaf1ed;--ink:#17231e;--muted:#75817d;--line:#e1e9e4;--green:#087957;--green2:#10a879;--greenSoft:#e0f3ea;--red:#b84444;--shadow:0 8px 26px rgba(20,50,40,.055)}
-[data-theme=dark]{color-scheme:dark;--bg:#101916;--surface:#19231f;--surface2:#25332d;--ink:#edf5f0;--muted:#a1b0a8;--line:#304139;--green:#42c99a;--green2:#27b985;--greenSoft:#1c3b30;--red:#ff7777;--shadow:0 8px 26px rgba(0,0,0,.18)}
+:root{color-scheme:light;--bg:#f3f6f4;--surface:#fff;--surface2:#eaf1ed;--ink:#17231e;--muted:#75817d;--line:#e1e9e4;--green:#2879db;--green2:#4385d5;--greenSoft:#e8f2ff;--red:#b84444;--shadow:0 8px 26px rgba(20,50,40,.055)}
+[data-theme=dark]{color-scheme:dark;--bg:#101916;--surface:#19231f;--surface2:#25332d;--ink:#edf5f0;--muted:#a1b0a8;--line:#304139;--green:#8ebeff;--green2:#4385d5;--greenSoft:#20364c;--red:#ff7777;--shadow:0 8px 26px rgba(0,0,0,.18)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;touch-action:manipulation}body{touch-action:manipulation;margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-feature-settings:"cv11","ss01";padding-bottom:calc(88px + env(safe-area-inset-bottom));transition:background .2s,color .2s}
 button,input,select,textarea{font:inherit;touch-action:manipulation}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #53a8ff;outline-offset:2px}
 .hero{background:var(--surface);color:var(--ink);padding:18px 18px 16px;border-bottom:1px solid var(--line)}
@@ -175,8 +175,8 @@ input:focus, select:focus, textarea:focus {
 .adhkarSource{font-size:11px;color:var(--muted);margin-top:9px}
 
 /* Modern interface refresh — presentation only; storage and application logic remain unchanged */
-:root{--bg:#f4f6f4;--surface:#fff;--surface2:#eef2ef;--ink:#17231e;--muted:#78847d;--line:#e4eae6;--green:#176b4b;--green2:#25845e;--greenSoft:#e8f1eb;--shadow:0 12px 32px rgba(20,48,35,.055)}
-[data-theme=dark]{--bg:#0e1512;--surface:#17211c;--surface2:#202d26;--ink:#edf4ef;--muted:#9eada4;--line:#2b3b32;--green:#78bd96;--green2:#4c9c70;--greenSoft:#20392b;--shadow:0 12px 32px rgba(0,0,0,.22)}
+:root{--bg:#f4f6f4;--surface:#fff;--surface2:#eef2ef;--ink:#17231e;--muted:#78847d;--line:#e4eae6;--green:#2879db;--green2:#4385d5;--greenSoft:#e8f2ff;--shadow:0 12px 32px rgba(20,48,35,.055)}
+[data-theme=dark]{--bg:#0e1512;--surface:#17211c;--surface2:#202d26;--ink:#edf4ef;--muted:#9eada4;--line:#2b3b32;--green:#8ebeff;--green2:#4385d5;--greenSoft:#20364c;--shadow:0 12px 32px rgba(0,0,0,.22)}
 body{padding-bottom:calc(86px + env(safe-area-inset-bottom));letter-spacing:-.01em}
 .hero{padding:calc(14px + env(safe-area-inset-top)) 18px 14px;background:var(--bg);border:0}
 .hero .shell{max-width:920px}
@@ -198,13 +198,13 @@ h3{letter-spacing:-.25px}
 .name{font-size:16px;letter-spacing:-.2px}
 .btn{border-radius:13px;padding:11px 14px;font-size:13px}
 .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
-[data-theme=dark] .btn.primary{background:#397c57;border-color:#397c57;color:#fff}
+[data-theme=dark] .btn.primary{background:#2879db;border-color:#2879db;color:#fff}
 .btn.primary:disabled{background:var(--surface2);border-color:var(--line);color:var(--muted)}
 .btn.round{width:42px;height:42px}
 input,select,textarea{border-radius:13px;padding:12px;background:var(--surface)}
 .bigCounter{border-radius:24px;padding:22px 16px;background:var(--surface);box-shadow:var(--shadow)}
 .tapCircle{border:7px solid var(--greenSoft);background:var(--green);color:#fff;box-shadow:0 10px 24px rgba(23,107,75,.14)}
-[data-theme=dark] .tapCircle{background:#397c57;border-color:#294b38}
+[data-theme=dark] .tapCircle{background:#2879db;border-color:#20364c}
 .zikrCard.is-current{border:1.5px solid var(--green);background:var(--greenSoft)}
 .zikrCard.is-current .pill{background:var(--green);color:#fff}
 .zikrCard.is-current .bar i{background:var(--green)}
@@ -218,14 +218,14 @@ input,select,textarea{border-radius:13px;padding:12px;background:var(--surface)}
 .bottomTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;max-width:790px;margin:auto}
 .bottomTabs button{min-width:0;border:0;border-radius:11px;background:transparent;color:var(--muted);padding:6px 1px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px;font-weight:700;line-height:1.2}
 .bottomTabs button.active{color:var(--green);background:var(--greenSoft)}
-[data-theme=dark] .bottomTabs button.active{color:#9bd3b1}
+[data-theme=dark] .bottomTabs button.active{color:#8ebeff}
 .tabIcon{font-size:20px;line-height:1.2}
 #bottomAdd{display:none!important}
 .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
 .drawer{background:var(--surface)}
 .drawer .nav button{background:var(--surface);border-radius:14px}
 .drawer .nav button.active{background:var(--greenSoft);border-color:var(--green);color:var(--green)}
-[data-theme=dark] .drawer .nav button.active{color:#a7d8ba}
+[data-theme=dark] .drawer .nav button.active{color:#8ebeff}
 @media(min-width:760px){
  .hero .shell,.shell{max-width:1040px}
  .bottomTabs{gap:4px}
@@ -234,11 +234,11 @@ input,select,textarea{border-radius:13px;padding:12px;background:var(--surface)}
 }
 @media(prefers-reduced-motion:reduce){.page.active{animation:none}}
 
-.counterAdjust{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.counterAdjust .btn{width:100%;min-height:46px;font-size:16px;font-weight:800}.counterAdjust #plusOne{background:var(--green);border-color:var(--green);color:#fff}[data-theme=dark] .counterAdjust #plusOne{background:#397c57;border-color:#397c57;color:#fff}#resetTap{width:100%;min-height:40px}
+.counterAdjust{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.counterAdjust .btn{width:100%;min-height:46px;font-size:16px;font-weight:800}.counterAdjust #plusOne{background:var(--green);border-color:var(--green);color:#fff}[data-theme=dark] .counterAdjust #plusOne{background:#2879db;border-color:#2879db;color:#fff}#resetTap{width:100%;min-height:40px}
 
 .freeTasbihCard{padding:14px;border:0;background:transparent;box-shadow:none}.freeTasbihCounter{padding:30px 18px 22px;border-radius:26px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}.freeCounterLabel{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1.5px}.freeCounterDot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px var(--greenSoft)}.freeTasbihCounter .counterNum{font-size:clamp(64px,15vw,82px);margin:14px 0 5px;color:var(--ink);font-variant-numeric:tabular-nums}.freeTasbihCounter .tapCircle{margin:18px auto 22px;width:min(220px,62vw);height:min(220px,62vw);border:8px solid var(--greenSoft);background:var(--green);color:white;box-shadow:0 12px 28px rgba(23,107,75,.18);transition:transform .12s,filter .12s}.freeTasbihCounter .tapCircle:active{transform:scale(.96);filter:brightness(.94)}.resetTasbih{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;max-width:250px;min-height:46px;margin:0 auto;border:1px solid color-mix(in srgb,#c65a5a 22%,var(--line));border-radius:14px;background:color-mix(in srgb,#c65a5a 7%,var(--surface));color:#b65353;font-size:13px;font-weight:750;transition:background .15s,transform .15s}.resetTasbih:active{transform:scale(.98);background:color-mix(in srgb,#c65a5a 13%,var(--surface))}.resetIcon{font-size:19px;line-height:1;font-weight:500}.freeTasbihHint{text-align:center;max-width:330px;margin:14px auto 4px;line-height:1.6}[data-theme=dark] .resetTasbih{color:#e49a9a;border-color:#754444;background:#382727}
 
-.zikrControls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px;gap:8px;align-items:center;margin-top:12px}.zikrControls .btn{width:100%;min-height:44px;font-size:17px;font-weight:850;padding:8px}.zikrControls .zikrPlus{background:var(--green);border-color:var(--green);color:#fff}[data-theme=dark] .zikrControls .zikrPlus{background:#397c57;border-color:#397c57;color:#fff}.freeTasbihCounter{padding-bottom:26px}
+.zikrControls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px;gap:8px;align-items:center;margin-top:12px}.zikrControls .btn{width:100%;min-height:44px;font-size:17px;font-weight:850;padding:8px}.zikrControls .zikrPlus{background:var(--green);border-color:var(--green);color:#fff}[data-theme=dark] .zikrControls .zikrPlus{background:#2879db;border-color:#2879db;color:#fff}.freeTasbihCounter{padding-bottom:26px}
 .settingsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.settingsGrid>.card{margin:0;min-width:0}.settingsGrid input,.settingsGrid select{font-size:13px}@media(max-width:600px){.settingsGrid{grid-template-columns:1fr}}.freeTasbihCounter .resetTasbih{margin-top:24px}
 
 /* Стартовый экран загрузки */
@@ -254,12 +254,12 @@ input,select,textarea{border-radius:13px;padding:12px;background:var(--surface)}
 /* MY ZIKR PRO — unified soft iOS settings style */
 :root{
  --bg:#f5f5f5;--surface:#fff;--surface2:#f0f1f2;--ink:#111318;--muted:#92969b;
- --line:#e8e9eb;--green:#249b70;--green2:#36b985;--greenSoft:#e6f5ee;
+ --line:#e8e9eb;--green:#2879db;--green2:#4385d5;--greenSoft:#e8f2ff;
  --shadow:0 12px 30px rgba(20,25,30,.075);
 }
 [data-theme=dark]{
  --bg:#111416;--surface:#1b2024;--surface2:#252c31;--ink:#f3f5f6;--muted:#a1a8ae;
- --line:#30383e;--green:#55c99a;--green2:#38ad80;--greenSoft:#203b30;
+ --line:#30383e;--green:#8ebeff;--green2:#4385d5;--greenSoft:#20364c;
  --shadow:0 12px 30px rgba(0,0,0,.24);
 }
 html,body{background:var(--bg)}
@@ -391,11 +391,11 @@ footer{padding-bottom:26px}
 .miniAndroidPage{padding:9px 7px}.miniAndroidPage b{font-size:9px}.miniAndroidLine{height:6px;background:#dce4e8;border-radius:4px;margin-top:7px}.miniAndroidLine.short{width:65%}.miniAndroidTile{height:21px;border:1px solid #dfe5e9;border-radius:6px;margin-top:7px;background:white}
 .miniChromeNav{position:absolute;bottom:0;height:20px;left:0;right:0;background:#edf0f5;text-align:center;padding:5px;color:#58636e;font-size:9px}
 .miniChromeMenu{position:absolute;right:3px;top:24px;width:86px;padding:5px;background:#fff;border-radius:9px;box-shadow:0 3px 12px #0003;font-size:6px}
-.miniChromeMenu div{padding:8px 4px;border-bottom:1px solid #edf0f2}.miniChromeMenu .chosen{background:#e5f1ed;color:#167a60;font-weight:700;border-radius:5px}
+.miniChromeMenu div{padding:8px 4px;border-bottom:1px solid #edf0f2}.miniChromeMenu .chosen{background:#e8f2ff;color:#2879db;font-weight:700;border-radius:5px}
 .miniAndroidDim{position:absolute;inset:16px 0 0;background:#0005;display:grid;place-items:center;padding:6px}
 .miniInstallDialog{width:100%;padding:10px 6px 7px;background:#fff;border-radius:10px;text-align:center;font-size:7px;box-shadow:0 3px 10px #0002}
-.miniAndroidAppIcon{width:34px;height:34px;border-radius:10px;background:#42b89b;color:white;display:grid;place-items:center;font-size:22px;margin:0 auto 8px}
-.miniInstallDialog p{margin:5px 0 10px;color:#667085}.miniDialogActions{border-top:1px solid #e8ebee;padding-top:8px;color:#667085}.miniDialogActions strong{color:#16866c}
+.miniAndroidAppIcon{width:34px;height:34px;border-radius:10px;background:#4385d5;color:white;display:grid;place-items:center;font-size:22px;margin:0 auto 8px}
+.miniInstallDialog p{margin:5px 0 10px;color:#667085}.miniDialogActions{border-top:1px solid #e8ebee;padding-top:8px;color:#667085}.miniDialogActions strong{color:#2879db}
 .miniAndroidHome{position:absolute;inset:25px 0 0;text-align:center;padding-top:20px;font-size:8px;background:linear-gradient(#e9f1f5,#f7f8fa)}
 .miniAndroidHome .miniAndroidAppIcon{width:43px;height:43px;margin-bottom:8px}.miniAndroidDock{position:absolute;bottom:8px;left:8px;right:8px;border-radius:14px;background:#e3e9ee;padding:8px;color:#667085}
 @media(max-width:390px){.installAndroidSteps{grid-template-columns:1fr}}
@@ -1080,7 +1080,7 @@ body{
 #page-namaz .prayerConfigButton svg{flex:none}
 @media(max-width:350px){#page-namaz .prayerScheduleCard .prayer{min-height:106px;padding:23px 6px 12px}#page-namaz .prayerScheduleCard .prayerCardIcon{top:8px;right:8px;width:19px;height:19px}#page-namaz .prayerScheduleCard .prayerCardIcon svg{width:19px;height:19px}#page-namaz .prayerConfigTop{padding:13px 12px}#page-namaz .prayerConfigBody{padding:13px 12px}}
 .zikrRoundPill{background:var(--greenSoft);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 18%,var(--line));font-weight:800;letter-spacing:.1px}
-[data-theme=dark] .zikrRoundPill{color:#a7d8ba}
+[data-theme=dark] .zikrRoundPill{color:#8ebeff}
 
 /* Персональное приглашение */
 .shareInviteCard{display:flex;align-items:center;gap:12px;padding:13px 14px;margin:12px 0 15px}
@@ -1254,7 +1254,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.42';
+const APP_VERSION='1.1.43';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
