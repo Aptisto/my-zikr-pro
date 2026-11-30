@@ -382,6 +382,23 @@ footer{padding-bottom:26px}
 .installNumber{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;background:var(--green);color:white;font-size:13px;font-weight:800;flex:none}
 .installAndroidStep b{font-size:13px;line-height:1.35}.installAndroidStep p{margin:5px 0 0}.installAndroidStep .installUrl{font-size:10px}
 @media(max-width:390px){.installAndroidSteps{grid-template-columns:1fr}}
+
+/* Android installation miniatures, matching the iPhone guide */
+.installAndroidSteps{grid-template-columns:1fr 1fr;gap:14px}
+.miniAndroidPhone{background:#f8f9fc;color:#20242a;border-color:#263238}
+.miniAndroidStatus{height:16px;padding:5px 8px 0;font-weight:700;font-size:6px}
+.miniChromeBar{margin:4px 6px;padding:5px 6px;border-radius:12px;background:#e9edf3;color:#4c5664;font-size:6px}
+.miniAndroidPage{padding:9px 7px}.miniAndroidPage b{font-size:9px}.miniAndroidLine{height:6px;background:#dce4e8;border-radius:4px;margin-top:7px}.miniAndroidLine.short{width:65%}.miniAndroidTile{height:21px;border:1px solid #dfe5e9;border-radius:6px;margin-top:7px;background:white}
+.miniChromeNav{position:absolute;bottom:0;height:20px;left:0;right:0;background:#edf0f5;text-align:center;padding:5px;color:#58636e;font-size:9px}
+.miniChromeMenu{position:absolute;right:3px;top:24px;width:86px;padding:5px;background:#fff;border-radius:9px;box-shadow:0 3px 12px #0003;font-size:6px}
+.miniChromeMenu div{padding:8px 4px;border-bottom:1px solid #edf0f2}.miniChromeMenu .chosen{background:#e5f1ed;color:#167a60;font-weight:700;border-radius:5px}
+.miniAndroidDim{position:absolute;inset:16px 0 0;background:#0005;display:grid;place-items:center;padding:6px}
+.miniInstallDialog{width:100%;padding:10px 6px 7px;background:#fff;border-radius:10px;text-align:center;font-size:7px;box-shadow:0 3px 10px #0002}
+.miniAndroidAppIcon{width:34px;height:34px;border-radius:10px;background:#42b89b;color:white;display:grid;place-items:center;font-size:22px;margin:0 auto 8px}
+.miniInstallDialog p{margin:5px 0 10px;color:#667085}.miniDialogActions{border-top:1px solid #e8ebee;padding-top:8px;color:#667085}.miniDialogActions strong{color:#16866c}
+.miniAndroidHome{position:absolute;inset:25px 0 0;text-align:center;padding-top:20px;font-size:8px;background:linear-gradient(#e9f1f5,#f7f8fa)}
+.miniAndroidHome .miniAndroidAppIcon{width:43px;height:43px;margin-bottom:8px}.miniAndroidDock{position:absolute;bottom:8px;left:8px;right:8px;border-radius:14px;background:#e3e9ee;padding:8px;color:#667085}
+@media(max-width:390px){.installAndroidSteps{grid-template-columns:1fr}}
 /* Responsive layout hardening for iOS and narrow screens */
 *,*::before,*::after{box-sizing:border-box}
 html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}
@@ -951,7 +968,7 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 <button class="btn primary" id="supportSubmit" type="submit" style="width:100%">Отправить обращение</button>
 <button class="btn" id="supportCancel" type="button" style="width:100%">Отмена</button>
 </form>
-</div></details><details class="card mzpSettingsItem"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg></span><span class="mzpSettingCopy"><strong>УСТАНОВКА ПРИЛОЖЕНИЯ</strong><small>Инструкция для iPhone и Android</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody">
+</div></details><details class="card mzpSettingsItem"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg></span><span class="mzpSettingCopy"><strong>Установка приложения</strong><small>Инструкция для iPhone и Android</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody">
 
 <div class="installPlatformHead"><span class="installPlatformIcon"></span><div><b>iPhone и iPad</b><small>Установка через Safari</small></div></div>
 <p class="small">Добавь My Zikr Pro на экран «Домой» — тогда приложение будет открываться отдельно, как обычное приложение.</p>
@@ -965,11 +982,11 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 <div class="installAndroid">
  <div class="installPlatformHead"><span class="installPlatformIcon androidIcon">◈</span><div><b>Android</b><small>Установка через Google Chrome</small></div></div>
  <p class="small">На Android приложение можно добавить на главный экран. Для установки используй Google Chrome.</p>
- <div class="installAndroidSteps">
-  <div class="installAndroidStep"><span class="installNumber">1</span><div><b>Открой Google Chrome</b><p class="small">Перейди на страницу приложения:</p><a class="installUrl" href="https://aptisto.github.io/my-zikr-pro/" target="_blank" rel="noopener noreferrer">aptisto.github.io/my-zikr-pro/ ↗</a></div></div>
-  <div class="installAndroidStep"><span class="installNumber">2</span><div><b>Открой меню браузера</b><p class="small">Нажми на три точки ⋮ в правом верхнем углу Chrome.</p></div></div>
-  <div class="installAndroidStep"><span class="installNumber">3</span><div><b>Выбери установку</b><p class="small">Нажми «Установить приложение». Если такого пункта нет, выбери «Добавить на главный экран».</p></div></div>
-  <div class="installAndroidStep"><span class="installNumber">4</span><div><b>Подтверди действие</b><p class="small">Нажми «Установить» или «Добавить». Значок «Мой Зикр Pro» появится среди приложений или на главном экране.</p></div></div>
+ <div class="installSteps installAndroidSteps">
+  <div class="installStep"><div class="installVisual"><div class="miniPhone miniAndroidPhone"><div class="miniAndroidStatus">9:41　●●●</div><div class="miniChromeBar">⌕　aptisto.github.io</div><div class="miniAndroidPage"><b>Мой Зикр Pro</b><div class="miniAndroidLine"></div><div class="miniAndroidLine short"></div><div class="miniAndroidTile"></div><div class="miniAndroidTile"></div></div><div class="miniChromeNav">‹　　⌂　　▢　　⋮</div></div></div><div class="installCopy"><b>1. Открой Google Chrome</b><p class="small">Перейди на страницу приложения:</p><a class="installUrl" href="https://aptisto.github.io/my-zikr-pro/" target="_blank" rel="noopener noreferrer">aptisto.github.io/my-zikr-pro/ ↗</a></div></div>
+  <div class="installStep"><div class="installVisual"><div class="miniPhone miniAndroidPhone"><div class="miniAndroidStatus">9:41　●●●</div><div class="miniChromeBar">aptisto.github.io</div><div class="miniAndroidPage"><b>Мой Зикр Pro</b><div class="miniAndroidLine"></div></div><div class="miniChromeMenu"><div>Новая вкладка</div><div>История</div><div class="chosen">Установить приложение　↓</div><div>Настройки</div></div></div></div><div class="installCopy"><b>2. Открой меню Chrome</b><p class="small">Нажми на три точки ⋮ в правом верхнем углу браузера.</p></div></div>
+  <div class="installStep"><div class="installVisual"><div class="miniPhone miniAndroidPhone"><div class="miniAndroidStatus">9:41　●●●</div><div class="miniAndroidDim"><div class="miniInstallDialog"><div class="miniAndroidAppIcon">۞</div><b>Установить приложение?</b><p>Мой Зикр Pro</p><div class="miniDialogActions">Отмена　 <strong>Установить</strong></div></div></div></div></div><div class="installCopy"><b>3. Выбери «Установить приложение»</b><p class="small">Если такого пункта нет, выбери «Добавить на главный экран».</p></div></div>
+  <div class="installStep"><div class="installVisual"><div class="miniPhone miniAndroidPhone"><div class="miniAndroidStatus">9:41　●●●</div><div class="miniAndroidHome"><div class="miniAndroidAppIcon">۞</div><b>Мой Зикр Pro</b><div class="miniAndroidDock">●　●　●　●</div></div></div></div><div class="installCopy"><b>4. Готово</b><p class="small">Иконка «Мой Зикр Pro» появится на главном экране или в списке приложений.</p></div></div>
  </div>
  <p class="small installNote">Если Chrome предлагает только «Добавить на главный экран», используй этот пункт. Названия пунктов могут немного отличаться в зависимости от модели телефона и версии Android.</p>
 </div>
@@ -981,7 +998,7 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.17';
+const APP_VERSION='1.1.18';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
