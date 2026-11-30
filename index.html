@@ -951,6 +951,9 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 #appUpdateModal #appUpdateChanges .releaseChangeTitle{font-size:13px;line-height:1.35;font-weight:700;color:var(--ink)}
 #appUpdateModal #appUpdateChanges .releaseChangeDescription{font-size:12px;line-height:1.45;font-weight:400;color:var(--muted);overflow-wrap:anywhere}
 @media(max-width:350px){#appUpdateModal #appUpdateChanges .releaseChangeRow{padding:8px;gap:8px}#appUpdateModal #appUpdateChanges .releaseChangeIcon{width:32px;height:32px;flex-basis:32px}}
+
+#appUpdateModal #appUpdateChanges .releaseChangeIcon{box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0;align-self:center;line-height:0}
+#appUpdateModal #appUpdateChanges .releaseChangeIcon > svg{display:block;width:20px;height:20px;min-width:20px;max-width:20px;flex:none;margin:0;padding:0;transform:none;overflow:visible}
 </style></head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -1044,7 +1047,7 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.27';
+const APP_VERSION='1.1.28';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1681,18 +1684,21 @@ function snoozeAppUpdate(version){
 function renderReleaseChange(change){
  const description=String(typeof change==='object'&&change!==null?change.description||change.title||'':change);
  const categories=[
-  [/уведомлен|push|подписк/i,'Уведомления','<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>'],
-  [/зикр|азкар|тасбих/i,'Зикры и азкары','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v2m0 16v2"/>'],
-  [/намаз|расписани|таймер/i,'Расписание и время','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
-  [/адаптац|экран|устройств|iphone|android/i,'Адаптация интерфейса','<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'],
-  [/оформлен|дизайн|иконк|шрифт|цвет|интерфейс|карточк|отступ/i,'Оформление интерфейса','<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-4c-1-1 0-3 2-3h2a3 3 0 0 0 3-3c0-5-4-8-9-8Z"/><path d="M7 10h.01M10 6h.01M15 7h.01"/>'],
-  [/ошиб|стабиль|защит|безопас|надёж/i,'Надёжность и исправления','<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>'],
-  [/обновлен|верси|кэш|service worker|релиз|установк/i,'Система обновлений','<path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3"/>'],
-  [/поддержк|обращен/i,'Поддержка','<path d="M4 14v-3a8 8 0 0 1 16 0v3M4 12h3v6H4zM17 12h3v6h-3zM20 18c0 3-3 3-6 3"/>']
+ [/уведомлен|push|подписк/i,'Уведомления','<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>'],
+ [/зикр|азкар|тасбих/i,'Зикры и азкары','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v2m0 16v2"/>'],
+ [/намаз|расписани|таймер/i,'Расписание и время','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+ [/шрифт|типограф|текст|описани/i,'Типографика','<path d="M4 5h16M12 5v14M8 19h8M4 5v3M20 5v3"/>'],
+ [/адаптац|экран|устройств|iphone|android/i,'Адаптация интерфейса','<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/>'],
+ [/иконк|значк/i,'Иконки','<rect x="3" y="3" width="7" height="7" rx="1.5"/><circle cx="17.5" cy="6.5" r="3.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="m6.5 14 3.5 7H3z"/>'],
+ [/список|строк|списк/i,'Оформление списка','<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h.01M7 12h.01M7 16h.01M11 8h6M11 12h6M11 16h6"/>'],
+ [/оформлен|дизайн|цвет|интерфейс|карточк|отступ/i,'Оформление интерфейса','<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 9v12"/>'],
+ [/ошиб|стабиль|защит|безопас|надёж/i,'Надёжность и исправления','<path d="M12 3 20 6v6c0 4-3 7-8 9-5-2-8-5-8-9V6z"/><path d="m9 12 2 2 4-4"/>'],
+ [/обновлен|верси|кэш|service worker|релиз|установк/i,'Система обновлений','<path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3"/>'],
+ [/поддержк|обращен/i,'Поддержка','<path d="M4 14v-3a8 8 0 0 1 16 0v3M4 12h3v6H4zM17 12h3v6h-3zM20 18c0 3-3 3-6 3"/>']
  ];
  const category=categories.find(x=>x[0].test(description))||[null,'Улучшение приложения','<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>'];
  const detail=document.createElement('li');detail.className='releaseChangeRow';
- const icon=document.createElement('span');icon.className='releaseChangeIcon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+category[2]+'</svg>';
+ const icon=document.createElement('span');icon.className='releaseChangeIcon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+category[2]+'</svg>';
  const copy=document.createElement('div');copy.className='releaseChangeText';
  const title=document.createElement('strong');title.className='releaseChangeTitle';title.textContent=typeof change==='object'&&change?.title?String(change.title):category[1];
  const body=document.createElement('span');body.className='releaseChangeDescription';body.textContent=description;
