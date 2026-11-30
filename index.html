@@ -1064,43 +1064,6 @@ async function restoreAutomaticPushState(){
 function sendReminder(title,body){if('Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker?.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'./icon.svg',badge:'./icon.svg'})).catch(()=>{})}}
 $('resetCurrent').onclick=()=>{if(confirm('Обнулить все счётчики за текущий период? История прошлых периодов останется.')){db.items.forEach(x=>{x.counts=x.counts||{};x.counts[periodKey()]=0});syncDailyHistory();persist();toast('Текущий период обнулён')}};
 
-// Detect published HTML changes even when sw.js itself did not change.
-function comparableAppMarkup(root) {
-  const themeMeta = root.querySelector('meta[name="theme-color"]');
-  if (themeMeta) themeMeta.setAttribute('content', '__dynamic_theme__');
-  return root.innerHTML;
-}
-const initialAppMarkup = comparableAppMarkup(document.documentElement.cloneNode(true));
-let appUpdateReloadStarted = false;
-async function checkPublishedAppVersion() {
-  if (appUpdateReloadStarted || !navigator.onLine || document.visibilityState !== 'visible') return;
-  try {
-    const response = await fetch('./index.html?app_update_check=' + Date.now(), {
-      cache: 'no-store',
-      credentials: 'same-origin'
-    });
-    if (!response.ok) return;
-    const source = await response.text();
-    const remoteDocument = new DOMParser().parseFromString(source, 'text/html');
-    if (comparableAppMarkup(remoteDocument.documentElement) !== initialAppMarkup) {
-      const active = document.activeElement;
-      if (active && active.matches && active.matches('input, textarea, select, [contenteditable="true"]')) return;
-      appUpdateReloadStarted = true;
-      const status = document.getElementById('offlineStatus');
-      if (status) status.textContent = 'Новая версия загружена — обновляем приложение…';
-      setTimeout(() => location.reload(), 500);
-    }
-  } catch (_) {
-    // Keep the current app available while offline.
-  }
-}
-setInterval(checkPublishedAppVersion, 60000);
-window.addEventListener('focus', checkPublishedAppVersion);
-window.addEventListener('pageshow', checkPublishedAppVersion);
-window.addEventListener('online', checkPublishedAppVersion);
-window.addEventListener('focusout', checkPublishedAppVersion);
-document.addEventListener('visibilitychange', checkPublishedAppVersion);
-
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   let refreshingForUpdate = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
