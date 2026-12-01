@@ -2508,7 +2508,7 @@ function openAppUpdateModal(release){
  pendingAppRelease=release;
  $('appUpdateFrom').textContent=release.fromVersion||release.previousVersion||'Предыдущая';
  $('appUpdateTo').textContent=release.version||'Новая';
- const releases=Array.isArray(release.releases)?release.releases:[];
+ const releases=release.showChanges===false?[]:(Array.isArray(release.releases)?release.releases:[]);
  $('appUpdateTitle').textContent=releases.length>1?'Накопились обновления':(release.title||'Доступно новое обновление');
  $('appUpdateDescription').textContent=releases.length>1?'С момента последней установки вышло обновлений: '+releases.length+'. Просмотри список изменений ниже.':'В новой версии:';
  const list=$('appUpdateChanges');list.replaceChildren();
@@ -2523,7 +2523,7 @@ function openAppUpdateModal(release){
    item.appendChild(details);list.appendChild(item);
   });
  }else{
-  (Array.isArray(release.changes)?release.changes:[]).forEach(change=>list.appendChild(renderReleaseChange(change)));
+  (release.showChanges===false?[]:(Array.isArray(release.changes)?release.changes:[])).forEach(change=>list.appendChild(renderReleaseChange(change)));
  }
  if(!list.children.length){const item=document.createElement('li');item.textContent='Улучшения стабильности и работы приложения';list.appendChild(item)}
  const modal=$('appUpdateModal');modal.classList.add('visible');modal.setAttribute('aria-hidden','false');list.scrollTop=0;$('appUpdateNow').focus({preventScroll:true});
@@ -2640,7 +2640,7 @@ async function showWaitingAppUpdate(registration){
   const historyResponse=await fetch('./release-history.json?'+Date.now(),{cache:'no-store'});
   const history=historyResponse.ok?await historyResponse.json():{releases:[]};
   const installedVersion=getInstalledAppVersion();
-  const all=Array.isArray(history.releases)?history.releases:[];
+  const all=Array.isArray(history.releases)?history.releases.filter(entry=>entry.visibility!=='internal'):[];
   release.fromVersion=installedVersion;
   release.releases=all.filter(entry=>compareAppVersions(entry.version,installedVersion)>0&&compareAppVersions(entry.version,release.version)<=0).sort((a,b)=>compareAppVersions(b.version,a.version));
   if(!release.releases.length)release.releases=[{version:release.version,date:release.date||'2026-11-30',title:release.title,changes:release.changes||[]}];
