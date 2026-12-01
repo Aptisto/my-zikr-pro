@@ -1564,7 +1564,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.03';
+const APP_VERSION='1.2.04';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2879,17 +2879,6 @@ function reportAppUpdateFailure(){
  const status=$('offlineStatus');
  if(status)status.textContent='Не удалось установить обновление. Проверь интернет и повтори попытку.';
 }
-async function loadAdminInternalReleaseHistory(){
- if(!cloudClient)return [];
- try{
-  const {data,error}=await cloudClient.rpc('admin_get_internal_release_history');
-  if(error)throw error;
-  return Array.isArray(data)?data:[];
- }catch(error){
-  if(!/admin_access_denied/i.test(error?.message||''))console.warn('Internal release history is unavailable:',error);
-  return [];
- }
-}
 async function showWaitingAppUpdate(registration){
  const worker=registration?.waiting||registration?.active;
  if(!worker||!navigator.onLine||updateModalInFlight)return;
@@ -2903,8 +2892,7 @@ async function showWaitingAppUpdate(registration){
   const history=historyResponse.ok?await historyResponse.json():{releases:[]};
   const installedVersion=getInstalledAppVersion();
   const publicReleases=Array.isArray(history.releases)?history.releases.filter(entry=>entry.visibility!=='internal'):[];
-  const internalReleases=await loadAdminInternalReleaseHistory();
-  const all=[...publicReleases,...internalReleases];
+  const all=publicReleases;
   release.fromVersion=installedVersion;
   release.releases=all.filter(entry=>compareAppVersions(entry.version,installedVersion)>0&&compareAppVersions(entry.version,release.version)<=0).sort((a,b)=>compareAppVersions(b.version,a.version));
   if(!release.releases.length&&release.visibility!=='internal')release.releases=[{version:release.version,date:release.date||'2026-11-30',title:release.title,changes:release.changes||[]}];
