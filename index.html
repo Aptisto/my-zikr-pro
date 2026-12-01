@@ -1221,6 +1221,7 @@ body{
 
 /* v1.1.82 — compact expandable administration section, matching AZKAR settings. */
 #page-settings .adminPanelAccordion{overflow:hidden;border-color:color-mix(in srgb,var(--green) 24%,var(--line))}
+#page-settings .adminPanelAccordion[hidden]{display:none!important}
 #page-settings .adminPanelAccordion>summary{min-height:74px}
 #page-settings .adminPanelAccordion .mzpSettingsBody{display:grid;gap:12px}
 #page-settings .adminPanelBrandHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
@@ -1386,7 +1387,6 @@ body{
 </section>
 <section id="page-settings" class="page">
 <h2>Настройки приложения</h2>
-<details class="card mzpSettingsItem adminPanelAccordion adminPanelPlaceholder" id="adminPanelPlaceholder" aria-busy="true"><summary><span class="mzpSettingIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 8h8M8 12h5M8 16h8"/></svg></span><span class="mzpSettingCopy"><strong>Администрирование</strong><small>Проверка прав доступа…</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary></details>
 <details class="card mzpSettingsItem adminPanelAccordion" id="adminPanelCard" hidden>
  <summary><span class="mzpSettingIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 8h8M8 12h5M8 16h8"/></svg></span><span class="mzpSettingCopy"><strong>Администрирование</strong><small id="adminRoleLabel">Проверка прав…</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary>
  <div class="mzpSettingsBody">
@@ -1515,7 +1515,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.94';
+const APP_VERSION='1.1.95';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1965,23 +1965,25 @@ $('shareInviteAction')?.addEventListener('click',async()=>{
 const adminRoleNames={owner:'Владелец',co_owner:'Совладелец',chief_admin:'Главный администратор',editor:'Редактор',support:'Поддержка',analyst:'Аналитик'};
 let adminDashboardData=null;
 async function refreshAdminPanelAccess(){
- const card=$('adminPanelCard'),placeholder=$('adminPanelPlaceholder');if(!card)return;
- if(!cloudClient){if(placeholder)placeholder.querySelector('small').textContent='Подключение к облаку…';return}
- const alreadyAuthorized=!!adminDashboardData;
- if(!alreadyAuthorized){card.hidden=true;if(placeholder){placeholder.hidden=false;placeholder.setAttribute('aria-busy','true')}}
+ const card=$('adminPanelCard');if(!card)return;
+ if(!cloudClient){card.hidden=true;adminDashboardData=null;return}
+ card.hidden=true;
  try{
   const {data:userResult,error:userError}=await cloudClient.auth.getUser();if(userError)throw userError;
-  if(!userResult.user||userResult.user.is_anonymous){card.hidden=true;if(placeholder)placeholder.hidden=true;adminDashboardData=null;return}
+  const user=userResult.user;
+  if(!user||user.is_anonymous){adminDashboardData=null;return}
   const {data,error}=await cloudClient.rpc('admin_get_dashboard');
-  if(error){
-   if(/admin_access_denied/i.test(error.message||'')){card.hidden=true;if(placeholder)placeholder.hidden=true;adminDashboardData=null}
-   else{console.warn('Admin access check failed:',error);if(!alreadyAuthorized&&placeholder)placeholder.querySelector('small').textContent='Не удалось проверить доступ'}
-   return
-  }
-  adminDashboardData=data;card.hidden=false;if(placeholder)placeholder.hidden=true;renderAdminDashboard();loadAdminContent();
+  if(error)throw error;
+  const allowedRoles=['owner','co_owner','chief_admin','editor','support','analyst'];
+  if(!data||!allowedRoles.includes(data.role)){adminDashboardData=null;card.hidden=true;return}
+  adminDashboardData=data;
+  renderAdminDashboard();
+  card.hidden=false;
+  loadAdminContent();
  }catch(error){
-  console.warn('Admin panel access check failed:',error);
-  if(!alreadyAuthorized&&placeholder)placeholder.querySelector('small').textContent='Проверка доступа временно недоступна';
+  adminDashboardData=null;
+  card.hidden=true;
+  if(!/admin_access_denied/i.test(error?.message||''))console.warn('Admin panel access check failed:',error);
  }
 }
 function renderAdminDashboard(){
