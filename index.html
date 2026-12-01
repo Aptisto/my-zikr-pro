@@ -1232,6 +1232,7 @@ body{
 <main class="shell">
 <section id="page-home" class="page">
 <div class="sectionHead"><h2>Мои зикры</h2><button class="btn primary" id="addBtn">＋ Добавить</button></div>
+<section class="dailyAyah" aria-label="Аят дня"><div class="dailyAyahLabel">АЯТ</div><p class="dailyAyahText">«Поминайте Меня, и Я буду помнить о вас. Благодарите Меня и не будьте неблагодарны Мне».</p><span class="dailyAyahSource">Коран · сура «Аль-Бакара», аят 152</span></section>
 
 <div class="card hidden" id="addForm"><h3>Новый зикр</h3>
 <label for="fName">Название</label><input id="fName" placeholder="Например, Субханаллах">
@@ -1348,7 +1349,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.69';
+const APP_VERSION='1.1.70';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
