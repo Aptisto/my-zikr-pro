@@ -1,5 +1,5 @@
-const APP_VERSION = '1.1.67';
-const CACHE_NAME = 'moy-zikr-pro-v121';
+const APP_VERSION = '1.1.68';
+const CACHE_NAME = 'moy-zikr-pro-v122';
 const CORE_ASSETS = [
   './',
   './index.html',
