@@ -1,5 +1,5 @@
-const APP_VERSION = '1.2.04';
-const CACHE_NAME = 'moy-zikr-pro-v158';
+const APP_VERSION = '1.2.05';
+const CACHE_NAME = 'moy-zikr-pro-v159';
 const CONSENT_DB = 'mzp-update-control';
 const CORE_ASSETS = ['./','./index.html','./release-history.json','./release.json'];
 function readApprovedVersion(){return new Promise(resolve=>{if(!self.indexedDB){resolve(null);return;}const r=indexedDB.open(CONSENT_DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('meta'))r.result.createObjectStore('meta');};r.onerror=()=>resolve(null);r.onsuccess=()=>{const db=r.result;try{const q=db.transaction('meta','readonly').objectStore('meta').get('approvedVersion');q.onsuccess=()=>{resolve(q.result||null);db.close();};q.onerror=()=>{resolve(null);db.close();};}catch(_){db.close();resolve(null);}};});}
