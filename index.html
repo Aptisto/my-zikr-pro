@@ -1308,6 +1308,7 @@ body{
 #page-settings .adminPanelActions .btn{min-height:38px;padding:8px 12px;font-size:12px}
 #page-settings .adminModuleGrid{display:grid;grid-template-columns:1fr;gap:6px}
 #page-settings .adminModuleTile{min-height:58px;display:grid;grid-template-columns:34px minmax(0,1fr) 16px;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:13px;background:var(--surface2);color:var(--ink);text-align:left;box-shadow:none}
+#page-settings .adminModuleTile[hidden]{display:none!important}
 #page-settings .adminModuleTile.active{border-color:color-mix(in srgb,var(--green) 48%,var(--line));background:var(--greenSoft)}
 #page-settings .adminModuleTile>span:nth-child(2){display:grid;gap:2px;min-width:0}
 #page-settings .adminModuleIcon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:var(--greenSoft);color:var(--green);font-size:17px}
@@ -1393,7 +1394,7 @@ body{
   <nav class="adminModuleGrid" id="adminModuleNav" aria-label="Разделы панели администратора">
    <button class="adminModuleTile active" type="button" data-admin-view="overview"><span class="adminModuleIcon">◫</span><span><strong>Обзор</strong><small>Статистика и состояние</small></span><span class="adminModuleArrow">›</span></button>
    <button class="adminModuleTile" type="button" data-admin-view="team"><span class="adminModuleIcon">♙</span><span><strong>Команда</strong><small>Участники и роли</small></span><span class="adminModuleArrow">›</span></button>
-   <button class="adminModuleTile" type="button" data-admin-view="content"><span class="adminModuleIcon">▤</span><span><strong>Контент</strong><small>Управление азкарами</small></span><span class="adminModuleArrow">›</span></button>
+   <button class="adminModuleTile" id="adminContentNav" type="button" data-admin-view="content"><span class="adminModuleIcon">▤</span><span><strong>Контент</strong><small>Управление азкарами</small></span><span class="adminModuleArrow">›</span></button>
    <button class="adminModuleTile" type="button" data-admin-view="audit"><span class="adminModuleIcon">◷</span><span><strong>Журнал действий</strong><small>История изменений</small></span><span class="adminModuleArrow">›</span></button>
    <button class="adminModuleTile" type="button" data-admin-view="access" id="adminAccessNav"><span class="adminModuleIcon">＋</span><span><strong>Права доступа</strong><small>Назначение ролей</small></span><span class="adminModuleArrow">›</span></button>
   </nav>
@@ -1980,6 +1981,7 @@ function renderAdminDashboard(){
  const canManage=['owner','co_owner'].includes(data.role);
  $('adminAccessNav').hidden=!canManage;
  $('adminAddMemberBox').hidden=!canManage;
+ $('adminContentNav').hidden=!['owner','co_owner','chief_admin','editor'].includes(data.role);
  $('adminMemberRole').querySelector('option[value="co_owner"]').hidden=data.role!=='owner';
  const members=Array.isArray(data.members)?data.members:[];
  $('adminMembersList').innerHTML=members.length?members.map(member=>{
@@ -2323,7 +2325,7 @@ let adminContentRows=[];
 async function loadAdminContent(){
  const section=$('adminContentSection');if(!section||!adminDashboardData)return;
  if(!['owner','co_owner','chief_admin','editor'].includes(adminDashboardData.role)){section.hidden=true;return}
- section.hidden=false;$('adminContentStatus').textContent='Загружаем каталог…';
+ $('adminContentStatus').textContent='Загружаем каталог…';
  try{
   const {data,error}=await cloudClient.rpc('admin_get_content');if(error)throw error;
   adminContentRows=Array.isArray(data)?data:[];
