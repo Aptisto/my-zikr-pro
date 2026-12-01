@@ -1366,6 +1366,31 @@ body{
 #page-settings .adminContentEditor{background:var(--card);border-color:var(--line)}
 #page-settings .adminContentRow{background:var(--card);border-color:var(--line)}
 @media(min-width:560px){#page-settings .adminModuleGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Admin analytics */
+#page-settings .adminAnalytics{display:grid;gap:10px;margin-top:12px}
+#page-settings .adminAnalyticsHeader{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#page-settings .adminAnalyticsHeader>strong{font-size:13px}
+#page-settings .adminPeriodSwitch{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+#page-settings .adminPeriodSwitch button{padding:6px 9px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-size:11px}
+#page-settings .adminPeriodSwitch button.active{background:var(--greenSoft);color:var(--green);font-weight:750}
+#page-settings .adminAnalyticsGrid{display:grid;grid-template-columns:1fr;gap:8px;min-width:0}
+#page-settings .adminChartCard{min-width:0;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+#page-settings .adminChartCard>strong{font-size:12px}
+#page-settings .adminChartTitle{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#page-settings .adminChartTitle strong{font-size:12px}
+#page-settings .adminChartTitle small{font-size:10px;color:var(--muted);white-space:nowrap}
+#page-settings .adminBarChart{display:flex;align-items:stretch;gap:4px;height:118px;margin-top:10px;overflow-x:auto;overflow-y:hidden}
+#page-settings .adminBarColumn{display:flex;flex:1 0 0;min-width:0;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+#page-settings .adminBarValue{height:12px;font-size:9px;color:var(--muted);white-space:nowrap}
+#page-settings .adminBarTrack{display:flex;align-items:flex-end;justify-content:center;width:100%;height:78px;border-radius:5px 5px 2px 2px;background:var(--surface2);overflow:hidden}
+#page-settings .adminBarTrack i{display:block;width:min(70%,18px);min-height:2px;border-radius:5px 5px 0 0;background:var(--green)}
+#page-settings .adminBarColumn small{font-size:8px;color:var(--muted);white-space:nowrap}
+#page-settings .adminSupportStats,#page-settings .adminHealthStats{display:grid;gap:8px;margin-top:10px}
+#page-settings .adminSupportStats>div,#page-settings .adminHealthStats>div{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px}
+#page-settings .adminSupportStats span,#page-settings .adminHealthStats span{color:var(--muted)}
+#page-settings .adminSupportStats b,#page-settings .adminHealthStats b{font-size:13px}
+@media(min-width:560px){#page-settings .adminAnalyticsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -1453,6 +1478,17 @@ body{
    <section class="adminViewPanel active" data-admin-panel="overview">
     <div class="small" id="adminDashboardStatus" role="status">Загружаем административные данные…</div>
     <div class="grid2" id="adminStatsGrid"></div>
+    <div class="adminAnalytics">
+     <div class="adminAnalyticsHeader"><strong>Динамика приложения</strong><div class="adminPeriodSwitch" role="group" aria-label="Период аналитики"><button type="button" class="active" data-admin-period="7">7 дней</button><button type="button" data-admin-period="30">30 дней</button></div></div>
+     <div class="adminAnalyticsGrid">
+      <section class="adminChartCard"><div class="adminChartTitle"><strong>Новые пользователи</strong><small id="adminSignupTotal">За 7 дней</small></div><div id="adminSignupChart" class="adminBarChart" aria-label="Регистрации пользователей по дням"></div></section>
+      <section class="adminChartCard"><div class="adminChartTitle"><strong>Активность сообщества</strong><small id="adminActivityTotal">За 7 дней</small></div><div id="adminActivityChart" class="adminBarChart" aria-label="Активность пользователей по дням"></div></section>
+     </div>
+     <div class="adminAnalyticsGrid adminSecondaryStats">
+      <section class="adminChartCard"><strong>Обращения пользователей</strong><div class="adminSupportStats" id="adminSupportStats"></div></section>
+      <section class="adminChartCard"><strong>Состояние приложения</strong><div class="adminHealthStats" id="adminHealthStats"></div></section>
+     </div>
+    </div>
    </section>
    <section class="adminViewPanel" data-admin-panel="team" hidden>
     <h3>Команда AZKAR</h3><div id="adminMembersList" class="small">Загрузка списка…</div>
@@ -2036,13 +2072,58 @@ async function refreshAdminPanelAccess(){
   if(!/admin_access_denied/i.test(error?.message||''))console.warn('Admin panel access check failed:',error);
  }
 }
+let adminAnalyticsPeriod=7;
+function adminFormatCount(value){return Number(value||0).toLocaleString('ru-RU')}
+function renderAdminMiniChart(targetId,rows,valueKey,periodLabel,totalId){
+ const target=$(targetId);if(!target)return;
+ const values=rows.map(row=>Number(row[valueKey]||0)),max=Math.max(1,...values);
+ target.innerHTML=rows.map((row,index)=>{
+  const value=values[index],height=value?Math.max(5,Math.round(value/max*100)):2;
+  const date=new Date(row.day+'T12:00:00');
+  const label=date.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
+  return '<div class="adminBarColumn" title="'+esc(label+': '+adminFormatCount(value))+'"><div class="adminBarValue">'+(value?adminFormatCount(value):'')+'</div><div class="adminBarTrack"><i style="height:'+height+'%"></i></div><small>'+label+'</small></div>';
+ }).join('');
+ const total=values.reduce((sum,value)=>sum+value,0);
+ if($(totalId))$(totalId).textContent=periodLabel+' · '+adminFormatCount(total);
+}
+function renderAdminAnalytics(){
+ if(!adminDashboardData)return;
+ const days=adminAnalyticsPeriod;
+ const signups=(Array.isArray(adminDashboardData.daily_signups)?adminDashboardData.daily_signups:[]).slice(-days);
+ const activity=(Array.isArray(adminDashboardData.daily_activity)?adminDashboardData.daily_activity:[]).slice(-days);
+ const label='За '+days+' дней';
+ renderAdminMiniChart('adminSignupChart',signups,'count',label,'adminSignupTotal');
+ renderAdminMiniChart('adminActivityChart',activity.map(row=>({...row,amount:Number(row.zikr_repeats||0)+Number(row.azkars_completed||0)})),'amount',label,'adminActivityTotal');
+ const stats=adminDashboardData.stats||{};
+ $('adminSupportStats').innerHTML=[
+  ['Новые',stats.support_new],['В работе',stats.support_progress],['Решённые',stats.support_resolved]
+ ].map(([label,value])=>'<div><span>'+label+'</span><b>'+adminFormatCount(value)+'</b></div>').join('');
+ $('adminHealthStats').innerHTML=[
+  ['Активные push-подписки',stats.active_push],['Опубликовано азкаров',stats.published_content],['Черновики',stats.draft_content]
+ ].map(([label,value])=>'<div><span>'+label+'</span><b>'+adminFormatCount(value)+'</b></div>').join('');
+}
+document.querySelectorAll('[data-admin-period]').forEach(button=>button.addEventListener('click',()=>{
+ adminAnalyticsPeriod=Number(button.getAttribute('data-admin-period'))===30?30:7;
+ document.querySelectorAll('[data-admin-period]').forEach(item=>item.classList.toggle('active',item===button));
+ renderAdminAnalytics();
+}));
 function renderAdminDashboard(){
  if(!adminDashboardData)return;
  const data=adminDashboardData,stats=data.stats||{};
  $('adminRoleLabel').textContent='Текущая роль: '+(adminRoleNames[data.role]||data.role);
- $('adminDashboardStatus').textContent='Данные загружены с сервера. Права подтверждены.';
- const statItems=[['Пользователи',stats.users],['С подтверждённой почтой',stats.confirmed_users],['Администраторы',stats.admin_count],['Открытые обращения',stats.support_open],['Реферальные переходы',stats.referrals]];
- $('adminStatsGrid').innerHTML=statItems.map(([label,value])=>'<div class="metric"><b>'+Number(value||0).toLocaleString('ru-RU')+'</b><span>'+label+'</span></div>').join('');
+ $('adminDashboardStatus').textContent='Данные загружены с сервера · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+ const statItems=[
+  ['Всего пользователей',stats.users],
+  ['Новые сегодня',stats.new_users_today],
+  ['Новые за 7 дней',stats.new_users_7d],
+  ['Активные за 7 дней',stats.active_users_7d],
+  ['Повторения зикров · 7 дней',stats.zikr_repeats_7d],
+  ['Завершённые азкары · 7 дней',stats.azkar_completed_7d],
+  ['Активные push-подписки',stats.active_push],
+  ['Переходы по приглашениям',stats.referrals]
+ ];
+ $('adminStatsGrid').innerHTML=statItems.map(([label,value])=>'<div class="metric"><b>'+adminFormatCount(value)+'</b><span>'+label+'</span></div>').join('');
+ renderAdminAnalytics();
  const canManage=['owner','co_owner'].includes(data.role);
  $('adminAccessNav').hidden=!canManage;
  $('adminAddMemberBox').hidden=!canManage;
