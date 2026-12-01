@@ -1088,7 +1088,7 @@ body{
 
 /* Персональное приглашение */
 .shareInviteCard{display:flex;align-items:center;gap:12px;padding:13px 14px;margin:12px 0 15px}
-.communityTodayLabel{margin:5px 2px 12px;text-align:center;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.1px;line-height:1.35}
+.communityTodayLabel{margin:2px 2px 5px;text-align:left;color:var(--muted);font-size:9px;font-weight:400;letter-spacing:0;line-height:1.3}
 .dailyAyah{margin:0 0 12px;padding:10px 13px 9px;border:1px solid color-mix(in srgb,var(--green) 25%,var(--line));border-radius:16px;background:var(--greenSoft)}.dailyAyahLabel{display:inline-flex;margin:0 0 4px;padding:3px 7px;border-radius:20px;background:color-mix(in srgb,var(--green) 12%,transparent);color:var(--green);font-size:9px;font-weight:800;letter-spacing:.5px}.dailyAyahText{margin:0;color:var(--ink);font-size:14px;font-weight:600;line-height:1.42;letter-spacing:-.1px}.dailyAyahSource{display:block;margin-top:5px;color:var(--green);font-size:10px;font-weight:700;line-height:1.3}
 .shareInviteCard .shareInviteCopy{flex:1;min-width:0}
 .shareInviteCard strong{display:block;font-size:14px}
@@ -1244,10 +1244,10 @@ body{
 
 </section>
 <section id="page-adhkar" class="page active">
+<div class="communityTodayLabel">Общая статистика пользователей сегодня</div>
 <div class="metrics"><div class="metric"><b id="totalMetric">—</b><span>Зикров сегодня</span></div><div class="metric"><b id="zikrMetric">—</b><span>Азкары сегодня</span></div><div class="metric"><b id="streakMetric">—</b><span>Участников</span></div><button id="statsExpandButton" class="metric statsExpandButton" type="button" aria-expanded="false" aria-controls="statsExpandPanel" aria-label="Раскрыть статистику за всё время"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-8M10 20V5M16 20v-9M22 20V8"/></svg><strong>Статистика</strong><small>За всё время</small></button></div>
 
 
-<div class="communityTodayLabel">Общая статистика пользователей сегодня</div>
 <div class="statsExpandPanel" id="statsExpandPanel" aria-hidden="true"><div class="statsExpandClip"><section class="statsExpandCard" aria-label="Статистика за всё время"><h3>Статистика за всё время</h3><div class="statsExpandSection">Сообщество <span>Всего / сегодня</span></div>
 <div class="statsExpandRow"><div class="statsExpandNumbers"><span>Повторений зикров</span><strong id="globalZikrTotal">—</strong></div><div class="statsExpandGauge"><i id="globalZikrGauge"></i></div><small id="globalZikrToday">Сегодня: —</small></div>
 <div class="statsExpandRow"><div class="statsExpandNumbers"><span>Прочитанных азкаров</span><strong id="globalAzkarTotal">—</strong></div><div class="statsExpandGauge"><i id="globalAzkarGauge"></i></div><small id="globalAzkarToday">Сегодня: —</small></div>
@@ -1348,7 +1348,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.65';
+const APP_VERSION='1.1.66';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
