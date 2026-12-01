@@ -1349,7 +1349,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.73';
+const APP_VERSION='1.1.74';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2415,24 +2415,31 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           checkAppRelease(registration);
         }
       };
-      checkAppUpdate();
+      // Сначала подключаем обработчики установки, и только потом запускаем проверку.
+      // registration.update() может обнаружить новую версию ещё до завершения регистрации
+      // обработчика updatefound — поэтому также проверяем уже существующий installing.
+      const watchInstallingWorker = installing => {
+        if(!installing)return;
+        const onStateChange = () => {
+          if(installing.state==='installed'){
+            $('offlineStatus').textContent='Доступно обновление приложения';
+            if(registration.waiting)showWaitingAppUpdate(registration);
+          }
+        };
+        installing.addEventListener('statechange',onStateChange);
+        onStateChange();
+      };
+      registration.addEventListener('updatefound',()=>{
+        watchInstallingWorker(registration.installing);
+      });
+      if(registration.installing)watchInstallingWorker(registration.installing);
+      if(registration.waiting&&navigator.serviceWorker.controller)showWaitingAppUpdate(registration);
       window.addEventListener('focus', checkAppUpdate);
       window.addEventListener('pageshow', checkAppUpdate);
       window.addEventListener('online', checkAppUpdate);
       document.addEventListener('visibilitychange', checkAppUpdate);
-      // Проверка раз в минуту для открытого приложения.
       setInterval(checkAppUpdate, 30000);
-      if(registration.waiting&&navigator.serviceWorker.controller)showWaitingAppUpdate(registration);
-      registration.addEventListener('updatefound',()=>{
-        const installing=registration.installing;
-        if(!installing)return;
-        installing.addEventListener('statechange',()=>{
-          if(installing.state==='installed'&&navigator.serviceWorker.controller){
-            $('offlineStatus').textContent='Доступно обновление приложения';
-            showWaitingAppUpdate(registration);
-          }
-        });
-      });
+      checkAppUpdate();
     })
     .catch(() => $('offlineStatus').textContent = 'Не удалось включить офлайн-режим и автообновление');
 }
