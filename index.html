@@ -1515,7 +1515,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.92';
+const APP_VERSION='1.1.93';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2967,12 +2967,25 @@ supportForm?.addEventListener('submit',async event=>{
   if(item){item.open=false;grid.appendChild(item);byTitle.delete(title);}
  });
  byTitle.forEach(item=>grid.appendChild(item));
+ const settings=document.getElementById('page-settings');
+ if(settings){
+  settings.querySelectorAll('details').forEach(panel=>{
+   panel.addEventListener('toggle',()=>{
+    if(!panel.open||panel.hidden)return;
+    window.setTimeout(()=>{
+     if(!panel.open||panel.hidden||!settings.classList.contains('active'))return;
+     panel.scrollIntoView({behavior:'smooth',block:'start'});
+    },120);
+   });
+  });
+ }
 })();
 </script>
 <style>
 /* Компактные карточки настроек в общей визуальной системе AZKAR. */
 #page-settings .settingsGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}
 #page-settings .settingsGrid>.mzpSettingsItem{margin:0;min-width:0;border-radius:17px;overflow:hidden}
+#page-settings details{scroll-margin-top:14px}
 #page-settings .settingsGrid>.mzpSettingsItem>summary{min-height:72px;padding:12px 14px;gap:12px}
 #page-settings .settingsGrid>.mzpSettingsItem .mzpSettingIcon{width:44px;height:44px;flex-basis:44px;border-radius:13px;background:var(--greenSoft);color:var(--green)}
 #page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy strong{font-size:15px;letter-spacing:-.2px}
