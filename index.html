@@ -1349,7 +1349,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.75';
+const APP_VERSION='1.1.76';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2305,26 +2305,37 @@ function isNewerAppRelease(version){
  }
  return false;
 }
-function waitForAppUpdateWorker(registration,timeout=20000){
+function waitForAppUpdateWorker(registration,timeout=90000){
  if(registration?.waiting)return Promise.resolve(registration.waiting);
  return new Promise(resolve=>{
   let settled=false;
+  let installTimer=null;
   const finish=worker=>{
    if(settled)return;
    settled=true;
    clearTimeout(timer);
+   if(installTimer)clearTimeout(installTimer);
    registration.removeEventListener('updatefound',onUpdateFound);
-   resolve(worker||registration.waiting||null);
+   resolve(worker||null);
+  };
+  const inspect=worker=>{
+   if(!worker||settled)return;
+   if(registration.waiting){finish(registration.waiting);return;}
+   if(worker.state==='redundant'){finish(null);return;}
+   // 'installed' can fire just before registration.waiting becomes observable.
+   // Keep listening instead of resolving null and losing the update notification.
+   if(worker.state==='installed'){
+    if(installTimer)clearTimeout(installTimer);
+    installTimer=setTimeout(()=>{
+     if(registration.waiting)finish(registration.waiting);
+     else if(!settled)inspect(worker);
+    },250);
+   }
   };
   const watch=worker=>{
    if(!worker)return;
-   const inspect=()=>{
-    if(registration.waiting)finish(registration.waiting);
-    else if(worker.state==='installed')finish(registration.waiting);
-    else if(worker.state==='redundant')finish(null);
-   };
-   worker.addEventListener('statechange',inspect);
-   inspect();
+   worker.addEventListener('statechange',()=>inspect(worker));
+   inspect(worker);
   };
   const onUpdateFound=()=>watch(registration.installing);
   const timer=setTimeout(()=>finish(registration.waiting),timeout);
