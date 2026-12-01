@@ -2328,12 +2328,12 @@ function prayerCardIcon(key){return '<svg viewBox="0 0 24 24" fill="none" stroke
   navigator.geolocation.getCurrentPosition(position=>{
    const {latitude:lat,longitude:lon}=position.coords;
    lastCoords={lat,lon};qiblaBearingValue=bearingBetween(lat,lon);
-   if(window.db&&typeof db==='object'){db.coords={lat,lon};try{if(typeof persist==='function')persist()}catch(_){}}
+   if(typeof db!=='undefined'&&db){db.coords={lat,lon};try{if(typeof persist==='function')persist()}catch(_){}}
    render();
   },error=>{
    const messages={1:'Нет доступа к геолокации. Разреши её в настройках браузера.',2:'Не удалось определить местоположение. Проверь GPS и попробуй снова.',3:'Истекло время ожидания геолокации. Попробуй ещё раз.'};
    el('qiblaStatus').textContent=messages[error.code]||'Не удалось определить местоположение.';
-   if(window.db&&db.coords&&Number.isFinite(db.coords.lat)&&Number.isFinite(db.coords.lon)){
+   if(typeof db!=='undefined'&&db.coords&&Number.isFinite(db.coords.lat)&&Number.isFinite(db.coords.lon)){
     lastCoords={lat:db.coords.lat,lon:db.coords.lon};qiblaBearingValue=bearingBetween(lastCoords.lat,lastCoords.lon);render();
    }
   },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
@@ -2345,7 +2345,7 @@ function prayerCardIcon(key){return '<svg viewBox="0 0 24 24" fill="none" stroke
  });
  el('qiblaCalibrate')?.addEventListener('click',startOrientation);
  el('qiblaRetry')?.addEventListener('click',locate);
- if(window.db&&db.coords&&Number.isFinite(db.coords.lat)&&Number.isFinite(db.coords.lon)){
+ if(typeof db!=='undefined'&&db.coords&&Number.isFinite(db.coords.lat)&&Number.isFinite(db.coords.lon)){
   lastCoords={lat:db.coords.lat,lon:db.coords.lon};qiblaBearingValue=bearingBetween(lastCoords.lat,lastCoords.lon);
  }
 })();
