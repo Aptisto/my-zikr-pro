@@ -2503,7 +2503,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         const onStateChange = () => {
           if(installing.state==='installed'){
             $('offlineStatus').textContent='Доступно обновление приложения';
+            // Состояние installed может наступить раньше, чем registration.waiting станет доступен.
+            // Запускаем полный цикл проверки здесь, чтобы не оставить пользователя только с объявлением.
             if(registration.waiting)showWaitingAppUpdate(registration);
+            else checkAppRelease(registration);
           }
         };
         installing.addEventListener('statechange',onStateChange);
