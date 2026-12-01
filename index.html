@@ -1238,6 +1238,42 @@ body{
 #page-settings .adminPanelAccordion[open]>summary .mzpChevron{transform:rotate(90deg)}
 @media(max-width:360px){#page-settings .adminPanelActions .btn{font-size:11px;padding-inline:5px}}
 
+/* AZKAR administrator dashboard — premium navy and gold, scoped to admin only */
+#page-settings .adminPanelAccordion{background:linear-gradient(145deg,#111d2b,#18283a);border:1px solid rgba(201,169,105,.34);color:#f5f1e8;box-shadow:0 16px 38px rgba(8,18,30,.18)}
+#page-settings .adminPanelAccordion>summary{background:transparent;color:#f5f1e8}
+#page-settings .adminPanelAccordion .mzpSettingCopy strong{color:#f5f1e8}
+#page-settings .adminPanelAccordion .mzpSettingCopy small{color:#b9c3cf}
+#page-settings .adminPanelAccordion .mzpSettingIcon{color:#d5b779}
+#page-settings .adminPanelAccordion .mzpChevron{color:#d5b779}
+#page-settings .adminPanelAccordion .mzpSettingsBody{background:transparent;color:#f5f1e8;padding:14px}
+#page-settings .adminPanelBrandHead{border-color:rgba(213,183,121,.24)}
+#page-settings .adminPanelEyebrow{color:#dfc58e;letter-spacing:.17em}
+#page-settings .adminPanelAccordion .pill{background:rgba(213,183,121,.13);color:#e8d6ae;border:1px solid rgba(213,183,121,.2)}
+#page-settings .adminPanelActions .btn{border-color:rgba(213,183,121,.3);background:rgba(255,255,255,.07);color:#f5f1e8}
+#page-settings .adminPanelActions .btn.primary{background:#c9a969;border-color:#c9a969;color:#172333}
+#page-settings .adminModuleGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#page-settings .adminModuleTile{min-width:0;min-height:112px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:13px;border:1px solid rgba(213,183,121,.2);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.035));color:#f5f1e8;text-align:left;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+#page-settings .adminModuleTile:active{transform:scale(.98)}
+#page-settings .adminModuleTile:focus-visible{outline:2px solid #dfc58e;outline-offset:2px}
+#page-settings .adminModuleIcon{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:rgba(213,183,121,.14);color:#dfc58e;font-size:19px}
+#page-settings .adminModuleTile strong{font-size:13px;font-weight:800;line-height:1.25}
+#page-settings .adminModuleTile small{font-size:10px;line-height:1.35;color:#b9c3cf}
+#page-settings .adminDashboardContent{color:#f5f1e8}
+#page-settings .adminDashboardContent .metric{background:rgba(255,255,255,.07);border-color:rgba(213,183,121,.16);box-shadow:none}
+#page-settings .adminDashboardContent .metric b{color:#f5f1e8}
+#page-settings .adminDashboardContent .metric span,#page-settings .adminDashboardContent .small{color:#b9c3cf}
+#page-settings .adminDashboardContent h3{color:#dfc58e}
+#page-settings .adminDashboardContent .card{background:rgba(255,255,255,.055);border-color:rgba(213,183,121,.16);color:#f5f1e8}
+#page-settings .adminDashboardContent .btn{border-color:rgba(213,183,121,.25);background:rgba(255,255,255,.08);color:#f5f1e8}
+#page-settings .adminDashboardContent .btn.primary{background:#c9a969;border-color:#c9a969;color:#172333}
+#page-settings .adminDashboardContent input,#page-settings .adminDashboardContent select,#page-settings .adminDashboardContent textarea{background:#f8f7f2;color:#172333;border-color:#d6c49c}
+#page-settings .adminDashboardContent label{color:#c4cbd3}
+#page-settings .adminDashboardContent .adminContentEditor{background:#172638;border-color:rgba(213,183,121,.28)}
+#page-settings .adminDashboardContent .adminContentRow{background:rgba(255,255,255,.055);border-color:rgba(213,183,121,.18)}
+#page-settings .adminDashboardContent .adminContentRowCopy small{color:#b9c3cf}
+#page-settings .adminDashboardContent .settingLine{border-color:rgba(213,183,121,.15)}
+@media(max-width:360px){#page-settings .adminModuleGrid{gap:7px}#page-settings .adminModuleTile{min-height:104px;padding:10px}}
+@media(min-width:650px){#page-settings .adminModuleGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* AZKAR content manager */
 #page-settings .adminContentSection{margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
 #page-settings .adminContentHeading{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -1317,6 +1353,13 @@ body{
  <div class="mzpSettingsBody">
   <div class="adminPanelBrandHead"><span class="adminPanelEyebrow">AZKAR CONTROL</span><span class="pill">TEAM</span></div>
   <div class="adminPanelActions"><button class="btn primary" id="adminRefreshButton" type="button">Обновить данные</button><button class="btn" id="adminAuditInfoButton" type="button">Журнал действий</button></div>
+  <nav class="adminModuleGrid" aria-label="Разделы панели администратора">
+   <button class="adminModuleTile" type="button" data-admin-jump="adminStatsGrid"><span class="adminModuleIcon">◫</span><strong>Обзор</strong><small>Состояние и статистика</small></button>
+   <button class="adminModuleTile" type="button" data-admin-jump="adminMembersList"><span class="adminModuleIcon">♙</span><strong>Команда</strong><small>Участники и роли</small></button>
+   <button class="adminModuleTile" type="button" data-admin-jump="adminContentSection"><span class="adminModuleIcon">▤</span><strong>Контент</strong><small>Азкары и тексты</small></button>
+   <button class="adminModuleTile" type="button" data-admin-jump="adminAuditPanel"><span class="adminModuleIcon">◷</span><strong>Журнал действий</strong><small>История изменений</small></button>
+   <button class="adminModuleTile" type="button" data-admin-jump="adminAddMemberBox"><span class="adminModuleIcon">＋</span><strong>Права доступа</strong><small>Назначение ролей</small></button>
+  </nav>
   <div id="adminDashboardContent" class="adminDashboardContent">
    <div class="small" id="adminDashboardStatus" role="status">Загружаем административные данные…</div>
    <div class="grid2" id="adminStatsGrid" style="margin-top:10px"></div>
@@ -1905,6 +1948,14 @@ function renderAdminDashboard(){
  }).join(''):'<p class="small">В команде пока никого нет.</p>';
 }
 $('adminRefreshButton')?.addEventListener('click',refreshAdminPanelAccess);
+$('adminDashboardContent')?.addEventListener('click',event=>{
+ const tile=event.target.closest('[data-admin-jump]');if(!tile)return;
+ const targetId=tile.getAttribute('data-admin-jump');
+ if(targetId==='adminAuditPanel')$('adminAuditInfoButton')?.click();
+ const target=$(targetId);if(!target)return;
+ if(target.hidden&&targetId==='adminContentSection')return;
+ setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),targetId==='adminAuditPanel'?80:0);
+});
 $('adminAuditInfoButton')?.addEventListener('click',async()=>{
  const panel=$('adminAuditPanel'),list=$('adminAuditList');if(!panel||!cloudClient)return;
  panel.hidden=false;list.textContent='Загружаем журнал…';
