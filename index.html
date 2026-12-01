@@ -1237,6 +1237,26 @@ body{
 #page-settings .adminAddMemberBox p{margin:7px 0}
 #page-settings .adminPanelAccordion[open]>summary .mzpChevron{transform:rotate(90deg)}
 @media(max-width:360px){#page-settings .adminPanelActions .btn{font-size:11px;padding-inline:5px}}
+
+/* AZKAR content manager */
+#page-settings .adminContentSection{margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+#page-settings .adminContentHeading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#page-settings .adminContentHeading p{margin:4px 0 0;max-width:250px;line-height:1.4}
+#page-settings .adminContentHeading .btn{flex-shrink:0;padding:9px 12px}
+#page-settings .adminContentList{display:grid;gap:7px;margin-top:10px}
+#page-settings .adminContentRow{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px 11px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+#page-settings .adminContentRowCopy{display:grid;gap:3px;min-width:0}
+#page-settings .adminContentRowCopy strong{font-size:13px;overflow-wrap:anywhere}
+#page-settings .adminContentRowCopy small{font-size:11px;color:var(--muted)}
+#page-settings .adminContentRow .btn{flex-shrink:0;padding:8px 11px;font-size:12px}
+#page-settings .adminContentEditor{margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+#page-settings .adminContentEditor label{display:block;margin:10px 0 5px;font-size:12px;font-weight:650;color:var(--muted)}
+#page-settings .adminContentEditor input:not([type=checkbox]),#page-settings .adminContentEditor textarea,#page-settings .adminContentEditor select{width:100%;min-width:0;box-sizing:border-box}
+#page-settings .adminContentEditor textarea{resize:vertical}
+#page-settings .adminContentPublish{display:flex!important;align-items:center;gap:8px;color:var(--ink)!important}
+#page-settings .adminContentPublish input{width:18px;height:18px;accent-color:var(--green)}
+#page-settings .adminContentFormActions{display:flex;gap:8px;margin-top:14px}
+#page-settings .adminContentFormActions .btn{min-width:0}
 </style></head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -1302,6 +1322,23 @@ body{
    <div class="grid2" id="adminStatsGrid" style="margin-top:10px"></div>
    <h3 style="margin-top:18px">Команда</h3>
    <div id="adminMembersList" class="small">Загрузка списка…</div>
+   <section id="adminContentSection" class="adminContentSection" hidden>
+    <div class="adminContentHeading"><div><strong>Контент азкаров</strong><p class="small">Редактирование текстов без обновления приложения</p></div><button class="btn primary" id="adminNewContentButton" type="button">Добавить</button></div>
+    <div id="adminContentStatus" class="small" role="status">Загрузка каталога…</div><div id="adminContentList" class="adminContentList"></div>
+    <div id="adminContentEditor" class="adminContentEditor" hidden>
+     <div class="row"><strong id="adminContentEditorTitle">Новый азкар</strong><button class="btn" id="adminCancelContentButton" type="button">Закрыть</button></div>
+     <input id="adminContentSlug" type="hidden">
+     <label for="adminContentCollection">Раздел</label><select id="adminContentCollection"><option value="morning">Утренние азкары</option><option value="evening">Вечерние азкары</option></select>
+     <label for="adminContentName">Название</label><input id="adminContentName" maxlength="240" placeholder="Название азкара">
+     <label for="adminContentArabic">Арабский текст</label><textarea id="adminContentArabic" rows="3" dir="rtl" placeholder="النص العربي"></textarea>
+     <label for="adminContentTranslation">Перевод</label><textarea id="adminContentTranslation" rows="3" placeholder="Перевод на русский"></textarea>
+     <label for="adminContentTranslit">Транскрипция</label><textarea id="adminContentTranslit" rows="2" placeholder="Транскрипция"></textarea>
+     <label for="adminContentSource">Источник</label><input id="adminContentSource" placeholder="Например: Бухари, Муслим">
+     <div class="grid2"><div><label for="adminContentTarget">Повторений</label><input id="adminContentTarget" type="number" min="1" max="100000" value="1"></div><div><label for="adminContentOrder">Порядок</label><input id="adminContentOrder" type="number" value="0"></div></div>
+     <label class="adminContentPublish"><input id="adminContentPublished" type="checkbox" checked> Опубликовано</label>
+     <div class="adminContentFormActions"><button class="btn primary grow" id="adminSaveContentButton" type="button">Сохранить</button><button class="btn danger" id="adminArchiveContentButton" type="button" hidden>Снять с публикации</button></div>
+    </div>
+   </section>
    <div id="adminAuditPanel" hidden class="adminAuditPanel"><strong>Последние действия</strong><div id="adminAuditList" class="small" style="margin-top:8px"></div></div>
    <div id="adminAddMemberBox" class="adminAddMemberBox">
     <strong>Добавить администратора</strong>
@@ -1390,7 +1427,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.82';
+const APP_VERSION='1.1.83';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1847,7 +1884,7 @@ async function refreshAdminPanelAccess(){
   if(!userResult.user||userResult.user.is_anonymous)return;
   const {data,error}=await cloudClient.rpc('admin_get_dashboard');
   if(error){if(!/admin_access_denied/i.test(error.message||''))console.warn('Admin access check failed:',error);return}
-  adminDashboardData=data;card.hidden=false;renderAdminDashboard();
+  adminDashboardData=data;card.hidden=false;renderAdminDashboard();loadAdminContent();
  }catch(error){console.warn('Admin panel access check failed:',error)}
 }
 function renderAdminDashboard(){
@@ -1959,6 +1996,7 @@ async function initPersonalCloudSync(){
  try{
   cloudClient=window.supabase.createClient(PUSH_PROJECT_URL,PUSH_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   await syncPersonalCloud();
+  await loadPublishedAdhkar();
  }catch(error){console.warn('Personal cloud initialization failed:',error);setPersonalCloudStatus('Облако недоступно — данные сохранены на устройстве')}
 }
 window.addEventListener('online',()=>{if(cloudClient)syncPersonalCloud()});
@@ -1977,7 +2015,7 @@ function zikrCard(x){let done=getRoundCount(x)>=x.target,current=currentZikr()?.
 
 // Встроенные тексты утренних и вечерних азкаров по страницам Azkar.ru.
 // Для пунктов, где сайт не указывает число повторений, используется отметка «прочитано».
-const BUILTIN_ADHKAR = {
+let BUILTIN_ADHKAR = {
  morning: [
   {id:'m1',title:'Утренний азкар №1',arabic:'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ خَلَقْتَنِي وَ أَنَا عَبْدُكَ وَ أَنَا عَلَى عَهْدِكَ وَ وَعْدِكَ مَا اسْتَطَعْتُ أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ وَ أَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',translation:'О Аллах, Ты — Господь мой, и нет достойного поклонения, кроме Тебя, Ты создал меня, а я — Твой раб, и я буду хранить верность Тебе, пока у меня хватит сил. Прибегаю к Тебе от зла того, что я сделал, признаю милость, оказанную Тобой мне, и признаю грех свой. Прости же меня, ибо никто не прощает грехов, кроме Тебя!',translit:'Аллахумма, Анта Рабби, ля иляха илля Анта, халякта-ни ва ана ‘абду-кя, ва ана ‘аля ‘ахди-кя ва ва‘ди-кя ма-стата‘ту. А‘узу би-кя мин шарри ма сана‘ту, абу‘у ля-кя би-ни‘мати-кя ‘аляййя, ва абу‘у би-занби, фа-гфир ли, фа-инна-ху ля йагфи-ру-з-зунуба илля Анта!',source:'Бухари',target:1},
   {id:'m2',title:'Утренний азкар №2',arabic:'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ ، لَهُ الْمُلْكُ وَ لَهُ الْحَمْدُ وَ هُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',translation:'Нет достойного поклонения, кроме одного лишь Аллаха, у которого нет сотоварища. Ему принадлежит владычество, Ему хвала, Он всё может.',translit:'Ля иляха илля-Ллаху вахда-ху ля шарикя ля-ху, ля-ху-ль-мульку ва ля-ху-ль-хамду ва хуа ‘аля кулли шайин кадир.',source:'Ахмад',target:10},
@@ -2155,6 +2193,73 @@ function syncThemeChoices(){document.querySelectorAll('input[name="mzpThemeChoic
 function syncThemeToggle(){let dark=document.documentElement.dataset.theme==='dark';let button=$('themeQuickToggle');if(button){button.textContent=dark?'☀':'☾';button.setAttribute('aria-label',dark?'Включить светлую тему':'Включить тёмную тему');button.title=dark?'Светлая тема':'Тёмная тема'}syncThemeChoices()}
 $('themeQuickToggle').addEventListener('click',()=>{let dark=document.documentElement.dataset.theme==='dark';db.theme=dark?'light':'dark';applyTheme();syncThemeToggle();persist(false)});
 syncThemeToggle();
+
+const AZKAR_CONTENT_CACHE_KEY='azkar_public_content_v1';
+function mapAzkarContent(rows){
+ const next={morning:[],evening:[]};
+ (Array.isArray(rows)?rows:[]).filter(x=>x&&x.is_published!==false&&x.content_type==='adhkar'&&['morning','evening'].includes(x.collection)).sort((a,b)=>a.collection.localeCompare(b.collection)||Number(a.sort_order)-Number(b.sort_order)).forEach(x=>next[x.collection].push({id:String(x.slug),title:String(x.title||''),arabic:String(x.arabic||''),translation:String(x.translation||''),translit:String(x.transliteration||''),source:String(x.source||''),target:Math.max(1,Number(x.target)||1)}));
+ return next;
+}
+async function loadPublishedAdhkar(){
+ if(!cloudClient)return;
+ try{
+  const {data,error}=await cloudClient.from('azkar_content').select('slug,content_type,collection,title,arabic,translation,transliteration,source,target,sort_order,is_published').eq('is_published',true).eq('content_type','adhkar').order('collection').order('sort_order');
+  if(error)throw error;
+  const mapped=mapAzkarContent(data);
+  if(!mapped.morning.length||!mapped.evening.length)throw new Error('Публичный каталог азкаров неполный');
+  BUILTIN_ADHKAR=mapped;try{localStorage.setItem(AZKAR_CONTENT_CACHE_KEY,JSON.stringify(data))}catch(_){}
+  renderAdhkar();renderAllTime();
+ }catch(error){
+  console.warn('Published adhkar loading failed:',error);
+  try{const cached=JSON.parse(localStorage.getItem(AZKAR_CONTENT_CACHE_KEY)||'null'),mapped=mapAzkarContent(cached);if(mapped.morning.length&&mapped.evening.length){BUILTIN_ADHKAR=mapped;renderAdhkar();renderAllTime()}}catch(_){}
+ }
+}
+let adminContentRows=[];
+async function loadAdminContent(){
+ const section=$('adminContentSection');if(!section||!adminDashboardData)return;
+ if(!['owner','co_owner','chief_admin','editor'].includes(adminDashboardData.role)){section.hidden=true;return}
+ section.hidden=false;$('adminContentStatus').textContent='Загружаем каталог…';
+ try{
+  const {data,error}=await cloudClient.rpc('admin_get_content');if(error)throw error;
+  adminContentRows=Array.isArray(data)?data:[];
+  $('adminContentStatus').textContent='В каталоге: '+adminContentRows.length+' азкаров';
+  $('adminContentList').innerHTML=adminContentRows.map(x=>'<div class="adminContentRow"><div class="adminContentRowCopy"><strong>'+esc(x.title)+'</strong><small>'+(x.collection==='morning'?'Утро':'Вечер')+' · '+Number(x.target||1)+' повторений · '+(x.is_published?'Опубликован':'Черновик')+'</small></div><button class="btn" type="button" data-edit-content="'+esc(x.slug)+'">Изменить</button></div>').join('');
+ }catch(error){$('adminContentStatus').textContent=error?.message||'Не удалось загрузить каталог';$('adminContentList').innerHTML=''}
+}
+function openAdminContentEditor(x){
+ const item=x||{slug:'',collection:'morning',title:'',arabic:'',translation:'',transliteration:'',source:'',target:1,sort_order:adminContentRows.filter(y=>y.collection==='morning').length,is_published:true};
+ $('adminContentEditorTitle').textContent=x?'Редактирование азкара':'Новый азкар';$('adminContentSlug').value=item.slug||'';
+ $('adminContentCollection').value=item.collection||'morning';$('adminContentName').value=item.title||'';
+ $('adminContentArabic').value=item.arabic||'';$('adminContentTranslation').value=item.translation||'';
+ $('adminContentTranslit').value=item.transliteration||'';$('adminContentSource').value=item.source||'';
+ $('adminContentTarget').value=String(item.target||1);$('adminContentOrder').value=String(item.sort_order??0);
+ $('adminContentPublished').checked=item.is_published!==false;$('adminArchiveContentButton').hidden=!x||!x.is_published;
+ $('adminContentEditor').hidden=false;$('adminContentEditor').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+async function saveAdminContent(){
+ const button=$('adminSaveContentButton');if(!cloudClient||!adminDashboardData)return;
+ const slug=$('adminContentSlug').value||('a'+Date.now().toString(36));
+ const p={slug,content_type:'adhkar',collection:$('adminContentCollection').value,title:$('adminContentName').value.trim(),arabic:$('adminContentArabic').value.trim(),translation:$('adminContentTranslation').value.trim(),transliteration:$('adminContentTranslit').value.trim(),source:$('adminContentSource').value.trim(),target:Number($('adminContentTarget').value)||1,sort_order:Number($('adminContentOrder').value)||0,is_published:$('adminContentPublished').checked};
+ if(!p.title||!p.arabic||!p.translation){toast('Заполни название, арабский текст и перевод');return}
+ button.disabled=true;button.textContent='Сохраняем…';
+ try{const {error}=await cloudClient.rpc('admin_save_content',{p_content:p});if(error)throw error;$('adminContentEditor').hidden=true;toast('Азкар сохранён');await Promise.all([loadAdminContent(),loadPublishedAdhkar()])}
+ catch(error){console.warn('Admin content save failed:',error);toast(error?.message||'Не удалось сохранить азкар')}
+ finally{button.disabled=false;button.textContent='Сохранить'}
+}
+async function archiveAdminContent(){
+ const slug=$('adminContentSlug').value;if(!slug||!cloudClient)return;
+ if(!confirm('Снять этот азкар с публикации? История чтения пользователей останется сохранённой.'))return;
+ const button=$('adminArchiveContentButton');button.disabled=true;
+ try{const {error}=await cloudClient.rpc('admin_archive_content',{p_slug:slug});if(error)throw error;$('adminContentEditor').hidden=true;toast('Азкар снят с публикации');await Promise.all([loadAdminContent(),loadPublishedAdhkar()])}
+ catch(error){console.warn('Admin content archive failed:',error);toast(error?.message||'Не удалось снять с публикации')}
+ finally{button.disabled=false}
+}
+$('adminContentList')?.addEventListener('click',event=>{const b=event.target.closest('[data-edit-content]');if(b){const x=adminContentRows.find(y=>y.slug===b.getAttribute('data-edit-content'));if(x)openAdminContentEditor(x)}});
+$('adminNewContentButton')?.addEventListener('click',()=>openAdminContentEditor(null));
+$('adminCancelContentButton')?.addEventListener('click',()=>$('adminContentEditor').hidden=true);
+$('adminSaveContentButton')?.addEventListener('click',saveAdminContent);
+$('adminArchiveContentButton')?.addEventListener('click',archiveAdminContent);
+
 const PUSH_PROJECT_URL='https://npuzokbkpkabsccxazkq.supabase.co';
 const PUSH_ANON_KEY='sb_publishable_kKMikuTaZJUCJsw7UxYrRg_GOYuH_ZT';
 
