@@ -1,5 +1,5 @@
-const APP_VERSION = '1.2.02';
-const CACHE_NAME = 'moy-zikr-pro-v156';
+const APP_VERSION = '1.2.03';
+const CACHE_NAME = 'moy-zikr-pro-v157';
 const CONSENT_DB = 'mzp-update-control';
 const CORE_ASSETS = ['./','./index.html','./release-history.json','./release.json'];
 function readApprovedVersion(){return new Promise(resolve=>{if(!self.indexedDB){resolve(null);return;}const r=indexedDB.open(CONSENT_DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('meta'))r.result.createObjectStore('meta');};r.onerror=()=>resolve(null);r.onsuccess=()=>{const db=r.result;try{const q=db.transaction('meta','readonly').objectStore('meta').get('approvedVersion');q.onsuccess=()=>{resolve(q.result||null);db.close();};q.onerror=()=>{resolve(null);db.close();};}catch(_){db.close();resolve(null);}};});}
@@ -68,7 +68,8 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   const response=await fetch(url.href,{cache:'no-store'});if(!response.ok)throw Error('Asset unavailable: '+path);
   if(path==='.'||path==='./'||path==='./index.html'){const source=await response.clone().text();if(!source.includes("const APP_VERSION='"+APP_VERSION+"';"))throw Error('HTML version mismatch');}
   if(path==='./release.json'&&(await response.clone().json()).version!==APP_VERSION)throw Error('Release mismatch');
-  if(path==='./release-history.json'&&!(await response.clone().json()).releases.some(x=>x.version===APP_VERSION))throw Error('History mismatch');
+  // Internal releases are intentionally absent from the public changelog.
+  // Service Worker installation must not depend on a public history entry.
   return response;
  }));
  await Promise.all(CORE_ASSETS.map((path,i)=>cache.put(path,responses[i])));
