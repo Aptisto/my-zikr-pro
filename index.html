@@ -1349,7 +1349,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.76';
+const APP_VERSION='1.1.77';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2353,14 +2353,23 @@ async function checkAppRelease(registration){
   const release=await response.json();
   if(!isNewerAppRelease(release.version)||isAppUpdateSnoozed(release.version))return;
   pendingAppUpdateRegistration=registration;
-  let waiting=registration.waiting;
-  if(!waiting){
-   // Подписываемся на появление и установку worker ДО запуска проверки.
-   const workerPromise=waitForAppUpdateWorker(registration);
-   try{await registration.update()}catch(workerError){console.warn('Service Worker update check failed',workerError)}
-   waiting=registration.waiting||await workerPromise;
+  // A waiting worker may have appeared while the app was suspended.
+  if(registration.waiting){await showWaitingAppUpdate(registration);return;}
+  // Start the browser's update algorithm, then poll registration.waiting.
+  // On iOS installed web apps, updatefound/statechange notifications can be
+  // delayed or missed while the app is backgrounded; the registration itself
+  // remains the authoritative source of the installed update.
+  try{await registration.update()}catch(workerError){console.warn('Service Worker update check failed',workerError)}
+  const deadline=Date.now()+120000;
+  while(Date.now()<deadline&&navigator.onLine&&document.visibilityState==='visible'){
+   if(registration.waiting){
+    await showWaitingAppUpdate(registration);
+    return;
+   }
+   await new Promise(resolve=>setTimeout(resolve,1000));
   }
-  if(waiting&&registration.waiting===waiting)await showWaitingAppUpdate(registration);
+  // One final check handles the transition at the end of the polling window.
+  if(registration.waiting)await showWaitingAppUpdate(registration);
  }catch(error){console.warn('App release check failed',error)}finally{updateCheckInFlight=false}
 }
 function finishApprovedAppUpdate(){
