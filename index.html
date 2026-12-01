@@ -2034,6 +2034,7 @@ function updatePushControl(){
  button.setAttribute('aria-pressed',enabled?'true':'false');
  button.classList.toggle('mzpPushEnabled',enabled);
 }
+updatePushControl();
 async function enableAutomaticPush(){
  const status=$('reminderStatus');
  if(!window.isSecureContext||!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){status.textContent='Этот браузер не поддерживает Web Push. Открой установленное приложение на современном устройстве.';return}
@@ -2133,7 +2134,7 @@ async function restoreAutomaticPushState(){
     subscription=await withPushTimeout(pushRegistrationCache.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushPublicKeyBytesCache}),'Браузер не разрешил автоматически восстановить подписку.',15000);
     pushSubscriptionCache=subscription;
    }catch(subscribeError){
-    status.textContent='Разрешение на уведомления сохранено, но подписка устройства отсутствует. Нажми «Включить / переподключить уведомления» для восстановления.';
+    status.textContent='Разрешение на уведомления сохранено, но подписка устройства отсутствует. Нажми «Включить уведомления» для восстановления.';
     return;
    }
   }
