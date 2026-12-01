@@ -2907,7 +2907,7 @@ async function showWaitingAppUpdate(registration){
   const all=[...publicReleases,...internalReleases];
   release.fromVersion=installedVersion;
   release.releases=all.filter(entry=>compareAppVersions(entry.version,installedVersion)>0&&compareAppVersions(entry.version,release.version)<=0).sort((a,b)=>compareAppVersions(b.version,a.version));
-  if(!release.releases.length)release.releases=[{version:release.version,date:release.date||'2026-11-30',title:release.title,changes:release.changes||[]}];
+  if(!release.releases.length&&release.visibility!=='internal')release.releases=[{version:release.version,date:release.date||'2026-11-30',title:release.title,changes:release.changes||[]}];
   release.previousVersion=installedVersion;
   if(await workerRelease(worker)!==release.version||(registration.waiting!==worker&&registration.active!==worker))return;
   verifiedWaitingWorker=worker;
