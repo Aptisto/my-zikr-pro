@@ -1,5 +1,5 @@
-const APP_VERSION = '1.1.78';
-const CACHE_NAME = 'moy-zikr-pro-v132';
+const APP_VERSION = '1.1.79';
+const CACHE_NAME = 'moy-zikr-pro-v133';
 // Кэшируем только обязательные файлы, реально присутствующие в публикации.
 // Отсутствие необязательных иконок/manifest не должно блокировать установку обновления.
 const CORE_ASSETS = [
@@ -110,7 +110,7 @@ self.addEventListener('fetch', event => {
 self.addEventListener('push', event => {
   let payload = {};
   try { payload = event.data ? event.data.json() : {}; } catch (_) {}
-  const title = payload.title || 'Мой Зикр Pro';
+  const title = payload.title || 'Azkar';
   const options = {
     body: payload.body || 'Время для поминания Аллаха.',
     icon: './icons/icon-192.png',
