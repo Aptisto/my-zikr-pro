@@ -2614,7 +2614,7 @@ function renderReleaseChange(change){
  copy.append(title,body);detail.append(icon,copy);return detail;
 }
 function openAppUpdateModal(release){
- if(!release||!pendingAppUpdateRegistration?.waiting)return;
+ if(!release||!verifiedWaitingWorker)return;
  pendingAppRelease=release;
  $('appUpdateFrom').textContent=release.fromVersion||release.previousVersion||'Предыдущая';
  $('appUpdateTo').textContent=release.version||'Новая';
@@ -2701,6 +2701,8 @@ async function checkAppRelease(registration){
   pendingAppUpdateRegistration=registration;
   // A waiting worker may have appeared while the app was suspended.
   if(registration.waiting){await showWaitingAppUpdate(registration);return;}
+  const activeVersion=await workerRelease(registration.active);
+  if(activeVersion&&compareAppVersions(activeVersion,APP_VERSION)>0){await showWaitingAppUpdate(registration);return;}
   // Start the browser's update algorithm, then poll registration.waiting.
   // On iOS installed web apps, updatefound/statechange notifications can be
   // delayed or missed while the app is backgrounded; the registration itself
@@ -2739,10 +2741,10 @@ function reportAppUpdateFailure(){
  if(status)status.textContent='Не удалось установить обновление. Проверь интернет и повтори попытку.';
 }
 async function showWaitingAppUpdate(registration){
- if(!registration?.waiting||!navigator.onLine||updateModalInFlight)return;
+ const worker=registration?.waiting||registration?.active;
+ if(!worker||!navigator.onLine||updateModalInFlight)return;
  updateModalInFlight=true;
  try{
-  const worker=registration.waiting;
   const response=await fetch('./release.json?'+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('release metadata unavailable');
   const release=await response.json();
@@ -2755,7 +2757,7 @@ async function showWaitingAppUpdate(registration){
   release.releases=all.filter(entry=>compareAppVersions(entry.version,installedVersion)>0&&compareAppVersions(entry.version,release.version)<=0).sort((a,b)=>compareAppVersions(b.version,a.version));
   if(!release.releases.length)release.releases=[{version:release.version,date:release.date||'2026-11-30',title:release.title,changes:release.changes||[]}];
   release.previousVersion=installedVersion;
-  if(await workerRelease(worker)!==release.version||registration.waiting!==worker)return;
+  if(await workerRelease(worker)!==release.version||(registration.waiting!==worker&&registration.active!==worker))return;
   verifiedWaitingWorker=worker;
   pendingAppUpdateRegistration=registration;
   openAppUpdateModal(release);
@@ -2769,28 +2771,39 @@ $('appUpdateModal').addEventListener('click',event=>{if(event.target===$('appUpd
 $('appUpdateNow').onclick=()=>{
  const registration=pendingAppUpdateRegistration;
  const waiting=registration?.waiting;
- if(!waiting||waiting!==verifiedWaitingWorker){closeAppUpdateModal();checkAppRelease(registration);return;}
- pendingAppUpdateWorker=waiting;
+ const worker=waiting||registration?.active;
+ if(!worker||worker!==verifiedWaitingWorker){closeAppUpdateModal();checkAppRelease(registration);return;}
  try{sessionStorage.setItem('mzp_expected_version',pendingAppRelease.version)}catch(_){}
  appUpdateReloadApproved=true;
  appUpdateReloadStarted=false;
  const button=$('appUpdateNow');
  button.disabled=true;
  button.textContent='Устанавливаем…';
- waiting.addEventListener('statechange',()=>{
-  if(waiting.state==='activated'){
-   finishApprovedAppUpdate();
-   setTimeout(finishApprovedAppUpdate,500);
-  }else if(waiting.state==='redundant'){
-   reportAppUpdateFailure();
-  }
+ if(worker===registration.active&&worker.state==='activated'){
+  const channel=new MessageChannel();
+  const timeout=setTimeout(()=>{channel.port1.close();reportAppUpdateFailure()},20000);
+  channel.port1.onmessage=event=>{
+   clearTimeout(timeout);channel.port1.close();
+   if(event.data?.ok){
+    appUpdateReloadStarted=true;
+    button.textContent='Перезапускаем приложение…';
+    setTimeout(()=>location.reload(),250);
+   }else reportAppUpdateFailure();
+  };
+  worker.postMessage({type:'MZP_APPROVE_UPDATE',version:pendingAppRelease.version},[channel.port2]);
+  return;
+ }
+ pendingAppUpdateWorker=worker;
+ worker.addEventListener('statechange',()=>{
+  if(worker.state==='activated'){finishApprovedAppUpdate();setTimeout(finishApprovedAppUpdate,500);}
+  else if(worker.state==='redundant')reportAppUpdateFailure();
  });
  if(appUpdateInstallTimer)clearTimeout(appUpdateInstallTimer);
  appUpdateInstallTimer=setTimeout(()=>{
   if(pendingAppUpdateWorker?.state==='activated')finishApprovedAppUpdate();
   else if(!appUpdateReloadStarted)reportAppUpdateFailure();
  },20000);
- waiting.postMessage({type:'MZP_SKIP_WAITING'});
+ worker.postMessage({type:'MZP_SKIP_WAITING'});
 };
 navigator.serviceWorker?.addEventListener('controllerchange',finishApprovedAppUpdate);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -2843,7 +2856,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     })
     .catch(() => $('offlineStatus').textContent = 'Не удалось включить офлайн-режим и автообновление');
 }
-$('manualAppUpdate').onclick=async()=>{const button=$('manualAppUpdate'),status=$('manualAppUpdateStatus');button.disabled=true;try{if(!navigator.onLine)throw Error('Нет интернета');const response=await fetch('./release.json?manual='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('Не удалось проверить версию');const release=await response.json();if(!isNewerAppRelease(release.version)){status.textContent='Установлена последняя версия';return}try{sessionStorage.removeItem('mzp_update_snoozed_version')}catch(_){}const registration=await navigator.serviceWorker.getRegistration();if(!registration)throw Error('Сервис обновлений недоступен');await registration.update();if(registration.waiting)await showWaitingAppUpdate(registration);status.textContent='Найдена новая версия. Ожидаем загрузку обновления.'}catch(e){status.textContent=e.message}finally{button.disabled=false}};
+$('manualAppUpdate').onclick=async()=>{const button=$('manualAppUpdate'),status=$('manualAppUpdateStatus');button.disabled=true;try{if(!navigator.onLine)throw Error('Нет интернета');const response=await fetch('./release.json?manual='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('Не удалось проверить версию');const release=await response.json();if(!isNewerAppRelease(release.version)){status.textContent='Установлена последняя версия';return}try{sessionStorage.removeItem('mzp_update_snoozed_version')}catch(_){}const registration=await navigator.serviceWorker.getRegistration();if(!registration)throw Error('Сервис обновлений недоступен');await registration.update();if(registration.waiting||registration.active)await showWaitingAppUpdate(registration);status.textContent='Проверка обновления завершена.'}catch(e){status.textContent=e.message}finally{button.disabled=false}};
 
 render();
 saveSettingsBackup();
