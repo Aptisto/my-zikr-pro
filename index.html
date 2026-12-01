@@ -2915,4 +2915,51 @@ supportForm?.addEventListener('submit',async event=>{
   button.disabled=false;button.textContent='Повторить отправку';
  }
 });
-</script></body></html>
+</script>
+<script>
+/* AZKAR_SETTINGS_ORDER_V2: порядок и компактное сворачивание разделов настроек. */
+(function(){
+ const grid=document.querySelector('#page-settings .settingsGrid');
+ if(!grid)return;
+ const order=[
+  'Оформление',
+  'Начало нового дня',
+  'Автоматические уведомления',
+  'Звук и вибрация',
+  'Данные приложения',
+  'Поддержка',
+  'Защита аккаунта',
+  'Версия приложения',
+  'Установка приложения'
+ ];
+ const items=Array.from(grid.querySelectorAll(':scope > details.mzpSettingsItem'));
+ const byTitle=new Map(items.map(item=>[
+  item.querySelector(':scope > summary .mzpSettingCopy strong')?.textContent.trim(),
+  item
+ ]));
+ order.forEach(title=>{
+  const item=byTitle.get(title);
+  if(item){item.open=false;grid.appendChild(item);byTitle.delete(title);}
+ });
+ /* Остальные элементы, если появятся в будущем, не удаляем и оставляем после основных. */
+ byTitle.forEach(item=>grid.appendChild(item));
+})();
+</script>
+<style>
+/* Компактные карточки настроек в общей визуальной системе AZKAR. */
+#page-settings .settingsGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}
+#page-settings .settingsGrid>.mzpSettingsItem{margin:0;min-width:0;border-radius:17px;overflow:hidden}
+#page-settings .settingsGrid>.mzpSettingsItem>summary{min-height:72px;padding:12px 14px;gap:12px}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingIcon{width:44px;height:44px;flex-basis:44px;border-radius:13px;background:var(--greenSoft);color:var(--green)}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy strong{font-size:15px;letter-spacing:-.2px}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy small{font-size:11px}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpChevron{font-size:25px;line-height:1}
+#page-settings .settingsGrid>.mzpSettingsItem[open]>summary{border-bottom:1px solid var(--line)}
+@media(max-width:380px){
+ #page-settings .settingsGrid>.mzpSettingsItem>summary{min-height:66px;padding:10px 11px;gap:9px}
+ #page-settings .settingsGrid>.mzpSettingsItem .mzpSettingIcon{width:40px;height:40px;flex-basis:40px}
+ #page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy strong{font-size:14px}
+}
+</style>
+
+</body></html>
