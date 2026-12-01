@@ -1,5 +1,5 @@
-const APP_VERSION = '1.1.89';
-const CACHE_NAME = 'moy-zikr-pro-v143';
+const APP_VERSION = '1.1.90';
+const CACHE_NAME = 'moy-zikr-pro-v144';
 const CONSENT_DB = 'mzp-update-control';
 const CORE_ASSETS = ['./','./index.html','./release-history.json','./release.json'];
 function readApprovedVersion(){return new Promise(resolve=>{if(!self.indexedDB){resolve(null);return;}const r=indexedDB.open(CONSENT_DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('meta'))r.result.createObjectStore('meta');};r.onerror=()=>resolve(null);r.onsuccess=()=>{const db=r.result;try{const q=db.transaction('meta','readonly').objectStore('meta').get('approvedVersion');q.onsuccess=()=>{resolve(q.result||null);db.close();};q.onerror=()=>{resolve(null);db.close();};}catch(_){db.close();resolve(null);}};});}
@@ -77,7 +77,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 self.addEventListener('message',event=>{
  const type=event.data?.type;
  if(type==='MZP_GET_VERSION')event.ports[0]?.postMessage({version:APP_VERSION});
- if(type==='MZP_SKIP_WAITING')event.waitUntil(self.skipWaiting());
+ if(type==='MZP_SKIP_WAITING')event.waitUntil((async()=>{await writeApprovedVersion(APP_VERSION);const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('moy-zikr-pro-')&&k!==CACHE_NAME).map(k=>caches.delete(k)));await self.skipWaiting();})());
  if(type==='MZP_APPROVE_UPDATE'){const port=event.ports?.[0];event.waitUntil((async()=>{try{if(event.data?.version!==APP_VERSION)throw Error('Release version mismatch');await writeApprovedVersion(APP_VERSION);const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('moy-zikr-pro-')&&k!==CACHE_NAME).map(k=>caches.delete(k)));port?.postMessage({ok:true,version:APP_VERSION});}catch(e){port?.postMessage({ok:false,error:String(e?.message||e)});}})());}
 });
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
