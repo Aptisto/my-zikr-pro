@@ -1272,7 +1272,25 @@ body{
 <div class="prayerConfigBody"><p class="prayerConfigHint">Выбери местоположение и метод расчёта. Сверяй время молитв с расписанием местной мечети.</p><div class="prayerConfigStatus" id="prayerStatus" role="status">Местоположение не задано.</div><button class="btn primary prayerConfigButton" type="button" onclick="navigate('settings')"><span>Открыть настройки</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
 </section>
 <section id="page-settings" class="page">
-<h2>Настройки приложения</h2><div class="card shareInviteCard"><div class="shareInviteCopy"><strong>Поделись «Azkar»</strong><small>Пригласи близких и помоги им чаще поминать Аллаха</small></div><button class="btn primary" id="openShareInvite" type="button">Поделиться</button></div><div class="settingsGrid">
+<h2>Настройки приложения</h2>
+<section class="card" id="adminPanelCard" hidden style="border:1px solid var(--green);margin-bottom:14px">
+ <div class="row"><div><div style="font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.08em">AZKAR CONTROL</div><strong style="font-size:17px">Администрирование</strong><div class="small" id="adminRoleLabel">Проверка прав…</div></div><span class="pill">TEAM</span></div>
+ <div class="grid2" style="margin-top:14px"><button class="btn primary" id="adminRefreshButton" type="button">Обновить данные</button><button class="btn" id="adminAuditInfoButton" type="button">Журнал действий</button></div>
+ <div id="adminDashboardContent" style="margin-top:14px">
+  <div class="small" id="adminDashboardStatus" role="status">Загружаем административные данные…</div>
+  <div class="grid2" id="adminStatsGrid" style="margin-top:10px"></div>
+  <h3 style="margin-top:18px">Команда</h3>
+  <div id="adminMembersList" class="small">Загрузка списка…</div>
+  <div id="adminAddMemberBox" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+   <strong>Добавить администратора</strong>
+   <p class="small">Можно назначить роль только аккаунту AZKAR с подтверждённой почтой.</p>
+   <label for="adminMemberEmail">Email участника</label><input id="adminMemberEmail" type="email" autocomplete="off" placeholder="name@example.com">
+   <label for="adminMemberRole">Роль</label><select id="adminMemberRole"><option value="chief_admin">Главный администратор</option><option value="editor">Редактор</option><option value="support">Поддержка</option><option value="analyst">Аналитик</option><option value="co_owner">Совладелец</option></select>
+   <button class="btn primary" id="adminAddMemberButton" type="button" style="width:100%">Добавить в команду</button>
+  </div>
+ </div>
+</section>
+<div class="settingsGrid"><div class="card shareInviteCard"><div class="shareInviteCopy"><strong>Поделись «Azkar»</strong><small>Пригласи близких и помоги им чаще поминать Аллаха</small></div><button class="btn primary" id="openShareInvite" type="button">Поделиться</button></div><div class="settingsGrid">
 <details class="card mzpSettingsItem"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg></span><span class="mzpSettingCopy"><strong>Оформление</strong><small>Тема приложения</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody"><div class="mzpCategories" role="radiogroup" aria-label="Тема приложения"><label class="mzpCategory"><input type="radio" name="mzpThemeChoice" value="light"><span class="mzpCategoryContent"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span>Светлая тема</span><span class="mzpRadioMark"></span></span></label><label class="mzpCategory"><input type="radio" name="mzpThemeChoice" value="dark"><span class="mzpCategoryContent"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/></svg><span>Тёмная тема</span><span class="mzpRadioMark"></span></span></label><label class="mzpCategory"><input type="radio" name="mzpThemeChoice" value="system" checked><span class="mzpCategoryContent"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 19h4"/></svg><span>Как на устройстве</span><span class="mzpRadioMark"></span></span></label></div></div></details><details class="card mzpSettingsItem"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg></span><span class="mzpSettingCopy"><strong>Звук и вибрация</strong><small>Настройки отклика</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody mzpSoundBody">
 <p class="small mzpSoundIntro">Мягкая обратная связь при нажатиях, этапах зикра и завершении азкаров.</p>
 <div class="mzpCategories mzpSoundChoices">
@@ -1349,7 +1367,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.80';
+const APP_VERSION='1.1.81';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1796,6 +1814,55 @@ $('shareInviteAction')?.addEventListener('click',async()=>{
 });
 
 
+const adminRoleNames={owner:'Владелец',co_owner:'Совладелец',chief_admin:'Главный администратор',editor:'Редактор',support:'Поддержка',analyst:'Аналитик'};
+let adminDashboardData=null;
+async function refreshAdminPanelAccess(){
+ const card=$('adminPanelCard');if(!card||!cloudClient)return;
+ card.hidden=true;adminDashboardData=null;
+ try{
+  const {data:userResult,error:userError}=await cloudClient.auth.getUser();if(userError)throw userError;
+  if(!userResult.user||userResult.user.is_anonymous)return;
+  const {data,error}=await cloudClient.rpc('admin_get_dashboard');
+  if(error){if(!/admin_access_denied/i.test(error.message||''))console.warn('Admin access check failed:',error);return}
+  adminDashboardData=data;card.hidden=false;renderAdminDashboard();
+ }catch(error){console.warn('Admin panel access check failed:',error)}
+}
+function renderAdminDashboard(){
+ if(!adminDashboardData)return;
+ const data=adminDashboardData,stats=data.stats||{};
+ $('adminRoleLabel').textContent='Текущая роль: '+(adminRoleNames[data.role]||data.role);
+ $('adminDashboardStatus').textContent='Данные загружены с сервера. Права подтверждены.';
+ const statItems=[['Пользователи',stats.users],['С подтверждённой почтой',stats.confirmed_users],['Администраторы',stats.admin_count],['Открытые обращения',stats.support_open],['Реферальные переходы',stats.referrals]];
+ $('adminStatsGrid').innerHTML=statItems.map(([label,value])=>'<div class="metric"><b>'+Number(value||0).toLocaleString('ru-RU')+'</b><span>'+label+'</span></div>').join('');
+ const canManage=['owner','co_owner'].includes(data.role);
+ $('adminAddMemberBox').hidden=!canManage;
+ $('adminMemberRole').querySelector('option[value="co_owner"]').hidden=data.role!=='owner';
+ const members=Array.isArray(data.members)?data.members:[];
+ $('adminMembersList').innerHTML=members.length?members.map(member=>{
+  const protectedOwner=member.role==='owner';
+  const actions=canManage&&!protectedOwner?'<button class="btn danger" type="button" data-admin-revoke="'+esc(member.user_id)+'" style="margin-top:7px">Убрать из команды</button>':'';
+  return '<div class="card" style="padding:12px;margin:8px 0;box-shadow:none"><div class="row wrap"><strong>'+esc(member.email||'Аккаунт без email')+'</strong><span class="pill">'+esc(adminRoleNames[member.role]||member.role)+'</span></div><div class="small" style="margin-top:5px">'+(member.status==='active'?'Активен':'Отозван')+'</div>'+actions+'</div>';
+ }).join(''):'<p class="small">В команде пока никого нет.</p>';
+}
+$('adminRefreshButton')?.addEventListener('click',refreshAdminPanelAccess);
+$('adminAuditInfoButton')?.addEventListener('click',()=>toast('Журнал действий хранится на сервере. Просмотр добавим следующим модулем.'));
+$('adminMembersList')?.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-admin-revoke]');if(!button||!cloudClient)return;
+ const userId=button.getAttribute('data-admin-revoke');
+ if(!confirm('Убрать этого участника из команды AZKAR?'))return;
+ button.disabled=true;
+ try{const {error}=await cloudClient.rpc('admin_revoke_member',{p_user_id:userId});if(error)throw error;toast('Доступ администратора отозван');await refreshAdminPanelAccess()}
+ catch(error){console.warn('Admin revoke failed:',error);toast(error?.message||'Не удалось изменить права');button.disabled=false}
+});
+$('adminAddMemberButton')?.addEventListener('click',async()=>{
+ const email=String($('adminMemberEmail')?.value||'').trim().toLowerCase(),role=$('adminMemberRole')?.value,button=$('adminAddMemberButton');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Укажи корректный email');return}
+ if(!cloudClient)return;
+ button.disabled=true;button.textContent='Добавляем…';
+ try{const {error}=await cloudClient.rpc('admin_set_member_role',{p_email:email,p_role:role});if(error)throw error;$('adminMemberEmail').value='';toast('Участник добавлен в команду');await refreshAdminPanelAccess()}
+ catch(error){console.warn('Admin role assignment failed:',error);toast(error?.message||'Не удалось назначить роль')}
+ finally{button.disabled=false;button.textContent='Добавить в команду'}
+});
 async function refreshAccountSecurityPanel(){
  const status=$('accountSecurityStatus'),emailInput=$('accountSecurityEmail'),send=$('accountSecuritySend');
  if(!status||!cloudClient)return;
@@ -1834,6 +1901,7 @@ async function syncPersonalCloud(){
   if(!session){const {data,error}=await cloudClient.auth.signInAnonymously();if(error)throw error;session=data.session}
   cloudUser=session.user;
   refreshAccountSecurityPanel();
+  refreshAdminPanelAccess();
   await processIncomingReferral();
   const {data:cloudData,error:readError}=await cloudClient.rpc('get_my_data_sync');
   if(readError)throw readError;
