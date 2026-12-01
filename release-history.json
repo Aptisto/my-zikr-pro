@@ -1,105 +1,6 @@
 {
   "releases": [
     {
-      "version": "1.2.02",
-      "previousVersion": "1.2.01",
-      "date": "2026-12-01",
-      "title": "Восстановлена история изменений обновлений",
-      "changes": [],
-      "showChanges": false,
-      "visibility": "internal"
-    },
-    {
-      "version": "1.2.01",
-      "previousVersion": "1.2.00",
-      "date": "2026-12-01",
-      "title": "Техническое обновление",
-      "changes": [],
-      "showChanges": false,
-      "visibility": "internal"
-    },
-    {
-      "version": "1.2.00",
-      "previousVersion": "1.1.99",
-      "date": "2026-12-01",
-      "title": "Единый стиль меню настроек",
-      "changes": [],
-      "showChanges": false,
-      "visibility": "internal"
-    },
-    {
-      "version": "1.1.99",
-      "previousVersion": "1.1.98",
-      "date": "2026-12-01",
-      "title": "Техническое обновление",
-      "changes": [],
-      "showChanges": false,
-      "visibility": "internal"
-    },
-    {
-      "version": "1.1.98",
-      "previousVersion": "1.1.97",
-      "date": "2026-12-01",
-      "title": "Техническое обновление",
-      "changes": [],
-      "showChanges": false,
-      "visibility": "internal"
-    },
-    {
-      "version": "1.1.97",
-      "previousVersion": "1.1.96",
-      "date": "2026-12-01",
-      "title": "Техническое обновление",
-      "changes": [],
-      "showChanges": false,
-      "visibility": "internal"
-    },
-    {
-      "version": "1.1.96",
-      "previousVersion": "1.1.95",
-      "date": "2026-12-01",
-      "title": "Техническое обновление",
-      "changes": [],
-      "showChanges": false,
-      "visibility": "internal"
-    },
-    {
-      "version": "1.1.95",
-      "previousVersion": "1.1.94",
-      "date": "2026-12-01",
-      "title": "Техническое обновление",
-      "changes": [],
-      "showChanges": false,
-      "visibility": "internal"
-    },
-    {
-      "version": "1.1.94",
-      "previousVersion": "1.1.93",
-      "date": "2026-12-01",
-      "title": "Техническое обновление",
-      "changes": [],
-      "showChanges": false,
-      "visibility": "internal"
-    },
-    {
-      "version": "1.1.93",
-      "previousVersion": "1.1.92",
-      "date": "2026-12-01",
-      "title": "Техническое обновление",
-      "changes": [],
-      "showChanges": false,
-      "visibility": "internal"
-    },
-    {
-      "version": "1.1.92",
-      "previousVersion": "1.1.91",
-      "date": "2026-12-01",
-      "title": "Техническое обновление",
-      "changes": [],
-      "showChanges": false,
-      "visibility": "internal"
-    },
-    {
       "version": "1.1.91",
       "previousVersion": "1.1.90",
       "date": "2026-12-01",
@@ -184,14 +85,6 @@
         "Исправлена публикация пользовательских заметок о релизе: новая версия получает публичное описание изменений вместо внутренней пометки"
       ],
       "visibility": "public"
-    },
-    {
-      "version": "1.1.84",
-      "previousVersion": "1.1.83",
-      "date": "2026-12-01",
-      "title": "Техническое обновление",
-      "changes": [],
-      "visibility": "internal"
     },
     {
       "version": "1.1.80",
