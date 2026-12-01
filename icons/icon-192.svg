@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="42" fill="#101b2a"/>
+  <circle cx="87" cy="91" r="48" fill="#d9c18a"/>
+  <circle cx="108" cy="76" r="43" fill="#101b2a"/>
+  <path d="M137 38l4.8 12.2L154 55l-12.2 4.8L137 72l-4.8-12.2L120 55l12.2-4.8z" fill="#f3e7c5"/>
+  <text x="96" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="2" fill="#f3e7c5">AZKAR</text>
+</svg>

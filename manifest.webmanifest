@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "AZKAR",
+  "short_name": "AZKAR",
+  "description": "Твой личный помощник в поминании Аллаха",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101b2a",
+  "theme_color": "#101b2a",
+  "icons": [
+    {
+      "src": "./icons/icon-192.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
