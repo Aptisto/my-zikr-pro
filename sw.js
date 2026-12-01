@@ -87,9 +87,26 @@ self.addEventListener('fetch',event=>{
  if(request.mode==='navigate'){event.respondWith((async()=>{
   const current=await caches.open(CACHE_NAME),currentHtml=await current.match('./index.html'),approved=await readApprovedVersion();
   if(approved===APP_VERSION)return currentHtml||Response.error();
-  const keys=(await caches.keys()).filter(k=>k.startsWith('moy-zikr-pro-')&&k!==CACHE_NAME).sort((a,b)=>parseInt(b.match(/v(\d+)$/)?.[1]||'0',10)-parseInt(a.match(/v(\d+)$/)?.[1]||'0',10));
-  for(const key of keys){const previous=await caches.open(key),page=await previous.match('./index.html');if(page)return page;}
-  return currentHtml||Response.error();
+  const keys=(await caches.keys()).filter(k=>k.startsWith('moy-zikr-pro-')&&k!==CACHE_NAME);
+  const pages=[];
+  for(const key of keys){
+   const previous=await caches.open(key),page=await previous.match('./index.html');
+   if(!page)continue;
+   const source=await page.clone().text();
+   const match=source.match(/const APP_VERSION='([^']+)'/);
+   pages.push({key,page,version:match?.[1]||'0'});
+  }
+  const previouslyApproved=await readApprovedVersion();
+  if(previouslyApproved){
+   const approvedPage=pages.find(item=>item.version===previouslyApproved);
+   if(approvedPage)return approvedPage.page;
+  }
+  // Without a saved approval (legacy installs), keep the oldest cached release.
+  pages.sort((a,b)=>{
+   const av=parseInt(a.key.match(/v(\d+)$/)?.[1]||'0',10),bv=parseInt(b.key.match(/v(\d+)$/)?.[1]||'0',10);
+   return av-bv;
+  });
+  return pages[0]?.page||currentHtml||Response.error();
  })());return;}
  event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME),cached=await cache.match(request);try{const response=await fetch(request,{cache:'no-store'});if(response.ok&&response.type!=='opaque'&&!url.search){const copy=response.clone();event.waitUntil(cache.put(request,copy).catch(()=>{}));}return response;}catch(_){return cached||Response.error();}})());
 });
