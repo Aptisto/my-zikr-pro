@@ -165,6 +165,10 @@ input:focus, select:focus, textarea:focus {
 .adhkarTabs button{border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--surface2);color:var(--ink);font-weight:800}
 .adhkarTabs button.active{background:var(--surface);border-color:var(--ink)}
 .adhkarItem{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:15px;margin:10px 0}
+.adhkarItem.is-current{border:2px solid var(--green);background:var(--greenSoft);box-shadow:0 8px 22px rgba(40,121,219,.10)}
+.adhkarItem.is-current .pill{background:var(--green);color:#fff}
+.adhkarItem.is-current .adhkarDone{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 4px 12px rgba(40,121,219,.22);font-weight:850}
+.adhkarItem.is-current .adhkarDone:active{transform:scale(.97)}
 .adhkarItem.done{opacity:.72}
 .adhkarItem.done .adhkarDone{background:var(--surface2);color:var(--muted)}
 .adhkarItem .arabic{font-size:25px;line-height:2;margin:13px 0}
@@ -1338,7 +1342,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.60';
+const APP_VERSION='1.1.61';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -1882,7 +1886,7 @@ db.adhkarCounts=db.adhkarCounts||{};
 function getAdhkarCount(item){return Number(db.adhkarCounts[communityDateKey()]?.[item.id]||0)}
 function setAdhkarCount(id,value){let k=communityDateKey(),items=BUILTIN_ADHKAR[activeAdhkarTab],wasComplete=items.every(x=>getAdhkarCount(x)>=x.target);db.adhkarCounts[k]=db.adhkarCounts[k]||{};let item=items.find(x=>x.id===id);if(!item)return;let old=Number(db.adhkarCounts[k][id]||0),next=Math.max(0,Math.min(item.target,Number(value)||0));db.adhkarCounts[k][id]=next;if(old<item.target&&next>=item.target)recordCommunityActivity('azkar_complete',1);let isComplete=items.every(x=>getAdhkarCount(x)>=x.target);if(!wasComplete&&isComplete){playAppSound('azkarComplete');playAppVibration('azkarComplete')};persist()}
 function changeAdhkar(id,delta){let item=BUILTIN_ADHKAR[activeAdhkarTab].find(x=>x.id===id);if(item)setAdhkarCount(id,getAdhkarCount(item)+delta)}
-function markAdhkar(id,checked){let item=BUILTIN_ADHKAR[activeAdhkarTab].find(x=>x.id===id);if(item)setAdhkarCount(id,checked?item.target:0)}
+function markAdhkar(id,checked){let items=BUILTIN_ADHKAR[activeAdhkarTab]||[],item=items.find(x=>x.id===id);if(!item)return;setAdhkarCount(id,checked?item.target:0);if(checked){let next=items.find(x=>x.id!==id&&getAdhkarCount(x)<x.target);if(next)requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('adhkar-'+next.id)?.scrollIntoView({behavior:'smooth',block:'center'})))}}
 function setAdhkarTab(tab){activeAdhkarTab=tab;renderAdhkar()}
 let renderingAdhkar=false;
 function renderAdhkar(){
@@ -1894,7 +1898,7 @@ function renderAdhkar(){
   $('adhkarHeading').textContent=activeAdhkarTab==='morning'?'Утренние азкары':'Вечерние азкары';
   $('adhkarProgress').textContent=`${done} / ${items.length} прочитано`;$('adhkarBar').style.width=(items.length?done/items.length*100:0)+'%';
   const safeText=value=>{try{return esc(typeof value==='string'?value:String(value??''))}catch(_){return ''}};
-  const builtinHtml=items.map(x=>{let count=getAdhkarCount(x),complete=count>=x.target;return `<article class="adhkarItem ${complete?'done':''}"><div class="row"><b class="name">${safeText(x.title)}</b><span class="pill">${complete?'Прочитано':x.target>1?count+' / '+x.target:'Не прочитано'}</span></div><div class="arabic" dir="rtl">${safeText(x.arabic)}</div><div class="adhkarTranslation">${safeText(x.translation)}</div><div class="adhkarTranslit">${safeText(x.translit)}</div><div class="adhkarSource">Источник: ${safeText(x.source)} · ${x.target>1?x.target+' повторений':''}</div><div class="adhkarControls">${x.target>1?`<button class="btn round" onclick="changeAdhkar('${x.id}',-1)" aria-label="Убавить">−</button><b class="count grow" style="font-size:24px">${count} / ${x.target}</b><button class="btn round" onclick="changeAdhkar('${x.id}',1)" aria-label="Добавить повторение">＋</button>`:`<span class="grow small">${complete?'Отмечено как прочитанное':'После чтения отметь выполнение'}</span>`}<button class="btn adhkarDone" onclick="markAdhkar('${x.id}',${!complete})">${complete?'Снять отметку':'✓ Прочитал'}</button></div></article>`}).join('');
+  const builtinHtml=items.map(x=>{let count=getAdhkarCount(x),complete=count>=x.target;let current=!complete&&items.find(y=>getAdhkarCount(y)<y.target)?.id===x.id;return `<article id="adhkar-${x.id}" class="adhkarItem ${complete?'done':''} ${current?'is-current':''}"><div class="row"><b class="name">${safeText(x.title)}</b><span class="pill">${complete?'Прочитано':x.target>1?count+' / '+x.target:'Не прочитано'}</span></div><div class="arabic" dir="rtl">${safeText(x.arabic)}</div><div class="adhkarTranslation">${safeText(x.translation)}</div><div class="adhkarTranslit">${safeText(x.translit)}</div><div class="adhkarSource">Источник: ${safeText(x.source)} · ${x.target>1?x.target+' повторений':''}</div><div class="adhkarControls">${x.target>1?`<button class="btn round" onclick="changeAdhkar('${x.id}',-1)" aria-label="Убавить">−</button><b class="count grow" style="font-size:24px">${count} / ${x.target}</b><button class="btn round" onclick="changeAdhkar('${x.id}',1)" aria-label="Добавить повторение">＋</button>`:`<span class="grow small">${complete?'Отмечено как прочитанное':'После чтения отметь выполнение'}</span>`}<button class="btn adhkarDone" onclick="markAdhkar('${x.id}',${!complete})">${complete?'Снять отметку':'✓ Прочитал'}</button></div></article>`}).join('');
   const custom=Array.isArray(db.items)?db.items.filter(x=>x&&x.group===activeAdhkarTab):[];
   const customHtml=custom.length?`<h3 style="margin:18px 0 8px">Добавленные тобой азкары</h3>`+custom.map(x=>`<article class="adhkarItem"><div class="row"><b class="name">${safeText(x.name)}</b><span class="pill">${getCount(x)} / ${Number(x.target)||99}</span></div>${x.arabic?`<div class="arabic" dir="rtl">${safeText(x.arabic)}</div>`:''}${x.translation?`<div class="adhkarTranslation">${safeText(x.translation)}</div>`:''}<div class="adhkarControls"><button class="btn round" onclick="changeCount(${Number(x.id)},-1)">−</button><b class="count grow" style="font-size:24px">${getCount(x)} / ${Number(x.target)||99}</b><button class="btn round" onclick="changeCount(${Number(x.id)},1)">＋</button></div></article>`).join(''):'';
   $('adhkarItems').innerHTML=builtinHtml+customHtml;
