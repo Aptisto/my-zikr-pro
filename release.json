@@ -1,11 +1,8 @@
 {
-  "version": "1.2.05",
-  "previousVersion": "1.2.04",
+  "version": "1.2.06",
+  "previousVersion": "1.2.05",
   "date": "2026-12-02",
-  "title": "Улучшены интервалы главной страницы",
-  "changes": [
-    "Увеличен отступ между подписью общей статистики пользователей и карточкой наставления"
-  ],
-  "showChanges": true,
-  "visibility": "public"
+  "title": "Техническое обновление",
+  "changes": [],
+  "showChanges": false
 }
