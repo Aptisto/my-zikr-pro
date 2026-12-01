@@ -1,12 +1,12 @@
-const APP_VERSION = '1.1.77';
-const CACHE_NAME = 'moy-zikr-pro-v131';
+const APP_VERSION = '1.1.78';
+const CACHE_NAME = 'moy-zikr-pro-v132';
+// Кэшируем только обязательные файлы, реально присутствующие в публикации.
+// Отсутствие необязательных иконок/manifest не должно блокировать установку обновления.
 const CORE_ASSETS = [
   './',
   './index.html',
   './release-history.json',
-  './release.json',
-  './manifest.webmanifest',
-  './icons/icon-192.png?v=22'
+  './release.json'
 ];
 
 // Новая версия ожидает подтверждения пользователя.
