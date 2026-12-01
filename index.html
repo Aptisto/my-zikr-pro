@@ -1281,6 +1281,7 @@ body{
   <div class="grid2" id="adminStatsGrid" style="margin-top:10px"></div>
   <h3 style="margin-top:18px">Команда</h3>
   <div id="adminMembersList" class="small">Загрузка списка…</div>
+  <div id="adminAuditPanel" hidden style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><strong>Последние действия</strong><div id="adminAuditList" class="small" style="margin-top:8px"></div></div>
   <div id="adminAddMemberBox" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
    <strong>Добавить администратора</strong>
    <p class="small">Можно назначить роль только аккаунту AZKAR с подтверждённой почтой.</p>
@@ -1845,7 +1846,18 @@ function renderAdminDashboard(){
  }).join(''):'<p class="small">В команде пока никого нет.</p>';
 }
 $('adminRefreshButton')?.addEventListener('click',refreshAdminPanelAccess);
-$('adminAuditInfoButton')?.addEventListener('click',()=>toast('Журнал действий хранится на сервере. Просмотр добавим следующим модулем.'));
+$('adminAuditInfoButton')?.addEventListener('click',async()=>{
+ const panel=$('adminAuditPanel'),list=$('adminAuditList');if(!panel||!cloudClient)return;
+ panel.hidden=false;list.textContent='Загружаем журнал…';
+ try{
+  const {data,error}=await cloudClient.rpc('admin_get_audit_log',{p_limit:30});if(error)throw error;
+  list.innerHTML=Array.isArray(data)&&data.length?data.map(item=>{
+   const when=new Date(item.created_at).toLocaleString('ru-RU');
+   const detail=item.details&&typeof item.details==='object'?Object.entries(item.details).map(([k,v])=>esc(k)+': '+esc(String(v))).join(' · '):'';
+   return '<div class="settingLine"><strong>'+esc(item.action)+'</strong><div>'+esc(item.actor_email||'Системное действие')+' · '+esc(when)+'</div><div>'+detail+'</div></div>';
+  }).join(''):'<p>Записей пока нет.</p>';
+ }catch(error){list.textContent=error?.message||'Не удалось загрузить журнал'}
+});
 $('adminMembersList')?.addEventListener('click',async event=>{
  const button=event.target.closest('[data-admin-revoke]');if(!button||!cloudClient)return;
  const userId=button.getAttribute('data-admin-revoke');
