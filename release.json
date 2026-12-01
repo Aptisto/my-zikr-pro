@@ -4,5 +4,6 @@
   "date": "2026-12-01",
   "title": "Техническое обновление",
   "changes": [],
-  "showChanges": false
+  "showChanges": false,
+  "visibility": "internal"
 }
