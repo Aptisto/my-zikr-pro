@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "version": "1.2.01",
+      "previousVersion": "1.2.00",
+      "date": "2026-12-01",
+      "title": "Техническое обновление",
+      "changes": [],
+      "showChanges": false,
+      "visibility": "internal"
+    },
+    {
       "version": "1.2.00",
       "previousVersion": "1.1.99",
       "date": "2026-12-01",
