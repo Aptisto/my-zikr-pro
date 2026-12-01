@@ -1349,7 +1349,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.74';
+const APP_VERSION='1.1.75';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2305,22 +2305,53 @@ function isNewerAppRelease(version){
  }
  return false;
 }
+function waitForAppUpdateWorker(registration,timeout=20000){
+ if(registration?.waiting)return Promise.resolve(registration.waiting);
+ return new Promise(resolve=>{
+  let settled=false;
+  const finish=worker=>{
+   if(settled)return;
+   settled=true;
+   clearTimeout(timer);
+   registration.removeEventListener('updatefound',onUpdateFound);
+   resolve(worker||registration.waiting||null);
+  };
+  const watch=worker=>{
+   if(!worker)return;
+   const inspect=()=>{
+    if(registration.waiting)finish(registration.waiting);
+    else if(worker.state==='installed')finish(registration.waiting);
+    else if(worker.state==='redundant')finish(null);
+   };
+   worker.addEventListener('statechange',inspect);
+   inspect();
+  };
+  const onUpdateFound=()=>watch(registration.installing);
+  const timer=setTimeout(()=>finish(registration.waiting),timeout);
+  registration.addEventListener('updatefound',onUpdateFound);
+  if(registration.installing)watch(registration.installing);
+  if(registration.waiting)finish(registration.waiting);
+ });
+}
 async function checkAppRelease(registration){
  if(!registration||!navigator.onLine||updateCheckInFlight)return;
  updateCheckInFlight=true;
  try{
-  // Проверяем скрипт Service Worker независимо от release.json:
-  // так браузер обнаружит новую сборку даже при временном рассинхроне метаданных.
-  try{await registration.update()}catch(workerError){console.warn('Service Worker update check failed',workerError)}
   const response=await fetch('./release.json?check='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('Не удалось получить сведения о версии');
   const release=await response.json();
   if(!isNewerAppRelease(release.version)||isAppUpdateSnoozed(release.version))return;
   pendingAppUpdateRegistration=registration;
-  if(registration.waiting)await showWaitingAppUpdate(registration);
+  let waiting=registration.waiting;
+  if(!waiting){
+   // Подписываемся на появление и установку worker ДО запуска проверки.
+   const workerPromise=waitForAppUpdateWorker(registration);
+   try{await registration.update()}catch(workerError){console.warn('Service Worker update check failed',workerError)}
+   waiting=registration.waiting||await workerPromise;
+  }
+  if(waiting&&registration.waiting===waiting)await showWaitingAppUpdate(registration);
  }catch(error){console.warn('App release check failed',error)}finally{updateCheckInFlight=false}
 }
-
 function finishApprovedAppUpdate(){
  if(!appUpdateReloadApproved||appUpdateReloadStarted)return;
  const registration=pendingAppUpdateRegistration;
