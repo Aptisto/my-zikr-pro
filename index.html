@@ -976,7 +976,7 @@ body{
 }
 
 /* v1.1.32 — expandable fourth community metric */
-#page-adhkar > .metrics{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(5px,1vw,10px)!important;margin:0 0 14px}
+#page-adhkar > .metrics{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(5px,1vw,10px)!important;margin:0 0 8px}
 #page-adhkar > .metrics .metric{min-width:0;padding:clamp(7px,1.8vw,13px);background:var(--surface);border:1px solid var(--line);border-radius:clamp(15px,3vw,20px);box-shadow:var(--shadow)}
 #page-adhkar > .metrics .metric b{font-size:clamp(18px,4.7vw,25px)}
 #page-adhkar > .metrics .metric span{font-size:clamp(9px,2.1vw,11px);overflow-wrap:anywhere}
@@ -1347,7 +1347,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.1.67';
+const APP_VERSION='1.1.68';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
