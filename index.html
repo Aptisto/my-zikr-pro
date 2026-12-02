@@ -1601,7 +1601,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.08';
+const APP_VERSION='1.2.09';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2804,11 +2804,10 @@ function compareAppVersions(a,b){
 }
 function initInstalledAppTracking(){
  try{
-  let version=localStorage.getItem('mzp_installed_app_version');
-  if(version!==APP_VERSION){version=APP_VERSION;localStorage.setItem('mzp_installed_app_version',version);localStorage.setItem('mzp_installed_app_at',new Date().toISOString());}
-  if($('appVersionLabel'))$('appVersionLabel').textContent=version;
+  const version=localStorage.getItem('mzp_installed_app_version');
+  if($('appVersionLabel'))$('appVersionLabel').textContent=version||'Проверка…';
   const at=localStorage.getItem('mzp_installed_app_at');
-  if($('appLastUpdatedLabel'))$('appLastUpdatedLabel').textContent=at?new Date(at).toLocaleDateString('ru-RU'):'Дата не сохранена';
+  if($('appLastUpdatedLabel'))$('appLastUpdatedLabel').textContent=at?new Date(at).toLocaleDateString('ru-RU'):'Определяется';
  }catch(error){console.warn('Installed version tracking unavailable',error)}
 }
 function getInstalledAppVersion(){
@@ -2817,10 +2816,11 @@ function getInstalledAppVersion(){
 function recordInstalledAppVersion(version){
  try{
   const value=String(version||APP_VERSION);
-  localStorage.setItem('mzp_installed_app_version',value);
-  localStorage.setItem('mzp_installed_app_at',new Date().toISOString());
+  const previous=localStorage.getItem('mzp_installed_app_version');
+  if(previous!==value){localStorage.setItem('mzp_installed_app_version',value);localStorage.setItem('mzp_installed_app_at',new Date().toISOString());}
   if($('appVersionLabel'))$('appVersionLabel').textContent=value;
-  if($('appLastUpdatedLabel'))$('appLastUpdatedLabel').textContent=new Date().toLocaleDateString('ru-RU');
+  const at=localStorage.getItem('mzp_installed_app_at');
+  if($('appLastUpdatedLabel'))$('appLastUpdatedLabel').textContent=at?new Date(at).toLocaleDateString('ru-RU'):'Дата не сохранена';
  }catch(error){console.warn('Could not record installed version',error)}
 }
 function isAppUpdateSnoozed(version){
@@ -2936,26 +2936,19 @@ async function checkAppRelease(registration){
   const response=await fetch('./release.json?check='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('Не удалось получить сведения о версии');
   const release=await response.json();
-  if(!isNewerAppRelease(release.version)||isAppUpdateSnoozed(release.version))return;
+  if(isAppUpdateSnoozed(release.version))return;
   pendingAppUpdateRegistration=registration;
-  // A waiting worker may have appeared while the app was suspended.
+  // Compare the published release with the active Service Worker, not APP_VERSION:
+  // the HTML shell may already contain the new APP_VERSION before user approval.
   if(registration.waiting){await showWaitingAppUpdate(registration);return;}
   const activeVersion=await workerRelease(registration.active);
-  if(activeVersion&&compareAppVersions(activeVersion,APP_VERSION)>0){await showWaitingAppUpdate(registration);return;}
-  // Start the browser's update algorithm, then poll registration.waiting.
-  // On iOS installed web apps, updatefound/statechange notifications can be
-  // delayed or missed while the app is backgrounded; the registration itself
-  // remains the authoritative source of the installed update.
+  if(activeVersion&&compareAppVersions(activeVersion,release.version)>=0)return;
   try{await registration.update()}catch(workerError){console.warn('Service Worker update check failed',workerError)}
   const deadline=Date.now()+120000;
   while(Date.now()<deadline&&navigator.onLine&&document.visibilityState==='visible'){
-   if(registration.waiting){
-    await showWaitingAppUpdate(registration);
-    return;
-   }
+   if(registration.waiting){await showWaitingAppUpdate(registration);return;}
    await new Promise(resolve=>setTimeout(resolve,1000));
   }
-  // One final check handles the transition at the end of the polling window.
   if(registration.waiting)await showWaitingAppUpdate(registration);
  }catch(error){console.warn('App release check failed',error)}finally{updateCheckInFlight=false}
 }
@@ -2980,24 +2973,25 @@ function reportAppUpdateFailure(){
  if(status)status.textContent='Не удалось установить обновление. Проверь интернет и повтори попытку.';
 }
 async function showWaitingAppUpdate(registration){
- const worker=registration?.waiting||registration?.active;
+ const worker=registration?.waiting;
  if(!worker||!navigator.onLine||updateModalInFlight)return;
  updateModalInFlight=true;
  try{
   const response=await fetch('./release.json?'+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('release metadata unavailable');
   const release=await response.json();
-  if(!isNewerAppRelease(release.version)||isAppUpdateSnoozed(release.version)||appUpdateReloadApproved)return;
+  if(isAppUpdateSnoozed(release.version)||appUpdateReloadApproved)return;
+  const installedVersion=await workerRelease(registration.active);
+  const candidateVersion=await workerRelease(worker);
+  if(!installedVersion||compareAppVersions(installedVersion,release.version)>=0||candidateVersion!==release.version||registration.waiting!==worker)return;
   const historyResponse=await fetch('./release-history.json?'+Date.now(),{cache:'no-store'});
   const history=historyResponse.ok?await historyResponse.json():{releases:[]};
-  const installedVersion=getInstalledAppVersion();
   const publicReleases=Array.isArray(history.releases)?history.releases.filter(entry=>entry.visibility!=='internal'):[];
-  const all=publicReleases;
   release.fromVersion=installedVersion;
-  release.releases=all.filter(entry=>compareAppVersions(entry.version,installedVersion)>0&&compareAppVersions(entry.version,release.version)<=0).sort((a,b)=>compareAppVersions(b.version,a.version));
+  release.releases=publicReleases.filter(entry=>compareAppVersions(entry.version,installedVersion)>0&&compareAppVersions(entry.version,release.version)<=0).sort((a,b)=>compareAppVersions(b.version,a.version));
   if(!release.releases.length&&release.visibility!=='internal')release.releases=[{version:release.version,date:release.date||'2026-11-30',title:release.title,changes:release.changes||[]}];
   release.previousVersion=installedVersion;
-  if(await workerRelease(worker)!==release.version||(registration.waiting!==worker&&registration.active!==worker))return;
+  recordInstalledAppVersion(installedVersion);
   verifiedWaitingWorker=worker;
   pendingAppUpdateRegistration=registration;
   openAppUpdateModal(release);
@@ -3057,6 +3051,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
     .then(registration => {
+      workerRelease(registration.active).then(version=>{if(version)recordInstalledAppVersion(version);});
       preparePushDependencies();
       $('offlineStatus').textContent = 'Офлайн-режим и проверка обновлений включены';
       // Проверяем обновления при запуске, возвращении в приложение и периодически.
