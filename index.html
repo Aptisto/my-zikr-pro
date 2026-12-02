@@ -1391,7 +1391,21 @@ body{
 #page-settings .adminSupportStats span,#page-settings .adminHealthStats span{color:var(--muted)}
 #page-settings .adminSupportStats b,#page-settings .adminHealthStats b{font-size:13px}
 @media(min-width:560px){#page-settings .adminAnalyticsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style></head>
+</style><style id="azkar-admin-content-groups-v1">
+#page-settings .adminContentList{display:grid;gap:9px;margin-top:12px}
+#page-settings .adminContentGroup{overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+#page-settings .adminContentGroup>summary{display:flex;align-items:center;gap:10px;min-height:58px;padding:9px 11px;cursor:pointer;list-style:none}
+#page-settings .adminContentGroup>summary::-webkit-details-marker{display:none}
+#page-settings .adminContentGroupIcon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:var(--surface2);font-size:17px}
+#page-settings .adminContentGroupCopy{display:grid;gap:3px;flex:1;min-width:0}
+#page-settings .adminContentGroupCopy strong{font-size:13px}
+#page-settings .adminContentGroupCopy small{font-size:11px;color:var(--muted)}
+#page-settings .adminContentGroupChevron{color:var(--muted);font-size:21px;transition:transform .18s ease}
+#page-settings .adminContentGroup[open] .adminContentGroupChevron{transform:rotate(180deg)}
+#page-settings .adminContentGroupRows{display:grid;gap:6px;padding:0 9px 9px}
+#page-settings .adminContentGroupRows .adminContentRow{margin:0;padding:9px 10px;background:var(--surface2);border-radius:11px}
+</style>
+</head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
   <div class="startupLoaderInner">
@@ -1601,7 +1615,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.11';
+const APP_VERSION='1.2.12';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2572,7 +2586,10 @@ async function loadAdminContent(){
   const {data,error}=await cloudClient.rpc('admin_get_content');if(error)throw error;
   adminContentRows=Array.isArray(data)?data:[];
   $('adminContentStatus').textContent='В каталоге: '+adminContentRows.length+' азкаров';
-  $('adminContentList').innerHTML=adminContentRows.map(x=>'<div class="adminContentRow"><div class="adminContentRowCopy"><strong>'+esc(x.title)+'</strong><small>'+(x.collection==='morning'?'Утро':'Вечер')+' · '+Number(x.target||1)+' повторений · '+(x.is_published?'Опубликован':'Черновик')+'</small></div><button class="btn" type="button" data-edit-content="'+esc(x.slug)+'">Изменить</button></div>').join('');
+  const groups=[{key:'morning',title:'Утренние азкары',icon:'☀️'},{key:'evening',title:'Вечерние азкары',icon:'🌙'}];
+  const known=new Set(groups.map(g=>g.key));
+  adminContentRows.forEach(x=>{if(x.collection&&!known.has(x.collection)){known.add(x.collection);groups.push({key:x.collection,title:String(x.collection).replace(/[_-]+/g,' ').replace(/^./,c=>c.toUpperCase()),icon:'📚'})}});
+  $('adminContentList').innerHTML=groups.map(g=>{const rows=adminContentRows.filter(x=>(x.collection||'morning')===g.key);if(!rows.length)return '';return '<details class="adminContentGroup"><summary><span class="adminContentGroupIcon" aria-hidden="true">'+g.icon+'</span><span class="adminContentGroupCopy"><strong>'+esc(g.title)+'</strong><small>'+rows.length+' '+(rows.length===1?'азкар':'азкаров')+'</small></span><span class="adminContentGroupChevron" aria-hidden="true">⌄</span></summary><div class="adminContentGroupRows">'+rows.map(x=>'<div class="adminContentRow"><div class="adminContentRowCopy"><strong>'+esc(x.title)+'</strong><small>'+Number(x.target||1)+' повторений · '+(x.is_published?'Опубликован':'Черновик')+'</small></div><button class="btn" type="button" data-edit-content="'+esc(x.slug)+'">Изменить</button></div>').join('')+'</div></details>'}).join('')||'<div class="small">Контент пока не добавлен</div>';
  }catch(error){$('adminContentStatus').textContent=error?.message||'Не удалось загрузить каталог';$('adminContentList').innerHTML=''}
 }
 function openAdminContentEditor(x){
