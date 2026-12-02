@@ -1601,7 +1601,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.06';
+const APP_VERSION='1.2.07';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2256,12 +2256,30 @@ window.addEventListener('online',()=>{if(cloudClient)syncPersonalCloud()});
 window.addEventListener('focus',()=>{if(cloudClient&&navigator.onLine)syncPersonalCloud()});
 
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
+function scrollReadingItemIntoView(element){
+ if(!element)return;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!element.isConnected)return;
+  const rect=element.getBoundingClientRect();
+  const viewportHeight=window.visualViewport?.height||window.innerHeight||document.documentElement.clientHeight;
+  const safeTop=18,safeBottom=96;
+  const available=Math.max(160,viewportHeight-safeTop-safeBottom);
+  const targetTop=rect.height>available
+   ? (window.scrollY||document.documentElement.scrollTop)+rect.top-safeTop
+   : (window.scrollY||document.documentElement.scrollTop)+rect.top-(available-rect.height)/2-safeTop;
+  window.scrollTo({top:Math.max(0,targetTop),behavior:'smooth'});
+ }));
+}
+function scrollToNextZikr(){
+ const next=document.querySelector('.zikrCard.is-current');
+ if(next)scrollReadingItemIntoView(next);
+}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function syncDailyHistory(k=periodKey()){db.history=db.history||{};db.history[k]=db.items.reduce((sum,item)=>sum+(Number(item.counts?.[k])||0),0)}
 function previousPeriodKey(k=periodKey()){let [year,month,day]=k.split('-').map(Number);return new Date(Date.UTC(year,month-1,day-1)).toISOString().slice(0,10)}
 function addToHistory(n){let k=periodKey();syncDailyHistory(k);if(n>0&&db.lastActive!==k){let yesterday=previousPeriodKey(k);db.streak=db.lastActive===yesterday?(db.streak||0)+1:1;db.lastActive=k}}
 function currentZikr(){const round=currentZikrRound();return db.items.find(z=>getCount(z)<round*Math.max(1,Number(z.target)||1))||null}
-function changeCount(id,n){let x=db.items.find(z=>String(z.id)===String(id));if(!x)return;let amount=Number(n)||0;if(amount<=0)return;let round=currentZikrRound(),limit=round*Math.max(1,Number(x.target)||1);if(currentZikr()?.id!==x.id){toast("Сначала заверши предыдущий зикр");return}let k=periodKey();x.counts=x.counts||{};let old=Number(x.counts[k])||0,next=Math.max(0,Math.min(limit,old+amount)),actual=next-old;x.counts[k]=next;syncDailyHistory(k);if(actual>0){addToHistory(actual);recordCommunityActivity('zikr_repeat',actual);let before=getRoundCount({...x,counts:{[k]:old}}),after=getRoundCount(x);if(before<33&&after>=33){playAppSound('milestone33');playAppVibration('milestone33')}if(before<66&&after>=66){playAppSound('milestone66');playAppVibration('milestone66')}if(after>=Number(x.target)||old<Number(x.target)&&next>=Number(x.target)){playAppSound('zikrComplete');playAppVibration('zikrComplete')}}persist()}
+function changeCount(id,n){let x=db.items.find(z=>String(z.id)===String(id));if(!x)return;let amount=Number(n)||0;if(amount<=0)return;let round=currentZikrRound(),limit=round*Math.max(1,Number(x.target)||1);if(currentZikr()?.id!==x.id){toast("Сначала заверши предыдущий зикр");return}let k=periodKey();x.counts=x.counts||{};let old=Number(x.counts[k])||0,next=Math.max(0,Math.min(limit,old+amount)),actual=next-old;x.counts[k]=next;syncDailyHistory(k);if(actual>0){addToHistory(actual);recordCommunityActivity('zikr_repeat',actual);let before=getRoundCount({...x,counts:{[k]:old}}),after=getRoundCount(x);if(before<33&&after>=33){playAppSound('milestone33');playAppVibration('milestone33')}if(before<66&&after>=66){playAppSound('milestone66');playAppVibration('milestone66')}if(after>=Number(x.target)||old<Number(x.target)&&next>=Number(x.target)){playAppSound('zikrComplete');playAppVibration('zikrComplete')}}let completedCurrent=next>=limit;persist();if(completedCurrent)scrollToNextZikr()}
 function deleteZikr(id){if(!confirm('Удалить этот зикр и его счётчики?'))return;db.items=db.items.filter(x=>x.id!==id);persist()}
 function normalizeZikrLabel(value){return String(value||'').toLocaleLowerCase('ru').replace(/[ъьʻʼ'’`]/g,'').replace(/[\s\u200b\u200c\u200d\uFEFF\-‐‑‒–—.,:;!?()\[\]{}]/g,'')}
 function zikrCard(x){let done=getRoundCount(x)>=x.target,current=currentZikr()?.id===x.id,state=done?'is-done':current?'is-current':'is-waiting',sameLabel=x.translation&&normalizeZikrLabel(x.name)===normalizeZikrLabel(x.translation);return `<article class="zikrCard ${state}"><div class="row"><b class="name">${esc(x.name)}</b><span class="pill">${pct(x)}%</span></div>${x.arabic?`<div class="arabic" dir="rtl">${esc(x.arabic)}</div>`:''}${x.translation&&!sameLabel?`<div class="desc">${esc(x.translation)}</div>`:''}<div class="row" style="margin-top:8px"><b class="count">${getRoundCount(x)}</b><span class="small">цель: ${x.target}</span></div><div class="row" style="margin:2px 0 7px"><span class="pill zikrRoundPill" title="Текущий круг за сегодня">◉ Круг ${currentZikrRound()}</span><span class="tiny">За день: ${getCount(x)}</span></div><div class="bar"><i style="width:${pct(x)}%"></i></div><div class="zikrControls"><button class="btn zikrPlus" ${current?`onclick="changeCount(${x.id},1)"`:'disabled title="Сначала заверши предыдущий зикр"'} aria-label="Добавить одно повторение"><span>Нажми</span></button><button class="btn outline zikrSettings" aria-label="Настроить зикр" onclick="editZikr(${x.id})">⋯</button></div></article>`}
@@ -2315,7 +2333,7 @@ db.adhkarCounts=db.adhkarCounts||{};
 function getAdhkarCount(item){return Number(db.adhkarCounts[communityDateKey()]?.[item.id]||0)}
 function setAdhkarCount(id,value){let k=communityDateKey(),items=BUILTIN_ADHKAR[activeAdhkarTab],wasComplete=items.every(x=>getAdhkarCount(x)>=x.target);db.adhkarCounts[k]=db.adhkarCounts[k]||{};let item=items.find(x=>x.id===id);if(!item)return;let old=Number(db.adhkarCounts[k][id]||0),next=Math.max(0,Math.min(item.target,Number(value)||0));db.adhkarCounts[k][id]=next;if(old<item.target&&next>=item.target)recordCommunityActivity('azkar_complete',1);let isComplete=items.every(x=>getAdhkarCount(x)>=x.target);if(!wasComplete&&isComplete){playAppSound('azkarComplete');playAppVibration('azkarComplete')};persist()}
 function changeAdhkar(id,delta){let item=BUILTIN_ADHKAR[activeAdhkarTab].find(x=>x.id===id);if(item&&Number(delta)>0)setAdhkarCount(id,getAdhkarCount(item)+Number(delta))}
-function markAdhkar(id,checked){let items=BUILTIN_ADHKAR[activeAdhkarTab]||[],item=items.find(x=>x.id===id);if(!item)return;setAdhkarCount(id,checked?item.target:0);if(checked){let next=items.find(x=>x.id!==id&&getAdhkarCount(x)<x.target);if(next)requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('adhkar-'+next.id)?.scrollIntoView({behavior:'smooth',block:'center'})))}}
+function markAdhkar(id,checked){let items=BUILTIN_ADHKAR[activeAdhkarTab]||[],item=items.find(x=>x.id===id);if(!item)return;setAdhkarCount(id,checked?item.target:0);if(checked){let next=items.find(x=>x.id!==id&&getAdhkarCount(x)<x.target);if(next)scrollReadingItemIntoView(document.getElementById('adhkar-'+next.id))}}
 function setAdhkarTab(tab){activeAdhkarTab=tab;renderAdhkar()}
 let renderingAdhkar=false;
 function renderAdhkar(){
