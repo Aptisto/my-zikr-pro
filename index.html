@@ -1998,6 +1998,22 @@ function renderAllTime(){
  $('myAzkarToday').textContent='Сегодня: '+statsFmt(p.todayAzkar);
  statsGauge('myZikrGauge',p.todayZikr,p.zikr);statsGauge('myAzkarGauge',p.todayAzkar,p.azkar);
 }
+async function syncCommunityPersonalHistory(){
+ const personal=personalAllTime();
+ const payload={
+  p_installation_id:getCommunityInstallationId(),
+  p_zikr_repeats:Math.max(0,Math.trunc(Number(personal.zikr)||0)),
+  p_azkar_repeats:Math.max(0,Math.trunc(Number(personal.azkar)||0))
+ };
+ const response=await fetch(COMMUNITY_STATS_URL+'sync_community_activity_history',{
+  method:'POST',
+  headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
+  body:JSON.stringify(payload),
+  cache:'no-store'
+ });
+ if(!response.ok)throw Error('HTTP '+response.status);
+ return response.json();
+}
 async function requestAllTime(){
  const date=communityDateKey();
  if(allTimeLoading)return;
@@ -2014,6 +2030,7 @@ async function requestAllTime(){
  allTimeLoading=true;
  $('globalTotalsStatus').textContent='Получаем суммарные данные сообщества…';
  try{
+  try{await syncCommunityPersonalHistory()}catch(syncError){console.warn('Personal activity history sync deferred:',syncError)}
   const response=await fetch(COMMUNITY_STATS_URL+'get_community_stats_all_time',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},body:'{}',cache:'no-store'});
   if(!response.ok)throw Error('HTTP '+response.status);
   const totals=parseCommunityTotals(await response.json());
