@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://rsms.me" crossorigin>
 <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"><link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.svg"><link rel="apple-touch-icon" type="image/png" sizes="192x192" href="./icons/icon-192.svg">
 <title>Azkar</title>
 <script>
 window.__mzpStartupAt=Date.now();
@@ -1952,10 +1952,11 @@ const statsNum=n=>n!==null&&n!==undefined&&n!==''&&Number.isFinite(Number(n))&&N
 const statsFmt=n=>Number(n).toLocaleString('ru-RU');
 const COMMUNITY_LIFETIME_CACHE_KEY='mzp_community_lifetime_stats_v1';
 const COMMUNITY_LIFETIME_CHECK_KEY='mzp_community_lifetime_checked_v2';
-let allTimeCommunity=null,allTimeLoading=false;
+let allTimeCommunity=null,allTimeLoading=false,allTimeFetchedAt=0;
 try{
  const stored=JSON.parse(localStorage.getItem(COMMUNITY_LIFETIME_CACHE_KEY)||'null');
  if(stored?.data&&typeof stored.data==='object')allTimeCommunity=stored.data;
+ allTimeFetchedAt=Number(stored?.fetchedAt)||0;
 }catch(error){console.warn('Lifetime community cache unavailable:',error)}
 
 function statsGauge(id,day,total){
@@ -2000,17 +2001,14 @@ function renderAllTime(){
 async function requestAllTime(){
  const date=communityDateKey();
  if(allTimeLoading)return;
- let checkedToday=false;
- try{checkedToday=localStorage.getItem(COMMUNITY_LIFETIME_CHECK_KEY)===date}catch(_){}
- if(checkedToday){
-  $('globalTotalsStatus').textContent=allTimeCommunity
-   ?'Шкалы показывают долю сегодняшних результатов в общих показателях.'
-   :'Сервер пока не предоставляет общие итоги за всё время. Сегодняшние показатели и личная история доступны отдельно.';
+ if(allTimeFetchedAt>0&&Date.now()-allTimeFetchedAt<60*1000){
+  $('globalTotalsStatus').textContent='Шкалы показывают долю сегодняшних результатов в общих показателях.';
   renderAllTime();
   return;
  }
  if(!navigator.onLine){
   $('globalTotalsStatus').textContent='Нет интернета. Личная статистика доступна по сохранённой истории.';
+  renderAllTime();
   return;
  }
  allTimeLoading=true;
@@ -2021,7 +2019,8 @@ async function requestAllTime(){
   const totals=parseCommunityTotals(await response.json());
   if(!totals)throw Error('Missing totals');
   allTimeCommunity=totals;
-  try{localStorage.setItem(COMMUNITY_LIFETIME_CACHE_KEY,JSON.stringify({data:totals}))}catch(_){}
+  allTimeFetchedAt=Date.now();
+  try{localStorage.setItem(COMMUNITY_LIFETIME_CACHE_KEY,JSON.stringify({data:totals,fetchedAt:allTimeFetchedAt}))}catch(_){}
   $('globalTotalsStatus').textContent='Шкалы показывают долю сегодняшних результатов в общих показателях.';
   try{localStorage.setItem(COMMUNITY_LIFETIME_CHECK_KEY,date)}catch(_){}
  }catch(error){
