@@ -1601,7 +1601,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.07';
+const APP_VERSION='1.2.08';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -3233,6 +3233,45 @@ supportForm?.addEventListener('submit',async event=>{
 #page-settings .settingsGrid>#appDataSettings .mzpDataPanel{padding:15px;border-radius:17px}
 #page-settings .settingsGrid>.mzpSettingsItem .mzpSettingIcon{background:var(--greenSoft);color:var(--green)}
 @media(max-width:380px){#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody{margin:9px;padding:12px}#page-settings .settingsGrid>#appDataSettings>.mzpSettingsBody{padding:0}}
+
+/* AZKAR_SETTINGS_COMPACT_UNIFIED_V2: one compact inner-panel rhythm for all settings sections. */
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody{
+ margin:10px;padding:13px;border:1px solid var(--line);border-radius:16px;
+ background:var(--surface2);color:var(--ink);min-width:0;box-sizing:border-box;
+}
+#page-settings .settingsGrid>#appDataSettings>.mzpSettingsBody{margin:10px;padding:0;border:0;background:transparent}
+#page-settings .settingsGrid>#appDataSettings .mzpDataPanel{padding:13px;border-radius:16px}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody>p{margin:10px 0;font-size:12px;line-height:1.55}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody>.row{gap:9px;min-width:0}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody>.row b,
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody>strong{font-size:14px;line-height:1.35}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .small{font-size:11px;line-height:1.5}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .btn{min-height:42px;padding:10px 12px;border-radius:12px;font-size:13px}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody input:not([type=radio]):not([type=checkbox]),
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody select,
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody textarea{font-size:13px;padding:10px 11px;border-radius:11px;margin:4px 0 8px}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody label{font-size:11px;margin-top:5px}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .settingLine{padding:10px 0}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpSettingIcon,
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .supportIcon,
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .installPlatformIcon{
+ width:42px;height:42px;flex:0 0 42px;border-radius:13px;
+ display:grid;place-items:center;background:var(--greenSoft);color:var(--green)
+}
+#page-settings #supportCard .mzpSettingsBody>.row{align-items:center}
+#page-settings #supportCard .mzpSettingsBody>.row>div:first-child{width:42px!important;height:42px!important;flex:0 0 42px;border-radius:13px!important;font-size:0!important}
+#page-settings #supportCard .mzpSettingsBody>.row>div:first-child svg{width:21px;height:21px}
+#page-settings #supportForm{gap:8px!important;margin-top:11px!important}
+#page-settings #supportForm textarea{min-height:92px}
+#page-settings #supportForm .mzpCategories{gap:6px}
+#page-settings #supportForm .mzpCategoryContent{min-height:42px;padding:8px 10px}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .installStep{gap:10px}
+@media(max-width:380px){
+ #page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody{margin:8px;padding:11px}
+ #page-settings .settingsGrid>#appDataSettings>.mzpSettingsBody{padding:0}
+ #page-settings .settingsGrid>#appDataSettings .mzpDataPanel{padding:11px}
+}
+
 </style>
 
 </body></html>
