@@ -1551,6 +1551,31 @@ body.adminFullscreenOpen{overflow:hidden!important}
 #adminPanelCard.adminFullscreen .adminBarChart{touch-action:pan-x pan-y;overscroll-behavior-x:contain}
 @supports not (height:100dvh){#adminPanelCard.adminFullscreen{height:100vh!important;max-height:100vh!important}}
 </style>
+<style id="azkar-admin-navigation-v2">
+body.adminFullscreenOpen .bottom{display:none!important}
+#adminPanelCard.adminFullscreen>.mzpSettingsBody{margin:0!important;border:0!important;border-radius:0!important;padding:0 16px max(24px,env(safe-area-inset-bottom))!important;scrollbar-gutter:auto}
+#adminPanelCard.adminFullscreen .adminFullscreenTop{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(12px,env(safe-area-inset-top)) 0 12px;margin:0 0 14px;min-height:44px}
+#adminPanelCard.adminFullscreen .adminFullscreenTop strong{font-size:16px!important;line-height:1.25}
+#adminPanelCard.adminFullscreen .adminFullscreenTop small{font-size:11px}
+#adminPanelCard.adminFullscreen .adminFullscreenBack{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;cursor:pointer;background:var(--greenSoft)!important;color:var(--green)!important}
+#adminPanelCard.adminFullscreen .adminFullscreenBack svg{width:22px;height:22px;display:block}
+#adminPanelCard.adminFullscreen #adminRefreshButton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;width:100%;padding:10px 14px;border:1px solid var(--green)!important;background:var(--greenSoft)!important;color:var(--green)!important;border-radius:14px;font-weight:750}
+#adminPanelCard.adminFullscreen #adminRefreshButton svg{width:18px;height:18px;flex:none}
+#adminPanelCard.adminFullscreen .adminPanelActions{margin:0 0 8px}
+#adminPanelCard.adminFullscreen #adminDashboardStatus{margin:0 0 14px!important;color:var(--muted);font-size:11px}
+#adminPanelCard.adminFullscreen #adminModuleNav{grid-template-columns:1fr;gap:8px}
+#adminPanelCard.adminFullscreen .adminModuleTile{min-height:64px;grid-template-columns:40px minmax(0,1fr) 16px;gap:12px;padding:10px 12px;border-radius:15px}
+#adminPanelCard.adminFullscreen .adminModuleIcon{width:40px;height:40px;border-radius:12px}
+#adminPanelCard.adminFullscreen .adminModuleIcon svg{width:21px;height:21px}
+#adminPanelCard.adminFullscreen .adminModuleTile strong{font-size:14px!important}
+#adminPanelCard.adminFullscreen .adminModuleTile small{font-size:11px}
+#adminPanelCard.adminFullscreen #adminModuleNav[hidden],#adminPanelCard.adminFullscreen #adminDashboardContent[hidden],#adminPanelCard.adminFullscreen .adminViewPanel[hidden]{display:none!important}
+#adminPanelCard.adminFullscreen #adminDashboardContent{margin-top:12px!important}
+#adminPanelCard.adminFullscreen #adminStatsGrid .metric b{font-size:18px;line-height:1.25}
+#adminPanelCard.adminFullscreen #adminStatsGrid .metric span{overflow-wrap:anywhere}
+#adminPanelCard.adminFullscreen .adminSecondaryStats{margin-top:12px}
+@media(min-width:700px){#adminPanelCard.adminFullscreen>.mzpSettingsBody{padding-left:max(24px,calc((100vw - 900px)/2))!important;padding-right:max(24px,calc((100vw - 900px)/2))!important}}
+</style>
 </head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -1625,19 +1650,27 @@ body.adminFullscreenOpen{overflow:hidden!important}
 <details class="card mzpSettingsItem adminPanelAccordion" id="adminPanelCard" hidden>
  <summary><span class="mzpSettingIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 8h8M8 12h5M8 16h8"/></svg></span><span class="mzpSettingCopy"><strong>Администрирование</strong><small id="adminRoleLabel">Проверка прав…</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary>
  <div class="mzpSettingsBody">
-  <div class="adminFullscreenTop"><button class="adminFullscreenBack" id="adminFullscreenBack" type="button" aria-label="Вернуться в настройки">‹</button><div><strong>Административная панель</strong><small>AZKAR · Управление приложением</small></div><span class="pill">TEAM</span></div>
+  <div class="adminFullscreenTop"><button class="adminFullscreenBack" id="adminFullscreenBack" type="button" aria-label="Вернуться в настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button><div><strong id="adminScreenTitle">Административная панель</strong><small id="adminScreenSubtitle">AZKAR · Управление приложением</small></div></div>
   <div class="adminPanelBrandHead"><span class="adminPanelEyebrow">AZKAR · ПАНЕЛЬ УПРАВЛЕНИЯ</span><span class="pill">TEAM</span></div>
-  <div class="adminPanelActions"><button class="btn primary" id="adminRefreshButton" type="button">Обновить данные</button><button id="adminAuditInfoButton" type="button" hidden aria-hidden="true" tabindex="-1"></button></div>
+  <div class="adminPanelActions"><button class="btn primary" id="adminRefreshButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 8a7 7 0 0 1 11-2l3 6M4 12l3 6a7 7 0 0 0 11-2"/></svg>Обновить данные</button><button id="adminAuditInfoButton" type="button" hidden aria-hidden="true" tabindex="-1"></button></div>
+  <div class="small" id="adminDashboardStatus" role="status">Загружаем административные данные…</div>
   <nav class="adminModuleGrid" id="adminModuleNav" aria-label="Разделы панели администратора">
-   <button class="adminModuleTile active" type="button" data-admin-view="overview"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span><span><strong>Обзор</strong><small>Статистика и состояние</small></span><span class="adminModuleArrow">›</span></button>
+   <button class="adminModuleTile" type="button" data-admin-view="overview"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span><span><strong>Обзор</strong><small>Состояние и обновление данных</small></span><span class="adminModuleArrow">›</span></button>
+   <button class="adminModuleTile" type="button" data-admin-view="statistics"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4m5 4V8m5 8V5"/></svg></span><span><strong>Статистика</strong><small>Пользователи, активность и динамика</small></span><span class="adminModuleArrow">›</span></button>
    <button class="adminModuleTile" type="button" data-admin-view="team"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1.4a6 6 0 0 1 12 0V20zM16 5.2a3.2 3.2 0 0 1 0 6.2M18 14a4.5 4.5 0 0 1 3 4.3V20h-3"/></svg></span><span><strong>Команда</strong><small>Участники и роли</small></span><span class="adminModuleArrow">›</span></button>
    <button class="adminModuleTile" id="adminContentNav" type="button" data-admin-view="content"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M14 3.5V8h4M8 12h8M8 16h8"/></svg></span><span><strong>Контент</strong><small>Управление азкарами</small></span><span class="adminModuleArrow">›</span></button>
    <button class="adminModuleTile" type="button" data-admin-view="audit"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span><strong>Журнал действий</strong><small>История изменений</small></span><span class="adminModuleArrow">›</span></button>
    <button class="adminModuleTile" type="button" data-admin-view="access" id="adminAccessNav"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5.5c0 4.8-3.2 7.8-8 9.5-4.8-1.7-8-4.7-8-9.5V6z"/><path d="M12 8v8M8 12h8"/></svg></span><span><strong>Права доступа</strong><small>Назначение ролей</small></span><span class="adminModuleArrow">›</span></button>
   </nav>
-  <div id="adminDashboardContent" class="adminDashboardContent">
-   <section class="adminViewPanel active" data-admin-panel="overview">
-    <div class="small" id="adminDashboardStatus" role="status">Загружаем административные данные…</div>
+  <div id="adminDashboardContent" class="adminDashboardContent" hidden>
+   <section class="adminViewPanel" data-admin-panel="overview" hidden>
+    <div class="small" id="adminOverviewRole"></div>
+     <div class="adminAnalyticsGrid adminSecondaryStats">
+      <section class="adminChartCard"><strong>Обращения пользователей</strong><div class="adminSupportStats" id="adminSupportStats"></div></section>
+      <section class="adminChartCard"><strong>Состояние приложения</strong><div class="adminHealthStats" id="adminHealthStats"></div></section>
+     </div>
+   </section>
+   <section class="adminViewPanel" data-admin-panel="statistics" hidden>
     <div class="grid2" id="adminStatsGrid"></div>
     <div class="adminAnalytics">
      <div class="adminAnalyticsHeader"><strong>Динамика приложения</strong><div class="adminPeriodSwitch" role="group" aria-label="Период аналитики"><button type="button" class="active" data-admin-period="7">7 дней</button><button type="button" data-admin-period="30">30 дней</button></div></div>
@@ -1645,10 +1678,7 @@ body.adminFullscreenOpen{overflow:hidden!important}
       <section class="adminChartCard"><div class="adminChartTitle"><strong>Новые пользователи</strong><small id="adminSignupTotal">За 7 дней</small></div><div id="adminSignupChart" class="adminBarChart" aria-label="Регистрации пользователей по дням"></div></section>
       <section class="adminChartCard"><div class="adminChartTitle"><strong>Активность сообщества</strong><small id="adminActivityTotal">За 7 дней</small></div><div id="adminActivityChart" class="adminBarChart" aria-label="Активность пользователей по дням"></div></section>
      </div>
-     <div class="adminAnalyticsGrid adminSecondaryStats">
-      <section class="adminChartCard"><strong>Обращения пользователей</strong><div class="adminSupportStats" id="adminSupportStats"></div></section>
-      <section class="adminChartCard"><strong>Состояние приложения</strong><div class="adminHealthStats" id="adminHealthStats"></div></section>
-     </div>
+
     </div>
    </section>
    <section class="adminViewPanel" data-admin-panel="team" hidden>
@@ -1762,7 +1792,7 @@ body.adminFullscreenOpen{overflow:hidden!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.20';
+const APP_VERSION='1.2.21';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2213,7 +2243,7 @@ const adminRoleNames={owner:'Владелец',co_owner:'Совладелец',c
 let adminDashboardData=null;
 async function refreshAdminPanelAccess(){
  const card=$('adminPanelCard');if(!card)return;
- if(!cloudClient){card.hidden=true;adminDashboardData=null;return}
+ if(!cloudClient){card.hidden=true;adminDashboardData=null;if(card.classList.contains('adminFullscreen'))closeAdminFullscreen();return}
  card.hidden=true;
  try{
   const {data:userResult,error:userError}=await cloudClient.auth.getUser();if(userError)throw userError;
@@ -2231,6 +2261,8 @@ async function refreshAdminPanelAccess(){
   adminDashboardData=null;
   card.hidden=true;
   if(!/admin_access_denied/i.test(error?.message||''))console.warn('Admin panel access check failed:',error);
+ }finally{
+  if(card.hidden&&card.classList.contains('adminFullscreen'))closeAdminFullscreen();
  }
 }
 let adminAnalyticsPeriod=7;
@@ -2272,6 +2304,7 @@ function renderAdminDashboard(){
  if(!adminDashboardData)return;
  const data=adminDashboardData,stats=data.stats||{};
  $('adminRoleLabel').textContent='Текущая роль: '+(adminRoleNames[data.role]||data.role);
+ $('adminOverviewRole').textContent=$('adminRoleLabel').textContent;
  $('adminDashboardStatus').textContent='Данные загружены с сервера · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
  const statItems=[
   ['Всего пользователей',stats.users],
@@ -2288,8 +2321,9 @@ function renderAdminDashboard(){
  renderAdminAnalytics();
  const canManage=['owner','co_owner'].includes(data.role);
  $('adminAccessNav').hidden=!canManage;
- $('adminAddMemberBox').hidden=!canManage;
+ $('adminAddMemberBox').hidden=!canManage||!$('adminAddMemberBox').classList.contains('active');
  $('adminContentNav').hidden=!['owner','co_owner','chief_admin','editor'].includes(data.role);
+ if([...$('adminModuleNav').querySelectorAll('[data-admin-view]')].some(button=>button.hidden&&button.classList.contains('active')))openAdminView('home');
  $('adminMemberRole').querySelector('option[value="co_owner"]').hidden=data.role!=='owner';
  const members=Array.isArray(data.members)?data.members:[];
  $('adminMembersList').innerHTML=members.length?members.map(member=>{
@@ -2299,34 +2333,44 @@ function renderAdminDashboard(){
  }).join(''):'<p class="small">В команде пока никого нет.</p>';
 }
 const adminPanelCard=$('adminPanelCard');
+let adminCurrentView='home';
 adminPanelCard?.querySelector(':scope > summary')?.addEventListener('click',event=>{
  event.preventDefault();
  if(adminPanelCard.hidden)return;
  adminPanelCard.classList.add('adminFullscreen');adminPanelCard.open=true;document.body.classList.add('adminFullscreenOpen');
- openAdminView('overview');
+ openAdminView('home');
 });
-function closeAdminFullscreen(){if(!adminPanelCard)return;adminPanelCard.classList.remove('adminFullscreen');adminPanelCard.open=false;document.body.classList.remove('adminFullscreenOpen');}
-$('adminFullscreenBack')?.addEventListener('click',closeAdminFullscreen);
-$('adminRefreshButton')?.addEventListener('click',refreshAdminPanelAccess);
+function closeAdminFullscreen(){if(!adminPanelCard)return;adminPanelCard.classList.remove('adminFullscreen');adminPanelCard.open=false;document.body.classList.remove('adminFullscreenOpen');adminCurrentView='home';}
+$('adminFullscreenBack')?.addEventListener('click',()=>{if(adminCurrentView==='home')closeAdminFullscreen();else openAdminView('home');});
+$('adminRefreshButton')?.addEventListener('click',async()=>{const button=$('adminRefreshButton');if(button.disabled)return;button.disabled=true;try{await refreshAdminPanelAccess()}finally{button.disabled=false}});
 function openAdminView(view){
- const allowed=['overview','team','content','audit','access'];
+ const allowed=['home','overview','statistics','team','content','audit','access'];
  if(!allowed.includes(view))return;
- const nav=$('adminModuleNav');
- nav?.querySelectorAll('[data-admin-view]').forEach(button=>{
-  const active=button.getAttribute('data-admin-view')===view;
+ const nav=$('adminModuleNav'),home=view==='home';
+ const selected=home?null:nav?.querySelector('[data-admin-view="'+view+'"]');
+ if(!home&&(!selected||selected.hidden))return;
+ adminCurrentView=view;
+ nav.hidden=!home;
+ $('adminDashboardContent').hidden=home;
+ $('adminScreenTitle').textContent=home?'Административная панель':selected.querySelector('strong').textContent;
+ $('adminScreenSubtitle').textContent=home?'AZKAR · Управление приложением':selected.querySelector('small').textContent;
+ $('adminFullscreenBack').setAttribute('aria-label',home?'Вернуться в настройки':'Вернуться в административную панель');
+ nav.querySelectorAll('[data-admin-view]').forEach(button=>{
+  const active=button===selected;
   button.classList.toggle('active',active);
-  button.setAttribute('aria-current',active?'page':'false');
+  if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
  });
  document.querySelectorAll('#adminDashboardContent [data-admin-panel]').forEach(panel=>{
   const active=panel.getAttribute('data-admin-panel')===view;
   panel.hidden=!active;
   panel.classList.toggle('active',active);
  });
+ const scrollArea=adminPanelCard.querySelector(':scope > .mzpSettingsBody');if(scrollArea)scrollArea.scrollTop=0;
  if(view==='audit')$('adminAuditInfoButton')?.click();
 }
 $('adminModuleNav')?.addEventListener('click',event=>{
  const button=event.target.closest('[data-admin-view]');
- if(!button)return;
+ if(!button||button.hidden)return;
  openAdminView(button.getAttribute('data-admin-view'));
 });
 $('adminAuditInfoButton')?.addEventListener('click',async()=>{
