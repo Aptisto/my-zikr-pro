@@ -1578,17 +1578,17 @@ body.adminFullscreenOpen{overflow:hidden!important}
 
 </section>
 <section id="page-adhkar" class="page active">
-<div class="metrics"><div class="metric"><b id="totalMetric">—</b><span>Зикров сегодня</span></div><div class="metric"><b id="zikrMetric">—</b><span>Азкары сегодня</span></div><div class="metric"><b id="streakMetric">—</b><span>Участников</span></div><button id="statsExpandButton" class="metric statsExpandButton" type="button" aria-expanded="false" aria-controls="statsExpandPanel" aria-label="Раскрыть статистику за всё время"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-8M10 20V5M16 20v-9M22 20V8"/></svg><strong>Статистика</strong><small>За всё время</small></button></div>
+<div class="metrics"><div class="metric"><b id="totalMetric">—</b><span>Зикров сегодня</span></div><div class="metric"><b id="zikrMetric">—</b><span>Чтений азкаров сегодня</span></div><div class="metric"><b id="streakMetric">—</b><span>Участников</span></div><button id="statsExpandButton" class="metric statsExpandButton" type="button" aria-expanded="false" aria-controls="statsExpandPanel" aria-label="Раскрыть статистику за всё время"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-8M10 20V5M16 20v-9M22 20V8"/></svg><strong>Статистика</strong><small>За всё время</small></button></div>
 <div class="communityTodayLabel">Общая статистика пользователей сегодня</div>
 
 <div class="statsExpandPanel" id="statsExpandPanel" aria-hidden="true"><div class="statsExpandClip"><section class="statsExpandCard" aria-label="Статистика за всё время"><h3>Статистика за всё время</h3><div class="statsExpandSection">Сообщество <span>Всего / сегодня</span></div>
 <div class="statsExpandRow"><div class="statsExpandNumbers"><span>Повторений зикров</span><strong id="globalZikrTotal">—</strong></div><div class="statsExpandGauge"><i id="globalZikrGauge"></i></div><small id="globalZikrToday">Сегодня: —</small></div>
-<div class="statsExpandRow"><div class="statsExpandNumbers"><span>Прочитанных азкаров</span><strong id="globalAzkarTotal">—</strong></div><div class="statsExpandGauge"><i id="globalAzkarGauge"></i></div><small id="globalAzkarToday">Сегодня: —</small></div>
+<div class="statsExpandRow"><div class="statsExpandNumbers"><span>Повторений азкаров</span><strong id="globalAzkarTotal">—</strong></div><div class="statsExpandGauge"><i id="globalAzkarGauge"></i></div><small id="globalAzkarToday">Сегодня: —</small></div>
 <div class="statsExpandRow"><div class="statsExpandNumbers"><span>Участников</span><strong id="globalUsersTotal">—</strong></div><div class="statsExpandGauge"><i id="globalUsersGauge"></i></div><small id="globalUsersToday">Сегодня: —</small></div>
 <p class="statsExpandNote" id="globalTotalsStatus" role="status">Загружаем суммарные данные сообщества…</p>
 <div class="statsExpandSection">Мой вклад <span>По сохранённой истории</span></div>
 <div class="statsExpandRow"><div class="statsExpandNumbers"><span>Повторений зикров</span><strong id="myZikrTotal">0</strong></div><div class="statsExpandGauge"><i id="myZikrGauge"></i></div><small id="myZikrToday">Сегодня: 0</small></div>
-<div class="statsExpandRow"><div class="statsExpandNumbers"><span>Прочитанных азкаров</span><strong id="myAzkarTotal">0</strong></div><div class="statsExpandGauge"><i id="myAzkarGauge"></i></div><small id="myAzkarToday">Сегодня: 0</small></div>
+<div class="statsExpandRow"><div class="statsExpandNumbers"><span>Повторений азкаров</span><strong id="myAzkarTotal">0</strong></div><div class="statsExpandGauge"><i id="myAzkarGauge"></i></div><small id="myAzkarToday">Сегодня: 0</small></div>
 <div class="statsExpandNumbers statsExpandDays"><span>Дней с активностью</span><strong id="myDaysTotal">0</strong></div></section></div></div>
 <section class="dailyAyah zikrWisdom" aria-label="Слова Ибн аль-Кайима"><div class="dailyAyahLabel">НАСТАВЛЕНИЕ</div><p class="dailyAyahText">«Потребность человека в азкарах, оберегающих его от бед, больше, чем потребность в еде, в питье и одежде».</p><span class="dailyAyahSource">Ибн аль-Кайим</span></section>
 <div class="adhkarTabs"><button id="morningTab" class="active" onclick="setAdhkarTab('morning')">Утро</button><button id="eveningTab" onclick="setAdhkarTab('evening')">Вечер</button></div>
@@ -1937,7 +1937,7 @@ function parseCommunityTotals(result){
  if(!root||typeof root!=='object')return null;
  const obj=root.all_time||root.lifetime||root.totals||root;
  const pick=(...fields)=>{for(const key of fields){const n=statsNum(obj[key]);if(n!==null)return n}return null};
- const o={zikr:pick('zikr_repeats','total_zikr_repeats'),azkar:pick('azkar_completed','total_azkar_completed'),users:pick('unique_users','total_users','active_users')};
+ const o={zikr:pick('zikr_repeats','total_zikr_repeats'),azkar:pick('azkar_repeats','total_azkar_repeats','azkar_completed','total_azkar_completed'),users:pick('unique_users','total_users','active_users')};
  return [o.zikr,o.azkar,o.users].every(n=>n===null)?null:o;
 }
 function personalAllTime(){
@@ -1948,8 +1948,8 @@ function personalAllTime(){
  for(const date of keys){const n=statsNum(db.history?.[date]);zikrs[date]=n===null?items.reduce((sum,x)=>sum+Math.max(0,Number(x.counts?.[date])||0),0):n}
  const azkars={};
  const goals=new Map([...BUILTIN_ADHKAR.morning,...BUILTIN_ADHKAR.evening].map(x=>[x.id,x.target]));
- for(const [date,values] of Object.entries(db.adhkarCounts||{}))if(dayKey(date)&&values&&typeof values==='object')azkars[date]=Object.entries(values).filter(([id,n])=>goals.has(id)&&Number(n)>=goals.get(id)).length;
- for(const x of items.filter(x=>x.group==='morning'||x.group==='evening'))for(const [date,n] of Object.entries(x.counts||{}))if(dayKey(date)&&Number(n)>=Math.max(1,Number(x.target)||99))azkars[date]=(azkars[date]||0)+1;
+ for(const [date,values] of Object.entries(db.adhkarCounts||{}))if(dayKey(date)&&values&&typeof values==='object')azkars[date]=Object.entries(values).filter(([id,n])=>goals.has(id)).reduce((sum,[id,n])=>sum+Math.max(0,Number(n)||0),0);
+ for(const x of items.filter(x=>x.group==='morning'||x.group==='evening'))for(const [date,n] of Object.entries(x.counts||{}))if(dayKey(date))azkars[date]=(azkars[date]||0)+Math.max(0,Number(n)||0);
  const active=new Set([...Object.entries(zikrs).filter(([,n])=>n>0).map(([k])=>k),...Object.entries(azkars).filter(([,n])=>n>0).map(([k])=>k)]);
  const today=communityDateKey();
  return {zikr:Object.values(zikrs).reduce((a,b)=>a+b,0),azkar:Object.values(azkars).reduce((a,b)=>a+b,0),days:active.size,todayZikr:zikrs[today]||0,todayAzkar:azkars[today]||0};
@@ -2013,7 +2013,7 @@ $('statsExpandButton').addEventListener('click',()=>{
 const COMMUNITY_DAILY_CACHE_KEY='mzp_community_daily_stats_v1';
 let communityLastShownDay='',communityLastAttempt=0;
 function applyCommunityDaily(data){
- const nums=[statsNum(data?.zikr_repeats),statsNum(data?.azkar_completed),statsNum(data?.active_users)];
+ const nums=[statsNum(data?.zikr_repeats),statsNum(data?.azkar_repeats??data?.azkar_completed),statsNum(data?.active_users)];
  if(nums.some(x=>x===null))return false;
  ['totalMetric','zikrMetric','streakMetric'].forEach((id,i)=>$(id).textContent=statsFmt(nums[i]));
  if($('statsExpandButton').getAttribute('aria-expanded')==='true')renderAllTime();
@@ -2254,7 +2254,7 @@ function renderAdminAnalytics(){
  const activity=(Array.isArray(adminDashboardData.daily_activity)?adminDashboardData.daily_activity:[]).slice(-days);
  const label='За '+days+' дней';
  renderAdminMiniChart('adminSignupChart',signups,'count',label,'adminSignupTotal');
- renderAdminMiniChart('adminActivityChart',activity.map(row=>({...row,amount:Number(row.zikr_repeats||0)+Number(row.azkars_completed||0)})),'amount',label,'adminActivityTotal');
+ renderAdminMiniChart('adminActivityChart',activity.map(row=>({...row,amount:Number(row.zikr_repeats||0)+Number(row.azkar_repeats||0)})),'amount',label,'adminActivityTotal');
  const stats=adminDashboardData.stats||{};
  $('adminSupportStats').innerHTML=[
   ['Новые',stats.support_new],['В работе',stats.support_progress],['Решённые',stats.support_resolved]
@@ -2279,7 +2279,8 @@ function renderAdminDashboard(){
   ['Новые за 7 дней',stats.new_users_7d],
   ['Активные за 7 дней',stats.active_users_7d],
   ['Повторения зикров · 7 дней',stats.zikr_repeats_7d],
-  ['Завершённые азкары · 7 дней',stats.azkar_completed_7d],
+  ['Повторения азкаров · 7 дней',stats.azkar_repeats_7d],
+  ['Завершённые наборы азкаров · 7 дней',stats.azkar_completed_7d],
   ['Активные push-подписки',stats.active_push],
   ['Переходы по приглашениям',stats.referrals]
  ];
@@ -2506,7 +2507,7 @@ function azkarThreeSuraText(item){return Object.hasOwn(AZKAR_THREE_SURA_TEXT,ite
 let activeAdhkarTab='morning';
 db.adhkarCounts=db.adhkarCounts||{};
 function getAdhkarCount(item){return Number(db.adhkarCounts[communityDateKey()]?.[item.id]||0)}
-function setAdhkarCount(id,value){let k=communityDateKey(),items=BUILTIN_ADHKAR[activeAdhkarTab],wasComplete=items.every(x=>getAdhkarCount(x)>=x.target);db.adhkarCounts[k]=db.adhkarCounts[k]||{};let item=items.find(x=>x.id===id);if(!item)return;let old=Number(db.adhkarCounts[k][id]||0),next=Math.max(0,Math.min(item.target,Number(value)||0));db.adhkarCounts[k][id]=next;if(old<item.target&&next>=item.target)recordCommunityActivity('azkar_complete',1);let isComplete=items.every(x=>getAdhkarCount(x)>=x.target);if(!wasComplete&&isComplete){playAppSound('azkarComplete');playAppVibration('azkarComplete')};persist()}
+function setAdhkarCount(id,value){let k=communityDateKey(),items=BUILTIN_ADHKAR[activeAdhkarTab],wasComplete=items.every(x=>getAdhkarCount(x)>=x.target);db.adhkarCounts[k]=db.adhkarCounts[k]||{};let item=items.find(x=>x.id===id);if(!item)return;let old=Number(db.adhkarCounts[k][id]||0),next=Math.max(0,Number(value)||0),added=Math.max(0,next-old);db.adhkarCounts[k][id]=next;if(added>0)recordCommunityActivity('azkar_repeat',added);if(old<item.target&&next>=item.target)recordCommunityActivity('azkar_complete',1);let isComplete=items.every(x=>getAdhkarCount(x)>=x.target);if(!wasComplete&&isComplete){playAppSound('azkarComplete');playAppVibration('azkarComplete')};persist()}
 function changeAdhkar(id,delta){let item=BUILTIN_ADHKAR[activeAdhkarTab].find(x=>x.id===id);if(item&&Number(delta)>0)setAdhkarCount(id,getAdhkarCount(item)+Number(delta))}
 function markAdhkar(id,checked){let items=BUILTIN_ADHKAR[activeAdhkarTab]||[],item=items.find(x=>x.id===id);if(!item)return;setAdhkarCount(id,checked?item.target:0);if(checked){let next=items.find(x=>x.id!==id&&getAdhkarCount(x)<x.target);if(next)scrollReadingItemIntoView(document.getElementById('adhkar-'+next.id))}}
 function setAdhkarTab(tab){activeAdhkarTab=tab;renderAdhkar()}
@@ -2520,7 +2521,7 @@ function renderAdhkar(){
   $('adhkarHeading').textContent=activeAdhkarTab==='morning'?'Утренние азкары':'Вечерние азкары';
   $('adhkarProgress').textContent=`${done} / ${items.length} прочитано`;$('adhkarBar').style.width=(items.length?done/items.length*100:0)+'%';
   const safeText=value=>{try{return esc(typeof value==='string'?value:String(value??''))}catch(_){return ''}};
-  const builtinHtml=items.map(x=>{const quranText=azkarThreeSuraText(x);let count=getAdhkarCount(x),complete=count>=x.target;let current=!complete&&items.find(y=>getAdhkarCount(y)<y.target)?.id===x.id;return `<article id="adhkar-${x.id}" class="adhkarItem ${complete?'done':''} ${current?'is-current':''}"><div class="row"><b class="name">${safeText(x.title)}</b><span class="pill">${complete?'Прочитано':x.target>1?count+' / '+x.target:'Не прочитано'}</span></div><div class="arabic${quranText!==null?' quran-three-suras':''}" dir="rtl"${quranText!==null?' lang="ar"':''}>${safeText(quranText??x.arabic)}</div><div class="adhkarTranslation">${safeText(x.translation)}</div><div class="adhkarTranslit">${safeText(x.translit)}</div><div class="adhkarSource">Источник: ${safeText(x.source)} · ${x.target>1?x.target+' повторений':''}</div><div class="adhkarControls">${x.target>1?`<b class="count grow" style="font-size:24px">${count} / ${x.target}</b><button class="btn adhkarRepeat" onclick="changeAdhkar('${x.id}',1)" aria-label="Добавить одно повторение">Нажми</button>`:`<span class="grow small">${complete?'Отмечено как прочитанное':'После чтения отметь выполнение'}</span>`}<button class="btn adhkarDone" onclick="markAdhkar('${x.id}',true)" ${complete?'disabled aria-label="Азкар прочитан"':''}>${complete?'✓ Прочитано':'✓ Прочитал'}</button></div></article>`}).join('');
+  const builtinHtml=items.map(x=>{const quranText=azkarThreeSuraText(x);let count=getAdhkarCount(x),complete=count>=x.target;let current=!complete&&items.find(y=>getAdhkarCount(y)<y.target)?.id===x.id;return `<article id="adhkar-${x.id}" class="adhkarItem ${complete?'done':''} ${current?'is-current':''}"><div class="row"><b class="name">${safeText(x.title)}</b><span class="pill">${complete?'Норма выполнена · '+count+' раз':x.target>1?count+' / '+x.target+' раз':'Прочитано '+count+' раз'}</span></div><div class="arabic${quranText!==null?' quran-three-suras':''}" dir="rtl"${quranText!==null?' lang="ar"':''}>${safeText(quranText??x.arabic)}</div><div class="adhkarTranslation">${safeText(x.translation)}</div><div class="adhkarTranslit">${safeText(x.translit)}</div><div class="adhkarSource">Источник: ${safeText(x.source)} · ${x.target>1?x.target+' повторений':''}</div><div class="adhkarControls"><b class="count grow" style="font-size:24px">${count} / ${x.target}</b><button class="btn adhkarRepeat" onclick="changeAdhkar('${x.id}',1)" aria-label="Засчитать одно чтение">Засчитать чтение</button></div></article>`}).join('');
   const custom=Array.isArray(db.items)?db.items.filter(x=>x&&x.group===activeAdhkarTab):[];
   const customHtml=custom.length?`<h3 style="margin:18px 0 8px">Добавленные тобой азкары</h3>`+custom.map(x=>`<article class="adhkarItem"><div class="row"><b class="name">${safeText(x.name)}</b><span class="pill">${getCount(x)} / ${Number(x.target)||99}</span></div>${x.arabic?`<div class="arabic" dir="rtl">${safeText(x.arabic)}</div>`:''}${x.translation?`<div class="adhkarTranslation">${safeText(x.translation)}</div>`:''}<div class="adhkarControls"><b class="count grow" style="font-size:24px">${getCount(x)} / ${Number(x.target)||99}</b><button class="btn adhkarRepeat" onclick="changeCount(${Number(x.id)},1)" aria-label="Добавить одно повторение">Нажми</button></div></article>`).join(''):'';
   $('adhkarItems').innerHTML=builtinHtml+customHtml;
