@@ -1601,7 +1601,7 @@ body{
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.09';
+const APP_VERSION='1.2.10';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -3338,6 +3338,47 @@ supportForm?.addEventListener('submit',async event=>{
   #page-settings .settingsGrid>.mzpSettingsItem .mzpSettingIcon{width:38px;height:38px;flex-basis:38px}
 }
 
+</style>
+<style id="azkar-settings-system-v5">
+/* AZKAR_SETTINGS_SYSTEM_V5 — shared sizing and typography for every settings section. */
+#page-settings .settingsGrid{gap:8px}
+#page-settings .settingsGrid>.mzpSettingsItem{border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:none}
+#page-settings .settingsGrid>.mzpSettingsItem>summary{min-height:64px;padding:10px 12px;gap:10px;display:flex;align-items:center}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingIcon{width:40px;height:40px;flex:0 0 40px;border-radius:11px;display:grid;place-items:center;background:var(--surface2);color:var(--muted)}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingIcon svg{width:20px;height:20px;display:block}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy{display:grid;gap:3px;min-width:0}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy strong{font:700 13px/1.35 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.01em}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy small{font:400 11px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--muted)}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpChevron{font-size:21px;color:var(--muted);line-height:1}
+#page-settings .settingsGrid>.mzpSettingsItem[open]>summary{border-bottom:1px solid var(--line)}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody{display:grid;gap:10px;margin:9px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12px;line-height:1.45;letter-spacing:-.01em;min-width:0}
+#page-settings .settingsGrid>#appDataSettings>.mzpSettingsBody{display:block;margin:9px;padding:0;border:0;background:transparent}
+#page-settings .settingsGrid>#appDataSettings .mzpDataPanel{padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);gap:9px}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody p,#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .small{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody b,#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody strong{font-size:12px;line-height:1.4;font-weight:700}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody label{margin:2px 0 0;color:var(--muted);font-size:11px;line-height:1.4;font-weight:650}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpCategories{display:grid;gap:7px;margin:0}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpCategory{margin:0;min-width:0}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpCategoryContent{display:flex;align-items:center;gap:9px;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font-size:12px;line-height:1.35}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpCategoryContent>svg{width:17px;height:17px;flex:0 0 17px}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpRadioMark{width:15px;height:15px;flex:0 0 15px}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .btn{min-height:38px;padding:8px 11px;border:1px solid var(--line);border-radius:11px;font-size:12px;line-height:1.3;font-weight:700}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody input:not([type=radio]):not([type=checkbox]),#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody select,#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody textarea{min-height:39px;margin:2px 0 6px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:12px}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .settingLine,#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody>.row{min-height:42px;padding:8px 1px;gap:9px;border-bottom:1px solid var(--line)}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .settingLine:last-child{border-bottom:0}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpPrayerAccordion{margin:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpPrayerAccordion>summary{min-height:46px;padding:9px 11px}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpPrayerAccordionBody{padding:9px;gap:7px}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpPushPanel,#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpSoundVolumeCard{padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:none}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpPushGlyph,#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .installPlatformIcon,#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .supportIcon{width:38px;height:38px;flex:0 0 38px;border-radius:11px;display:grid;place-items:center;background:var(--surface2);color:var(--muted)}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .installPlatformHead{gap:9px}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .installStep{gap:10px}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpDataRow{min-height:43px;padding:8px 1px}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpDataLabel,#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpDataValue{font-size:11px}
+#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpDataNote{font-size:10px}
+#page-settings #supportForm{gap:8px!important;margin-top:10px!important}
+#page-settings #supportForm textarea{min-height:84px}
+@media(max-width:380px){#page-settings .settingsGrid>.mzpSettingsItem>summary{min-height:60px;padding:9px 10px;gap:9px}#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingIcon{width:38px;height:38px;flex-basis:38px}#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy strong{font-size:12px}#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody{margin:8px;padding:10px}#page-settings .settingsGrid>#appDataSettings>.mzpSettingsBody{padding:0}#page-settings .settingsGrid>#appDataSettings .mzpDataPanel{padding:10px}}
 </style>
 
 </body></html>
