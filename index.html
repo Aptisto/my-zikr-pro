@@ -1792,7 +1792,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.25';
+const APP_VERSION='1.2.26';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -3367,7 +3367,7 @@ $('supportOpen')?.addEventListener('click',()=>{
  if(!supportForm)return;
  supportForm.hidden=false;supportForm.style.display='grid';
  $('supportOpen').hidden=true;
- $('supportMessage')?.focus();
+ document.getElementById('supportCard')?.scrollIntoView({behavior:'smooth',block:'start'});
 });
 $('supportCancel')?.addEventListener('click',()=>{
  supportForm.reset();supportForm.hidden=true;supportForm.style.display='none';
@@ -3444,6 +3444,34 @@ supportForm?.addEventListener('submit',async event=>{
    });
   });
  }
+})();
+
+/* iOS keyboard-aware support form layout; independent from update lifecycle. */
+(function(){
+ const form=document.getElementById('supportForm');
+ const message=document.getElementById('supportMessage');
+ if(!form||!message)return;
+ const viewport=window.visualViewport;
+ let blurTimer=null;
+ const updateHeight=()=>{
+  const height=viewport?.height||window.innerHeight;
+  document.documentElement.style.setProperty('--mzp-visual-height',height+'px');
+ };
+ const setKeyboardState=()=>{
+  updateHeight();
+  const active=document.activeElement;
+  const editing=form.contains(active)&&/^(TEXTAREA|INPUT|SELECT)$/.test(active?.tagName||'');
+  const keyboardVisible=!!(viewport&&window.innerHeight-viewport.height>120);
+  document.body.classList.toggle('support-keyboard-open',editing&&keyboardVisible);
+  if(editing&&keyboardVisible){
+   requestAnimationFrame(()=>active.scrollIntoView({block:'nearest',behavior:'smooth'}));
+  }
+ };
+ form.addEventListener('focusin',()=>{clearTimeout(blurTimer);setTimeout(setKeyboardState,80)});
+ form.addEventListener('focusout',()=>{clearTimeout(blurTimer);blurTimer=setTimeout(setKeyboardState,180)});
+ viewport?.addEventListener('resize',setKeyboardState);
+ viewport?.addEventListener('scroll',setKeyboardState);
+ window.addEventListener('orientationchange',()=>setTimeout(setKeyboardState,250));
 })();
 </script>
 <style>
@@ -3627,5 +3655,16 @@ supportForm?.addEventListener('submit',async event=>{
 .adhkarControls{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .adhkarControls .count{margin-right:auto}
 .adhkarControls .btn{margin-left:auto}
+
+/* Support form: keep the iPhone layout usable while the software keyboard is open. */
+@media(max-width:649px){
+ body.support-keyboard-open .bottom{display:none!important}
+ body.support-keyboard-open{padding-bottom:env(safe-area-inset-bottom)!important}
+ body.support-keyboard-open #supportForm{
+  max-height:calc(var(--mzp-visual-height,100dvh) - env(safe-area-inset-top) - 18px);
+  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding-bottom:calc(18px + env(safe-area-inset-bottom));
+ }
+}
 </style>
 </body></html>
