@@ -1430,6 +1430,9 @@ body{
 #page-settings .adminContentHeading{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #page-settings .adminContentHeading p{margin:4px 0 0;max-width:250px;line-height:1.4}
 #page-settings .adminContentHeading .btn{flex-shrink:0;padding:9px 12px}
+#page-settings .adminContentTabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:14px 0 10px}
+#page-settings .adminContentTabs button{min-height:42px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:750}
+#page-settings .adminContentTabs button.active{background:var(--blue,#2879DB);border-color:var(--blue,#2879DB);color:#fff}
 #page-settings .adminContentList{display:grid;gap:7px;margin-top:10px}
 #page-settings .adminContentRow{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px 11px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
 #page-settings .adminContentRowCopy{display:grid;gap:3px;min-width:0}
@@ -1708,12 +1711,16 @@ body.adminFullscreenOpen .bottom{display:none!important}
     <h3>Команда AZKAR</h3><div id="adminMembersList" class="small">Загрузка списка…</div>
    </section>
    <section id="adminContentSection" class="adminViewPanel adminContentSection" data-admin-panel="content" hidden>
-    <div class="adminContentHeading"><div><strong>Контент азкаров</strong><p class="small">Редактирование текстов без обновления приложения</p></div><button class="btn primary" id="adminNewContentButton" type="button">Добавить</button></div>
+    <div class="adminContentHeading"><div><strong>Контент</strong><p class="small">Управление текстами азкаров и зикров</p></div><button class="btn primary" id="adminNewContentButton" type="button">Добавить</button></div>
+    <div class="adminContentTabs" role="tablist" aria-label="Тип контента">
+     <button class="active" id="adminAdhkarContentTab" type="button" role="tab" aria-selected="true" data-content-type="adhkar">Азкары</button>
+     <button id="adminZikrContentTab" type="button" role="tab" aria-selected="false" data-content-type="zikr">Зикры</button>
+    </div>
     <div id="adminContentStatus" class="small" role="status">Загрузка каталога…</div><div id="adminContentList" class="adminContentList"></div>
     <div id="adminContentEditor" class="adminContentEditor" hidden>
      <div class="row"><strong id="adminContentEditorTitle">Новый азкар</strong><button class="btn" id="adminCancelContentButton" type="button">Закрыть</button></div>
      <input id="adminContentSlug" type="hidden">
-     <label for="adminContentCollection">Раздел</label><select id="adminContentCollection"><option value="morning">Утренние азкары</option><option value="evening">Вечерние азкары</option></select>
+     <label for="adminContentCollection">Категория</label><select id="adminContentCollection"><option value="morning">Утренние азкары</option><option value="evening">Вечерние азкары</option><option value="zikr">Зикры</option></select>
      <label for="adminContentName">Название</label><input id="adminContentName" maxlength="240" placeholder="Название азкара">
      <label for="adminContentArabic">Арабский текст</label><textarea id="adminContentArabic" rows="3" dir="rtl" placeholder="النص العربي"></textarea>
      <label for="adminContentTranslation">Перевод</label><textarea id="adminContentTranslation" rows="3" placeholder="Перевод на русский"></textarea>
@@ -2891,6 +2898,30 @@ async function loadPublishedAdhkar(){
  }
 }
 let adminContentRows=[];
+let activeAdminContentType='adhkar';
+function setAdminContentType(type){
+ if(!['adhkar','zikr'].includes(type))return;
+ activeAdminContentType=type;
+ const adhkarTab=$('adminAdhkarContentTab'),zikrTab=$('adminZikrContentTab');
+ if(adhkarTab){adhkarTab.classList.toggle('active',type==='adhkar');adhkarTab.setAttribute('aria-selected',String(type==='adhkar'))}
+ if(zikrTab){zikrTab.classList.toggle('active',type==='zikr');zikrTab.setAttribute('aria-selected',String(type==='zikr'))}
+ $('adminContentEditor').hidden=true;
+ renderAdminContentList();
+}
+function renderAdminContentList(){
+ const rows=adminContentRows.filter(x=>(x.content_type||'adhkar')===activeAdminContentType);
+ const groups=activeAdminContentType==='adhkar'
+  ?[{key:'morning',title:'Утренние азкары',icon:'☀️'},{key:'evening',title:'Вечерние азкары',icon:'🌙'}]
+  :[{key:'zikr',title:'Зикры',icon:'📿'}];
+ $('adminContentStatus').textContent=activeAdminContentType==='adhkar'
+  ?'Азкаров в каталоге: '+rows.length
+  :'Зикров в каталоге: '+rows.length;
+ $('adminContentList').innerHTML=groups.map(g=>{
+  const items=rows.filter(x=>(x.collection||'morning')===g.key);
+  if(!items.length)return '';
+  return '<details class="adminContentGroup" open><summary><span class="adminContentGroupIcon" aria-hidden="true">'+g.icon+'</span><span class="adminContentGroupCopy"><strong>'+esc(g.title)+'</strong><small>'+items.length+' '+(items.length===1?'запись':(activeAdminContentType==='zikr'?'записей':'азкаров'))+'</small></span><span class="adminContentGroupChevron" aria-hidden="true">⌄</span></summary><div class="adminContentGroupRows">'+items.map(x=>'<div class="adminContentRow"><div class="adminContentRowCopy"><strong>'+esc(x.title)+'</strong><small>'+Number(x.target||1)+' повторений · '+(x.is_published?'Опубликован':'Черновик')+'</small></div><button class="btn" type="button" data-edit-content="'+esc(x.slug)+'">Изменить</button></div>').join('')+'</div></details>'
+ }).join('')||'<div class="small">'+(activeAdminContentType==='zikr'?'Зикры пока не добавлены':'Азкары пока не добавлены')+'</div>';
+}
 async function loadAdminContent(){
  const section=$('adminContentSection');if(!section||!adminDashboardData)return;
  if(!['owner','co_owner','chief_admin','editor'].includes(adminDashboardData.role)){section.hidden=true;return}
@@ -2898,17 +2929,15 @@ async function loadAdminContent(){
  try{
   const {data,error}=await cloudClient.rpc('admin_get_content');if(error)throw error;
   adminContentRows=Array.isArray(data)?data:[];
-  $('adminContentStatus').textContent='В каталоге: '+adminContentRows.length+' азкаров';
-  const groups=[{key:'morning',title:'Утренние азкары',icon:'☀️'},{key:'evening',title:'Вечерние азкары',icon:'🌙'}];
-  const known=new Set(groups.map(g=>g.key));
-  adminContentRows.forEach(x=>{if(x.collection&&!known.has(x.collection)){known.add(x.collection);groups.push({key:x.collection,title:String(x.collection).replace(/[_-]+/g,' ').replace(/^./,c=>c.toUpperCase()),icon:'📚'})}});
-  $('adminContentList').innerHTML=groups.map(g=>{const rows=adminContentRows.filter(x=>(x.collection||'morning')===g.key);if(!rows.length)return '';return '<details class="adminContentGroup"><summary><span class="adminContentGroupIcon" aria-hidden="true">'+g.icon+'</span><span class="adminContentGroupCopy"><strong>'+esc(g.title)+'</strong><small>'+rows.length+' '+(rows.length===1?'азкар':'азкаров')+'</small></span><span class="adminContentGroupChevron" aria-hidden="true">⌄</span></summary><div class="adminContentGroupRows">'+rows.map(x=>'<div class="adminContentRow"><div class="adminContentRowCopy"><strong>'+esc(x.title)+'</strong><small>'+Number(x.target||1)+' повторений · '+(x.is_published?'Опубликован':'Черновик')+'</small></div><button class="btn" type="button" data-edit-content="'+esc(x.slug)+'">Изменить</button></div>').join('')+'</div></details>'}).join('')||'<div class="small">Контент пока не добавлен</div>';
+  renderAdminContentList();
  }catch(error){$('adminContentStatus').textContent=error?.message||'Не удалось загрузить каталог';$('adminContentList').innerHTML=''}
 }
 function openAdminContentEditor(x){
- const item=x||{slug:'',collection:'morning',title:'',arabic:'',translation:'',transliteration:'',source:'',target:1,sort_order:adminContentRows.filter(y=>y.collection==='morning').length,is_published:true};
- $('adminContentEditorTitle').textContent=x?'Редактирование азкара':'Новый азкар';$('adminContentSlug').value=item.slug||'';
- $('adminContentCollection').value=item.collection||'morning';$('adminContentName').value=item.title||'';
+ if(x)setAdminContentType(x.content_type==='zikr'?'zikr':'adhkar');
+ const defaultCollection=activeAdminContentType==='zikr'?'zikr':'morning';
+ const item=x||{slug:'',collection:defaultCollection,title:'',arabic:'',translation:'',transliteration:'',source:'',target:1,sort_order:adminContentRows.filter(y=>(y.content_type||'adhkar')===activeAdminContentType&&y.collection===defaultCollection).length,is_published:true};
+ $('adminContentEditorTitle').textContent=x?'Редактирование':'Новая запись';$('adminContentSlug').value=item.slug||'';
+ $('adminContentCollection').value=item.collection||defaultCollection;$('adminContentName').value=item.title||'';
  $('adminContentArabic').value=item.arabic||'';$('adminContentTranslation').value=item.translation||'';
  $('adminContentTranslit').value=item.transliteration||'';$('adminContentSource').value=item.source||'';
  $('adminContentTarget').value=String(item.target||1);$('adminContentOrder').value=String(item.sort_order??0);
@@ -2918,7 +2947,7 @@ function openAdminContentEditor(x){
 async function saveAdminContent(){
  const button=$('adminSaveContentButton');if(!cloudClient||!adminDashboardData)return;
  const slug=$('adminContentSlug').value||('a'+Date.now().toString(36));
- const p={slug,content_type:'adhkar',collection:$('adminContentCollection').value,title:$('adminContentName').value.trim(),arabic:$('adminContentArabic').value.trim(),translation:$('adminContentTranslation').value.trim(),transliteration:$('adminContentTranslit').value.trim(),source:$('adminContentSource').value.trim(),target:Number($('adminContentTarget').value)||1,sort_order:Number($('adminContentOrder').value)||0,is_published:$('adminContentPublished').checked};
+ const selectedCollection=$('adminContentCollection').value;const p={slug,content_type:selectedCollection==='zikr'?'zikr':'adhkar',collection:selectedCollection,title:$('adminContentName').value.trim(),arabic:$('adminContentArabic').value.trim(),translation:$('adminContentTranslation').value.trim(),transliteration:$('adminContentTranslit').value.trim(),source:$('adminContentSource').value.trim(),target:Number($('adminContentTarget').value)||1,sort_order:Number($('adminContentOrder').value)||0,is_published:$('adminContentPublished').checked};
  if(!p.title||!p.arabic||!p.translation){toast('Заполни название, арабский текст и перевод');return}
  button.disabled=true;button.textContent='Сохраняем…';
  try{const {error}=await cloudClient.rpc('admin_save_content',{p_content:p});if(error)throw error;$('adminContentEditor').hidden=true;toast('Азкар сохранён');await Promise.all([loadAdminContent(),loadPublishedAdhkar()])}
@@ -2935,6 +2964,8 @@ async function archiveAdminContent(){
 }
 $('adminContentList')?.addEventListener('click',event=>{const b=event.target.closest('[data-edit-content]');if(b){const x=adminContentRows.find(y=>y.slug===b.getAttribute('data-edit-content'));if(x)openAdminContentEditor(x)}});
 $('adminNewContentButton')?.addEventListener('click',()=>openAdminContentEditor(null));
+$('adminAdhkarContentTab')?.addEventListener('click',()=>setAdminContentType('adhkar'));
+$('adminZikrContentTab')?.addEventListener('click',()=>setAdminContentType('zikr'));
 $('adminCancelContentButton')?.addEventListener('click',()=>$('adminContentEditor').hidden=true);
 $('adminSaveContentButton')?.addEventListener('click',saveAdminContent);
 $('adminArchiveContentButton')?.addEventListener('click',archiveAdminContent);
