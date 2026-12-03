@@ -2465,8 +2465,8 @@ async function loadAdminUsers(){
   list.innerHTML=users.map(user=>{
    const created=user.created_at?new Date(user.created_at).toLocaleDateString('ru-RU'):'—';
    const last=user.last_sign_in_at?new Date(user.last_sign_in_at).toLocaleString('ru-RU'):'Ещё не входил';
-   const blocked=user.account_status==='blocked';
-   return '<article class="adminUserRow"><div class="adminUserTop"><strong>'+esc(user.email||'Аккаунт без email')+'</strong><span class="adminUserStatus '+(blocked?'blocked':'')+'">'+(blocked?'Заблокирован':'Активен')+'</span></div><div class="adminUserMeta"><span>Регистрация: '+esc(created)+'</span><span>Последний вход: '+esc(last)+'</span></div><small>ID: '+esc(user.user_id)+'</small></article>';
+   const blocked=user.account_status==='blocked',guest=user.account_status==='guest';
+   return '<article class="adminUserRow"><div class="adminUserTop"><strong>'+esc(user.email||(guest?'Анонимный пользователь':'Аккаунт без email'))+'</strong><span class="adminUserStatus '+(blocked?'blocked':'')+'">'+(blocked?'Заблокирован':guest?'Гость':'Активен')+'</span></div><div class="adminUserMeta"><span>Регистрация: '+esc(created)+'</span><span>Последний вход: '+esc(last)+'</span></div><small>ID: '+esc(user.user_id)+'</small></article>';
   }).join('');
  }catch(error){status.textContent=error?.message||'Не удалось загрузить пользователей';list.innerHTML='';console.warn('Admin users list failed:',error)}
 }
