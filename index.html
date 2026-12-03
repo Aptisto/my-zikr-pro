@@ -1681,6 +1681,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
    <button class="adminModuleTile" type="button" data-admin-view="statistics"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4m5 4V8m5 8V5"/></svg></span><span><strong>Статистика</strong><small>Пользователи, активность и динамика</small></span><span class="adminModuleArrow">›</span></button>
    <button class="adminModuleTile" type="button" data-admin-view="team"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1.4a6 6 0 0 1 12 0V20zM16 5.2a3.2 3.2 0 0 1 0 6.2M18 14a4.5 4.5 0 0 1 3 4.3V20h-3"/></svg></span><span><strong>Команда</strong><small>Участники и роли</small></span><span class="adminModuleArrow">›</span></button>
    <button class="adminModuleTile" id="adminContentNav" type="button" data-admin-view="content"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M14 3.5V8h4M8 12h8M8 16h8"/></svg></span><span><strong>Контент</strong><small>Управление азкарами</small></span><span class="adminModuleArrow">›</span></button>
+   <button class="adminModuleTile" type="button" data-admin-view="notifications"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span><strong>Уведомления</strong><small>Рассылка сообщений пользователям</small></span><span class="adminModuleArrow">›</span></button>
    <button class="adminModuleTile" type="button" data-admin-view="audit"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span><strong>Журнал действий</strong><small>История изменений</small></span><span class="adminModuleArrow">›</span></button>
    <button class="adminModuleTile" type="button" data-admin-view="access" id="adminAccessNav"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5.5c0 4.8-3.2 7.8-8 9.5-4.8-1.7-8-4.7-8-9.5V6z"/><path d="M12 8v8M8 12h8"/></svg></span><span><strong>Права доступа</strong><small>Назначение ролей</small></span><span class="adminModuleArrow">›</span></button>
   </nav>
@@ -1721,6 +1722,18 @@ body.adminFullscreenOpen .bottom{display:none!important}
      <div class="grid2"><div><label for="adminContentTarget">Повторений</label><input id="adminContentTarget" type="number" min="1" max="100000" value="1"></div><div><label for="adminContentOrder">Порядок</label><input id="adminContentOrder" type="number" value="0"></div></div>
      <label class="adminContentPublish"><input id="adminContentPublished" type="checkbox" checked> Опубликовано</label>
      <div class="adminContentFormActions"><button class="btn primary grow" id="adminSaveContentButton" type="button">Сохранить</button><button class="btn danger" id="adminArchiveContentButton" type="button" hidden>Снять с публикации</button></div>
+    </div>
+   </section>
+   <section class="adminViewPanel" data-admin-panel="notifications" hidden>
+    <h3>Рассылка уведомлений</h3>
+    <p class="small">Сообщение получат устройства с активной подпиской на push-уведомления. Пользователь должен заранее разрешить уведомления.</p>
+    <div class="adminContentEditor">
+     <label for="adminPushTitle">Заголовок</label><input id="adminPushTitle" maxlength="80" placeholder="Например: Новость AZKAR">
+     <label for="adminPushBody">Текст сообщения</label><textarea id="adminPushBody" rows="4" maxlength="240" placeholder="Введите сообщение для пользователей"></textarea>
+     <label for="adminPushUrl">Куда открыть приложение при нажатии</label><input id="adminPushUrl" maxlength="160" value="./" placeholder="./">
+     <div class="small" id="adminPushAudience">Получатели: загрузка…</div>
+     <div class="adminContentFormActions"><button class="btn primary" id="adminPushSendButton" type="button">Отправить всем</button></div>
+     <div class="small" id="adminPushStatus" role="status" aria-live="polite"></div>
     </div>
    </section>
    <section id="adminAuditPanel" class="adminViewPanel adminAuditPanel" data-admin-panel="audit" hidden><strong>Последние действия</strong><div id="adminAuditList" class="small" style="margin-top:8px"></div></section>
@@ -2358,6 +2371,7 @@ function renderAdminDashboard(){
  $('adminStatsGrid').innerHTML=statItems.map(([label,value])=>'<div class="metric"><b>'+adminFormatCount(value)+'</b><span>'+label+'</span></div>').join('');
  renderAdminAnalytics();
  const canManage=['owner','co_owner'].includes(data.role);
+ $('adminModuleNav').querySelector('[data-admin-view="notifications"]').hidden=!['owner','co_owner','chief_admin'].includes(data.role);
  $('adminAccessNav').hidden=!canManage;
  $('adminAddMemberBox').hidden=!canManage||!$('adminAddMemberBox').classList.contains('active');
  $('adminContentNav').hidden=!['owner','co_owner','chief_admin','editor'].includes(data.role);
@@ -2382,7 +2396,7 @@ function closeAdminFullscreen(){if(!adminPanelCard)return;adminPanelCard.classLi
 $('adminFullscreenBack')?.addEventListener('click',()=>{if(adminCurrentView==='home')closeAdminFullscreen();else openAdminView('home');});
 $('adminRefreshButton')?.addEventListener('click',async()=>{const button=$('adminRefreshButton');if(button.disabled)return;button.disabled=true;try{await refreshAdminPanelAccess()}finally{button.disabled=false}});
 function openAdminView(view){
- const allowed=['home','overview','statistics','team','content','audit','access'];
+ const allowed=['home','overview','statistics','team','content','notifications','audit','access'];
  if(!allowed.includes(view))return;
  const nav=$('adminModuleNav'),home=view==='home';
  const selected=home?null:nav?.querySelector('[data-admin-view="'+view+'"]');
@@ -2405,11 +2419,36 @@ function openAdminView(view){
  });
  const scrollArea=adminPanelCard.querySelector(':scope > .mzpSettingsBody');if(scrollArea)scrollArea.scrollTop=0;
  if(view==='audit')$('adminAuditInfoButton')?.click();
+ if(view==='notifications')loadAdminPushAudience();
 }
 $('adminModuleNav')?.addEventListener('click',event=>{
  const button=event.target.closest('[data-admin-view]');
  if(!button||button.hidden)return;
  openAdminView(button.getAttribute('data-admin-view'));
+});
+async function loadAdminPushAudience(){
+ const target=$('adminPushAudience');if(!target||!cloudClient)return;
+ target.textContent='Получатели: проверяем активные подписки…';
+ try{
+  const {count,error}=await cloudClient.from('push_subscriptions').select('id',{count:'exact',head:true}).eq('active',true);
+  if(error)throw error;
+  target.textContent='Активных устройств с разрешёнными уведомлениями: '+Number(count||0);
+ }catch(error){target.textContent='Количество получателей временно недоступно';console.warn('Push audience count unavailable:',error)}
+}
+$('adminPushSendButton')?.addEventListener('click',async()=>{
+ const button=$('adminPushSendButton'),title=String($('adminPushTitle')?.value||'').trim(),body=String($('adminPushBody')?.value||'').trim(),url=String($('adminPushUrl')?.value||'./').trim()||'./',status=$('adminPushStatus');
+ if(!title||!body){toast('Заполни заголовок и текст уведомления');return}
+ if(!url.startsWith('./')&&!url.startsWith('/')){toast('Укажи внутренний адрес приложения');return}
+ if(!confirm('Отправить это уведомление всем пользователям с активной подпиской?'))return;
+ button.disabled=true;button.textContent='Отправляем…';status.textContent='Выполняется рассылка…';
+ try{
+  const {data,error}=await cloudClient.functions.invoke('push',{body:{action:'broadcast',title,body,url}});
+  if(error)throw error;
+  if(!data?.ok)throw new Error(data?.error?.message||data?.error||'Не удалось выполнить рассылку');
+  status.textContent='Готово. Устройств: '+Number(data.checked||0)+', отправлено: '+Number(data.sent||0)+', ошибок: '+Number(data.failed||0)+'.';
+  toast('Рассылка завершена');
+ }catch(error){console.warn('Admin push broadcast failed:',error);status.textContent=error?.message||'Ошибка отправки уведомлений';toast('Не удалось отправить уведомления')}
+ finally{button.disabled=false;button.textContent='Отправить всем'}
 });
 $('adminAuditInfoButton')?.addEventListener('click',async()=>{
  const panel=$('adminAuditPanel'),list=$('adminAuditList');if(!panel||!cloudClient)return;
