@@ -2430,9 +2430,10 @@ async function loadAdminPushAudience(){
  const target=$('adminPushAudience');if(!target||!cloudClient)return;
  target.textContent='Получатели: проверяем активные подписки…';
  try{
-  const {count,error}=await cloudClient.from('push_subscriptions').select('id',{count:'exact',head:true}).eq('active',true);
+  const {data,error}=await cloudClient.functions.invoke('push',{body:{action:'audience'}});
   if(error)throw error;
-  target.textContent='Активных устройств с разрешёнными уведомлениями: '+Number(count||0);
+  if(!data?.ok)throw new Error(data?.error||'Не удалось проверить получателей');
+  target.textContent='Активных устройств с разрешёнными уведомлениями: '+Number(data.count||0);
  }catch(error){target.textContent='Количество получателей временно недоступно';console.warn('Push audience count unavailable:',error)}
 }
 $('adminPushSendButton')?.addEventListener('click',async()=>{
