@@ -3450,6 +3450,8 @@ const requestedAzkar=new URLSearchParams(location.search).get('azkar');
 if(requestedAzkar==='morning'||requestedAzkar==='evening'){navigate('adhkar');setAdhkarTab(requestedAzkar)}
 function refreshDailyPeriod(){let k=periodKey();if(k!==window.__period){window.__period=k;render()}}
 setInterval(refreshDailyPeriod,15000);window.__period=periodKey();
+const notificationPage=new URLSearchParams(location.search).get('page');
+if(notificationPage==='home')navigate('home')
 setInterval(updatePrayerCountdown,1000);
 
 const supportForm=$('supportForm');
