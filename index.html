@@ -1627,7 +1627,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <div class="communityTodayLabel">Общая статистика пользователей сегодня</div>
 
 
-<div class="azkarInstallBanner" role="button" tabindex="0" aria-label="Установить AZKAR на устройство" onclick="openInstallExperience()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openInstallInstructions()}"><span class="azkarInstallIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg></span><span class="azkarInstallCopy"><strong>Установить AZKAR на устройство</strong><small>Быстрый доступ к азкарам каждый день</small></span><svg class="azkarInstallDownload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg></div>
+<div class="azkarInstallBanner" role="button" tabindex="0" aria-label="Установить AZKAR на устройство" onclick="openInstallExperience()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openInstallExperience()}"><span class="azkarInstallIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg></span><span class="azkarInstallCopy"><strong>Установить AZKAR на устройство</strong><small>Быстрый доступ к азкарам каждый день</small></span><svg class="azkarInstallDownload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg></div>
 <div class="statsExpandPanel" id="statsExpandPanel" aria-hidden="true"><div class="statsExpandClip"><section class="statsExpandCard" aria-label="Статистика за всё время"><h3>Статистика за всё время</h3><div class="statsExpandSection">Сообщество <span>Всего / сегодня</span></div>
 <div class="statsExpandRow"><div class="statsExpandNumbers"><span>Повторений зикров</span><strong id="globalZikrTotal">—</strong></div><div class="statsExpandGauge"><i id="globalZikrGauge"></i></div><small id="globalZikrToday">Сегодня: —</small></div>
 <div class="statsExpandRow"><div class="statsExpandNumbers"><span>Повторений азкаров</span><strong id="globalAzkarTotal">—</strong></div><div class="statsExpandGauge"><i id="globalAzkarGauge"></i></div><small id="globalAzkarToday">Сегодня: —</small></div>
@@ -1814,7 +1814,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.30';
+const APP_VERSION='1.2.31';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
