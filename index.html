@@ -1290,7 +1290,7 @@ body{
 .azkarInstallModal .appModalPanel{width:min(100%,340px);padding:22px 19px 18px}
 .azkarInstallModal .appModalPanel p{margin:9px 0 15px;line-height:1.5}
 .azkarInstallActions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.azkarInstallActions .btn{width:auto;min-height:36px;padding:8px 13px;border-radius:11px;font-size:12px;font-weight:700}
+.azkarInstallActions .btn{width:auto;min-height:32px;padding:6px 11px;border-radius:10px;font-size:11px;font-weight:700}
 .azkarInstallActions .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
 .azkarInstallHint{margin:12px 0 0!important;font-size:11px!important;color:var(--muted)!important}
 </style><style id="releaseCardsStyle">
@@ -1814,7 +1814,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.31';
+const APP_VERSION='1.2.32';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
