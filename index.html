@@ -1717,7 +1717,8 @@ body.adminFullscreenOpen .bottom{display:none!important}
      <div class="adminAnalyticsHeader"><strong>Динамика приложения</strong><div class="adminPeriodSwitch" role="group" aria-label="Период аналитики"><button type="button" class="active" data-admin-period="7">7 дней</button><button type="button" data-admin-period="30">30 дней</button></div></div>
      <div class="adminAnalyticsGrid">
       <section class="adminChartCard"><div class="adminChartTitle"><strong>Новые пользователи</strong><small id="adminSignupTotal">За 7 дней</small></div><div id="adminSignupChart" class="adminBarChart" aria-label="Регистрации пользователей по дням"></div></section>
-      <section class="adminChartCard"><div class="adminChartTitle"><strong>Активность сообщества</strong><small id="adminActivityTotal">За 7 дней</small></div><div id="adminActivityChart" class="adminBarChart" aria-label="Активность пользователей по дням"></div></section>
+      <section class="adminChartCard"><div class="adminChartTitle"><strong>Активность сообщества</strong><small id="adminActivityTotal">За 7 дней</small></div><div id="adminActivityChart" class="adminBarChart" aria-label="Повторения зикров и азкаров, завершения по дням"></div></section>
+       <section class="adminChartCard"><div class="adminChartTitle"><strong>Активные участники</strong><small id="adminParticipantsTotal">По дням</small></div><div id="adminParticipantsChart" class="adminBarChart" aria-label="Число активных участников по дням"></div></section>
      </div>
 
     </div>
@@ -2417,7 +2418,8 @@ function renderAdminAnalytics(){
  const activity=(Array.isArray(adminDashboardData.daily_activity)?adminDashboardData.daily_activity:[]).slice(-days);
  const label='За '+days+' дней';
  renderAdminMiniChart('adminSignupChart',signups,'count',label,'adminSignupTotal');
- renderAdminMiniChart('adminActivityChart',activity.map(row=>({...row,amount:Number(row.zikr_repeats||0)+Number(row.azkar_repeats||0)})),'amount',label,'adminActivityTotal');
+ renderAdminMiniChart('adminActivityChart',activity.map(row=>({...row,amount:Number(row.zikr_repeats||0)+Number(row.azkar_repeats||0)+Number(row.azkars_completed||0)})),'amount',label,'adminActivityTotal');
+ renderAdminMiniChart('adminParticipantsChart',activity,'participants',label,'adminParticipantsTotal');
  const stats=adminDashboardData.stats||{};
  $('adminSupportStats').innerHTML=[
   ['Новые',stats.support_new],['В работе',stats.support_progress],['Решённые',stats.support_resolved]
@@ -2438,8 +2440,11 @@ function renderAdminDashboard(){
  $('adminOverviewRole').textContent=$('adminRoleLabel').textContent;
  $('adminDashboardStatus').textContent='Данные загружены с сервера · '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
  const statItems=[
-  ['Всего пользователей',stats.users],
-  ['Новые сегодня',stats.new_users_today],
+  ['Всего установок и сессий',stats.users],
+  ['Зарегистрированные аккаунты',stats.registered_accounts],
+  ['Гостевые аккаунты',stats.guest_installs],
+  ['Активные сегодня',stats.active_users_today],
+  ['Новые регистрации сегодня',stats.new_users_today],
   ['Новые за 7 дней',stats.new_users_7d],
   ['Активные за 7 дней',stats.active_users_7d],
   ['Повторения зикров · 7 дней',stats.zikr_repeats_7d],
