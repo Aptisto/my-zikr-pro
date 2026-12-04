@@ -1543,7 +1543,7 @@ body{
 #adminPanelCard.adminFullscreen{position:fixed!important;inset:0!important;z-index:10000!important;display:flex!important;flex-direction:column!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:linear-gradient(145deg,#111d2b,#18283a)!important;color:#f5f1e8!important;box-shadow:none!important}
 #adminPanelCard.adminFullscreen[hidden]{display:none!important}
 #adminPanelCard.adminFullscreen>summary{display:none!important}
-#adminPanelCard.adminFullscreen>.mzpSettingsBody{display:block!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding: max(14px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))!important;background:transparent!important}
+#adminPanelCard.adminFullscreen>.mzpSettingsBody{display:block!important;flex:1 1 0%!important;min-height:0!important;height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;scrollbar-gutter:stable!important;padding: max(14px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))!important;background:transparent!important;box-sizing:border-box!important}
 .adminFullscreenTop{display:flex;align-items:center;gap:12px;padding:3px 0 15px;margin-bottom:14px;border-bottom:1px solid rgba(213,183,121,.24)}
 .adminFullscreenTop>div{display:grid;gap:3px;flex:1;min-width:0}
 .adminFullscreenTop strong{font-size:17px;color:#f5f1e8}
@@ -1962,7 +1962,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.39';
+const APP_VERSION='1.2.40';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2781,7 +2781,11 @@ function openAdminView(view){
   panel.hidden=!active;
   panel.classList.toggle('active',active);
  });
- const scrollArea=adminPanelCard.querySelector(':scope > .mzpSettingsBody');if(scrollArea)scrollArea.scrollTop=0;
+ const scrollArea=adminPanelCard.querySelector(':scope > .mzpSettingsBody');
+ if(scrollArea){
+  scrollArea.scrollTop=0;
+  requestAnimationFrame(()=>{scrollArea.scrollTop=0;});
+ }
  if(view==='audit')$('adminAuditInfoButton')?.click();
  if(view==='users')loadAdminUsers();
  if(view==='support')loadAdminSupportTickets();
