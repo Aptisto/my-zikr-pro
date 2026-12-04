@@ -1716,6 +1716,19 @@ body.adminFullscreenOpen .bottom{display:none!important}
 .publicAdOpen{display:inline-block;margin-top:3px;color:var(--accent,#2879DB);font-size:10px;font-weight:700}
 @media(max-width:360px){.publicAdCard{gap:8px;min-height:68px}.publicAdImage{flex-basis:56px;width:56px;height:56px}.publicAdContent{padding-right:8px}.publicAdTitle{font-size:11px}}
 </style>
+<style id="mzp-cabinet-security-data-v1">
+#page-settings #mzpCabinetSecurityDataHost{display:grid;gap:8px;min-width:0}
+#page-settings #mzpCabinetSecurityDataHost>.mzpCabinetNestedSettings{display:block;min-width:0;margin:0;border:1px solid var(--line);border-radius:13px;background:var(--surface2);overflow:hidden}
+#page-settings #mzpCabinetSecurityDataHost>.mzpCabinetNestedSettings>summary{display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 12px;list-style:none;cursor:pointer}
+#page-settings #mzpCabinetSecurityDataHost>.mzpCabinetNestedSettings>summary::-webkit-details-marker{display:none}
+#page-settings #mzpCabinetSecurityDataHost>.mzpCabinetNestedSettings>summary .mzpSettingIcon{width:36px;height:36px;flex:0 0 36px}
+#page-settings #mzpCabinetSecurityDataHost>.mzpCabinetNestedSettings>summary .mzpSettingCopy{flex:1;min-width:0}
+#page-settings #mzpCabinetSecurityDataHost>.mzpCabinetNestedSettings>summary .mzpSettingCopy strong{font-size:13px}
+#page-settings #mzpCabinetSecurityDataHost>.mzpCabinetNestedSettings>summary .mzpSettingCopy small{font-size:10px}
+#page-settings #mzpCabinetSecurityDataHost>.mzpCabinetNestedSettings>.mzpSettingsBody{display:block;margin:0;padding:12px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;min-width:0;box-sizing:border-box}
+#page-settings #mzpCabinetSecurityDataHost>#appDataSettings>.mzpSettingsBody{padding:10px}
+#page-settings #mzpCabinetSecurityDataHost>#appDataSettings .mzpDataPanel{padding:10px}
+</style>
 </head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -1966,6 +1979,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
  <div class="mzpCabinetStreak" id="mzpCabinetStreak">Текущая серия: 0 дней</div>
 </section>
 <section class="mzpCabinetGroup" aria-label="Достижения"><details class="mzpCabinetAchievementsTab"><summary><span>Мои достижения</span><span class="mzpCabinetAchievementsCount" id="mzpCabinetAchievementsCount">Посмотреть</span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpCabinetAchievements" id="mzpCabinetAchievements"></div></details></section>
+<section class="mzpCabinetGroup mzpCabinetSecurityDataGroup" aria-label="Безопасность и данные"><div class="mzpCabinetSectionTitle">Безопасность и данные</div><div id="mzpCabinetSecurityDataHost"></div></section>
 
 
 
@@ -2048,7 +2062,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.55';
+const APP_VERSION='1.2.56';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -4244,8 +4258,7 @@ supportForm?.addEventListener('submit',async event=>{
   'Поддержка',
   'Установка приложения'
  ];
- const items=Array.from(grid.querySelectorAll(':scope > details.mzpSettingsItem'));
- ['accountSecuritySettings','appDataSettings'].forEach(id=>grid.querySelector('#'+id)?.remove());
+ const items=Array.from(grid.querySelectorAll(':scope > details.mzpSettingsItem')).filter(item=>!['accountSecuritySettings','appDataSettings'].includes(item.id));
  const byTitle=new Map(items.map(item=>[
   item.querySelector(':scope > summary .mzpSettingCopy strong')?.textContent.trim(),
   item
@@ -4255,6 +4268,8 @@ supportForm?.addEventListener('submit',async event=>{
   if(item){item.open=false;grid.appendChild(item);byTitle.delete(title);}
  });
  byTitle.forEach(item=>grid.appendChild(item));
+ const cabinetHost=document.getElementById('mzpCabinetSecurityDataHost');
+ ['accountSecuritySettings','appDataSettings'].forEach(id=>{const panel=grid.querySelector('#'+id);if(panel&&cabinetHost){panel.classList.add('mzpCabinetNestedSettings');cabinetHost.appendChild(panel);}});
  const settings=document.getElementById('page-settings');
  if(settings){
   settings.querySelectorAll('details').forEach(panel=>{
