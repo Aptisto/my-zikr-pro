@@ -2469,15 +2469,50 @@ function queuePersonalCloudSync(){
 }
 const PERSONAL_CLOUD_REVISION_KEY='mzp_cloud_revision_v2';
 const PERSONAL_CLOUD_CONFLICT_KEY='mzp_cloud_conflict_backup_v1';
+function downloadPersonalCloudJson(data,filename){
+ try{
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download=filename;
+  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }catch(error){console.warn('Personal backup export failed:',error);setPersonalCloudStatus('Не удалось скачать резервную копию')}
+}
 function downloadPersonalCloudConflictBackup(){
  const raw=localStorage.getItem(PERSONAL_CLOUD_CONFLICT_KEY);
  if(!raw){setPersonalCloudStatus('Локальная копия конфликта не найдена');return}
+ try{downloadPersonalCloudJson(JSON.parse(raw),'my-zikr-pro-local-conflict-backup.json')}
+ catch(error){console.warn('Conflict backup export failed:',error);setPersonalCloudStatus('Резервная копия повреждена')}
+}
+async function downloadCurrentCloudConflictBackup(){
  try{
-  const blob=new Blob([raw],{type:'application/json'});
-  const url=URL.createObjectURL(blob),link=document.createElement('a');
-  link.href=url;link.download='my-zikr-pro-conflict-backup.json';
-  document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
- }catch(error){console.warn('Conflict backup export failed:',error);setPersonalCloudStatus('Не удалось скачать резервную копию')}
+  const {data,error}=await cloudClient.rpc('get_my_data_sync');
+  if(error)throw error;
+  if(!data?.payload)throw new Error('Облачная копия не найдена');
+  downloadPersonalCloudJson({schemaVersion:1,revision:data.revision,updated_at:data.updated_at,payload:data.payload},'my-zikr-pro-cloud-backup.json');
+ }catch(error){console.warn('Cloud conflict backup failed:',error);setPersonalCloudStatus('Не удалось получить облачную копию')}
+}
+async function restoreCloudConflictCopy(){
+ const raw=localStorage.getItem(PERSONAL_CLOUD_CONFLICT_KEY);
+ if(!raw){setPersonalCloudStatus('Конфликтная копия не найдена');return}
+ if(!confirm('Заменить текущие локальные данные облачной копией? Локальная конфликтная копия будет сохранена отдельно. Сначала скачай обе копии для дополнительной безопасности.'))return;
+ try{
+  const conflict=JSON.parse(raw);
+  if(!conflict?.localPayload)throw new Error('Локальная резервная копия отсутствует');
+  const {data,error}=await cloudClient.rpc('get_my_data_sync');
+  if(error)throw error;
+  if(!data?.payload)throw new Error('Облачная копия не найдена');
+  const resolved={...conflict,cloudPayload:data.payload,cloudRevision:Number(data.revision||0),resolvedAt:new Date().toISOString(),resolution:'cloud'};
+  localStorage.setItem('mzp_cloud_resolved_backup_v1',JSON.stringify(resolved));
+  personalCloudApplying=true;
+  try{applyPersonalCloudSnapshot(data.payload)}finally{personalCloudApplying=false}
+  localStorage.setItem(PERSONAL_CLOUD_REVISION_KEY,String(data.revision||0));
+  localStorage.setItem('mzp_cloud_dirty','0');
+  localStorage.removeItem(PERSONAL_CLOUD_CONFLICT_KEY);
+  const oldButton=$('downloadCloudConflictBackup'),restoreButton=$('restoreCloudConflictCopy'),cloudButton=$('downloadCloudConflictCloudBackup');
+  oldButton?.remove();restoreButton?.remove();cloudButton?.remove();
+  personalCloudReady=true;
+  setPersonalCloudStatus('Облачная копия восстановлена; локальная копия сохранена');
+ }catch(error){personalCloudApplying=false;console.error('Cloud conflict restore failed:',error);setPersonalCloudStatus(error?.message||'Не удалось восстановить облачную копию')}
 }
 function savePersonalCloudConflict(localPayload,cloudData,reason){
  const conflict={schemaVersion:1,createdAt:new Date().toISOString(),reason,localRevision:Number(localStorage.getItem(PERSONAL_CLOUD_REVISION_KEY)||0),cloudRevision:Number(cloudData?.revision||0),localPayload};
@@ -2490,6 +2525,12 @@ function savePersonalCloudConflict(localPayload,cloudData,reason){
   const button=document.createElement('button');button.id='downloadCloudConflictBackup';button.type='button';button.className='btn secondary';button.textContent='Скачать локальную копию';
   button.style.marginTop='8px';button.addEventListener('click',downloadPersonalCloudConflictBackup);
   status.parentElement?.appendChild(button);
+  const cloudButton=document.createElement('button');cloudButton.id='downloadCloudConflictCloudBackup';cloudButton.type='button';cloudButton.className='btn secondary';cloudButton.textContent='Скачать облачную копию';
+  cloudButton.style.marginTop='8px';cloudButton.addEventListener('click',downloadCurrentCloudConflictBackup);
+  status.parentElement?.appendChild(cloudButton);
+  const restoreButton=document.createElement('button');restoreButton.id='restoreCloudConflictCopy';restoreButton.type='button';restoreButton.className='btn secondary';restoreButton.textContent='Восстановить облачную копию';
+  restoreButton.style.marginTop='8px';restoreButton.addEventListener('click',restoreCloudConflictCopy);
+  status.parentElement?.appendChild(restoreButton);
  }
 }
 async function savePersonalCloudSnapshot(expectedRevision){
