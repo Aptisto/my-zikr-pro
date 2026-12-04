@@ -2095,21 +2095,26 @@ async function syncCommunityPersonalHistory(){
  const zikrToday=Math.max(0,Math.trunc(Number(personal.todayZikr)||0));
  const azkarToday=Math.max(0,Math.trunc(Number(personal.todayAzkar)||0));
  try{
-  const historyResponse=await fetch(COMMUNITY_STATS_URL+'sync_community_activity_history',{
-   method:'POST',
-   headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
-   body:JSON.stringify({p_installation_id:installationId,p_zikr_repeats:zikrTotal,p_azkar_repeats:azkarTotal}),
-   cache:'no-store'
-  });
-  if(!historyResponse.ok)throw Error('Lifetime sync HTTP '+historyResponse.status);
-  const dailyResponse=await fetch(COMMUNITY_STATS_URL+'sync_community_activity_snapshot',{
-   method:'POST',
-   headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
-   body:JSON.stringify({p_installation_id:installationId,p_activity_date:date,p_zikr_repeats:zikrToday,p_azkar_repeats:azkarToday}),
-   cache:'no-store'
-  });
-  if(!dailyResponse.ok)throw Error('Daily snapshot sync HTTP '+dailyResponse.status);
-  const result=await dailyResponse.json();
+  if(zikrTotal>0||azkarTotal>0){
+   const historyResponse=await fetch(COMMUNITY_STATS_URL+'sync_community_activity_history',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
+    body:JSON.stringify({p_installation_id:installationId,p_zikr_repeats:zikrTotal,p_azkar_repeats:azkarTotal}),
+    cache:'no-store'
+   });
+   if(!historyResponse.ok)throw Error('Lifetime sync HTTP '+historyResponse.status);
+  }
+  let result=null;
+  if(zikrToday>0||azkarToday>0){
+   const dailyResponse=await fetch(COMMUNITY_STATS_URL+'sync_community_activity_snapshot',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
+    body:JSON.stringify({p_installation_id:installationId,p_activity_date:date,p_zikr_repeats:zikrToday,p_azkar_repeats:azkarToday}),
+    cache:'no-store'
+   });
+   if(!dailyResponse.ok)throw Error('Daily snapshot sync HTTP '+dailyResponse.status);
+   result=await dailyResponse.json();
+  }
   const latest=personalAllTime();
   if(latest.zikr===zikrTotal&&latest.azkar===azkarTotal&&latest.todayZikr===zikrToday&&latest.todayAzkar===azkarToday){
    try{localStorage.removeItem(COMMUNITY_SNAPSHOT_DIRTY_KEY)}catch(_){}
