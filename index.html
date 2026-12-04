@@ -1962,7 +1962,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.38';
+const APP_VERSION='1.2.39';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2642,10 +2642,19 @@ function editAdminAdCampaign(id){
 }
 async function saveAdminAdCampaign(){
  const status=$('adminAdStatus');status.textContent='Сохраняем…';
- const title=$('adminAdTitle').value.trim(),target=$('adminAdTarget').value.trim();
+ const title=$('adminAdTitle').value.trim();
+ const normalizeAdUrl=value=>{
+  const raw=String(value||'').trim();if(!raw)return '';
+  const candidate=/^https?:\/\//i.test(raw)?raw:'https://'+raw;
+  const parsed=new URL(candidate);
+  if(!['http:','https:'].includes(parsed.protocol)||!parsed.hostname||parsed.username||parsed.password)throw new Error('Укажите корректную ссылку, начинающуюся с http:// или https://');
+  return parsed.href;
+ };
+ let target='',imageUrl='';
+ try{target=normalizeAdUrl($('adminAdTarget').value);imageUrl=normalizeAdUrl($('adminAdImage').value)}catch(urlError){status.textContent=urlError.message;return}
  if(!title||!target){status.textContent='Укажите название и ссылку перехода';return}
  try{
-  const campaign={id:$('adminAdId').value||null,title,body:$('adminAdBody').value.trim(),image_url:$('adminAdImage').value.trim(),target_url:target,placement:$('adminAdPlacement').value,priority:Number($('adminAdPriority').value||0),starts_at:$('adminAdStarts').value?new Date($('adminAdStarts').value).toISOString():null,ends_at:$('adminAdEnds').value?new Date($('adminAdEnds').value).toISOString():null,is_active:$('adminAdActive').checked};
+  const campaign={id:$('adminAdId').value||null,title,body:$('adminAdBody').value.trim(),image_url:imageUrl,target_url:target,placement:$('adminAdPlacement').value,priority:Number($('adminAdPriority').value||0),starts_at:$('adminAdStarts').value?new Date($('adminAdStarts').value).toISOString():null,ends_at:$('adminAdEnds').value?new Date($('adminAdEnds').value).toISOString():null,is_active:$('adminAdActive').checked};
   const {error}=await cloudClient.rpc('admin_save_ad_campaign',{p_campaign:campaign});if(error)throw error;
   status.textContent='Кампания сохранена';resetAdminAdForm();await loadAdminAdCampaigns();
  }catch(error){status.textContent=error?.message||'Не удалось сохранить кампанию'}
