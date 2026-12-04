@@ -1975,7 +1975,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.43';
+const APP_VERSION='1.2.44';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -3262,6 +3262,47 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('azkarIns
 const pageScrollPositions={};const visitedPages=new Set(['adhkar']);
 function navigate(page){if(!page)return;if(window.__mzpRuntimeSettings?.sections&&['adhkar','home','namaz'].includes(page)&&window.__mzpRuntimeSettings.sections[page]===false){toast('Этот раздел временно отключён');return;}if(page===currentPage){requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'smooth'}));return;}if(page!=='adhkar'){const statsButton=$('statsExpandButton'),statsPanel=$('statsExpandPanel');if(statsButton&&statsPanel){statsButton.setAttribute('aria-expanded','false');statsButton.setAttribute('aria-label','Раскрыть статистику за всё время');statsPanel.classList.remove('open');statsPanel.setAttribute('aria-hidden','true')}}const previous=currentPage;pageScrollPositions[previous]=window.scrollY||document.documentElement.scrollTop||0;currentPage=page;document.documentElement.dataset.currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));const targetY=visitedPages.has(page)?(pageScrollPositions[page]||0):0;visitedPages.add(page);requestAnimationFrame(()=>{window.scrollTo({top:targetY,left:0,behavior:'auto'});requestAnimationFrame(()=>window.scrollTo(0,targetY))});if(page==='adhkar')loadCommunityStats()}
 document.querySelectorAll('.bottomTabs button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+
+// Горизонтальные свайпы для основных экранов и административной панели.
+(function initSwipeNavigation(){
+ let startX=0,startY=0,startTarget=null,startAt=0,multi=false;
+ const threshold=64,ratio=1.35;
+ const ignored='input,textarea,select,button,a,[role="button"],[contenteditable="true"],.tapCircle,.bottom,.drawer,.appModal';
+ function adminSwipe(direction){
+  const card=$('adminPanelCard');
+  if(!card?.classList.contains('adminFullscreen'))return false;
+  const views=Array.from($('adminModuleNav')?.querySelectorAll('[data-admin-view]')||[]).filter(b=>!b.hidden);
+  if(adminCurrentView==='home'){
+   if(direction<0&&views.length){openAdminView(views[0].dataset.adminView);return true}
+   if(direction>0){closeAdminFullscreen();return true}
+   return false;
+  }
+  if(direction>0){openAdminView('home');return true}
+  const index=views.findIndex(b=>b.dataset.adminView===adminCurrentView),next=views[index+1];
+  if(next){openAdminView(next.dataset.adminView);return true}
+  return false;
+ }
+ function pageSwipe(direction){
+  const tabs=Array.from(document.querySelectorAll('.bottomTabs [data-page]')).filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
+  const index=tabs.findIndex(b=>b.dataset.page===currentPage),next=tabs[index+(direction<0?1:-1)];
+  if(next){navigate(next.dataset.page);return true}
+  return false;
+ }
+ document.addEventListener('touchstart',event=>{
+  if(event.touches.length!==1){multi=true;return}
+  multi=false;const t=event.touches[0];startX=t.clientX;startY=t.clientY;startTarget=event.target;startAt=Date.now();
+ },{passive:true});
+ document.addEventListener('touchend',event=>{
+  if(multi||!startTarget||event.changedTouches.length!==1){startTarget=null;return}
+  const t=event.changedTouches[0],dx=t.clientX-startX,dy=t.clientY-startY,target=startTarget;startTarget=null;
+  if(Math.abs(dx)<threshold||Math.abs(dx)<Math.abs(dy)*ratio||Date.now()-startAt>900)return;
+  if(target.closest?.(ignored)||target.closest?.('.drawerBackdrop'))return;
+  const direction=dx<0?-1:1;
+  if(adminSwipe(direction))return;
+  pageSwipe(direction);
+ },{passive:true});
+ document.addEventListener('touchcancel',()=>{startTarget=null;multi=false},{passive:true});
+})();
 function openAdd(){navigate('home');$('addForm').classList.remove('hidden');$('fName').focus()}
 $('addBtn').onclick=()=>openAdd();$('cancelZikr').onclick=()=>$('addForm').classList.add('hidden');
 $('saveZikr').onclick=()=>{let name=$('fName').value.trim(),target=Math.floor(Number($('fTarget').value));if(!name||!Number.isFinite(target)||target<1){toast('Укажи название и цель больше нуля');return}db.items.push({id:db.nextId++,name,arabic:$('fArabic').value.trim(),translation:$('fTrans').value.trim(),target,group:$('fGroup').value,counts:{}});['fName','fArabic','fTrans'].forEach(id=>$(id).value='');$('fTarget').value=99;$('addForm').classList.add('hidden');persist();toast('Зикр добавлен')};
