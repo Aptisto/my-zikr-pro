@@ -2062,7 +2062,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.56';
+const APP_VERSION='1.2.57';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -4258,7 +4258,7 @@ supportForm?.addEventListener('submit',async event=>{
   'Поддержка',
   'Установка приложения'
  ];
- const items=Array.from(grid.querySelectorAll(':scope > details.mzpSettingsItem')).filter(item=>!['accountSecuritySettings','appDataSettings'].includes(item.id));
+ const items=Array.from(grid.querySelectorAll(':scope > details.mzpSettingsItem')).filter(item=>item.id!=='accountSecuritySettings');
  const byTitle=new Map(items.map(item=>[
   item.querySelector(':scope > summary .mzpSettingCopy strong')?.textContent.trim(),
   item
@@ -4269,7 +4269,7 @@ supportForm?.addEventListener('submit',async event=>{
  });
  byTitle.forEach(item=>grid.appendChild(item));
  const cabinetHost=document.getElementById('mzpCabinetSecurityDataHost');
- ['accountSecuritySettings','appDataSettings'].forEach(id=>{const panel=grid.querySelector('#'+id);if(panel&&cabinetHost){panel.classList.add('mzpCabinetNestedSettings');cabinetHost.appendChild(panel);}});
+ ['accountSecuritySettings'].forEach(id=>{const panel=grid.querySelector('#'+id);if(panel&&cabinetHost){panel.classList.add('mzpCabinetNestedSettings');cabinetHost.appendChild(panel);}});
  const settings=document.getElementById('page-settings');
  if(settings){
   settings.querySelectorAll('details').forEach(panel=>{
