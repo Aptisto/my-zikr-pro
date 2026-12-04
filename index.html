@@ -1960,7 +1960,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
  </div>
 </details>
 <div class="card shareInviteCard"><div class="shareInviteCopy"><strong>Поделись «Azkar»</strong><small>Пригласи близких и помоги им чаще поминать Аллаха</small></div><button class="btn primary" id="openShareInvite" type="button">Поделиться</button></div><div class="settingsGrid">
-<details class="card mzpSettingsItem mzpPersonalCabinet" id="personalCabinetSettings"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3-5.3 7-5.3s6.3 1.8 7 5.3"/></svg></span><span class="mzpSettingCopy"><strong>Личный кабинет</strong><small>Профиль, активность, достижения и данные</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody">
+<details class="card mzpSettingsItem mzpPersonalCabinet" id="personalCabinetSettings"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3-5.3 7-5.3s6.3 1.8 7 5.3"/></svg></span><span class="mzpSettingCopy"><strong>Личный кабинет</strong><small>Профиль, статистика, достижения и данные</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody">
 <section class="mzpCabinetGroup mzpCabinetProfileGroup" aria-label="Профиль">
  <div class="mzpCabinetProfile"><div class="mzpCabinetAvatar" id="mzpCabinetAvatar">А</div><div class="mzpCabinetIdentity"><strong id="mzpCabinetGreeting">Мой профиль</strong><small id="mzpCabinetAccountType">Проверяем аккаунт…</small></div></div>
  <label class="mzpCabinetLabel" for="mzpCabinetName">Имя в приложении</label>
@@ -1973,10 +1973,6 @@ body.adminFullscreenOpen .bottom{display:none!important}
  <div class="mzpCabinetSectionTitle">Отчёт за период</div>
  <div class="mzpCabinetPeriods" id="mzpCabinetPeriods"><button type="button" data-days="7" class="is-selected">7 дней</button><button type="button" data-days="30">30 дней</button><button type="button" data-days="90">90 дней</button><button type="button" data-days="365">Год</button></div>
  <div class="mzpCabinetReport"><div><strong id="mzpCabinetPeriodZikr">0</strong><span>Зикров</span></div><div><strong id="mzpCabinetPeriodAzkar">0</strong><span>Азкаров</span></div><div><strong id="mzpCabinetPeriodDays">0</strong><span>Активных дней</span></div></div>
-</section>
-<section class="mzpCabinetGroup" aria-label="Активность">
- <div class="mzpCabinetSectionTitle">Моя активность <small>Последние 14 дней</small></div>
- <div class="mzpCabinetStreak" id="mzpCabinetStreak">Текущая серия: 0 дней</div>
 </section>
 <section class="mzpCabinetGroup" aria-label="Достижения"><details class="mzpCabinetAchievementsTab"><summary><span>Мои достижения</span><span class="mzpCabinetAchievementsCount" id="mzpCabinetAchievementsCount">Посмотреть</span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpCabinetAchievements" id="mzpCabinetAchievements"></div></details></section>
 <section class="mzpCabinetGroup mzpCabinetSecurityDataGroup" aria-label="Безопасность и данные"><div class="mzpCabinetSectionTitle">Безопасность и данные</div><div id="mzpCabinetSecurityDataHost"></div></section>
@@ -4214,11 +4210,7 @@ supportForm?.addEventListener('submit',async event=>{
   const p=personalAllTime(),name=String(db.profileName||'').trim();
   byId('mzpCabinetName').value=name;byId('mzpCabinetGreeting').textContent=name||'Мой профиль';byId('mzpCabinetAvatar').textContent=(name||'А').charAt(0).toLocaleUpperCase('ru-RU');
   byId('mzpCabinetZikr').textContent=statsFmt(p.zikr);byId('mzpCabinetAzkar').textContent=statsFmt(p.azkar);byId('mzpCabinetDays').textContent=statsFmt(p.days);
-  const activity=activityMap(),map=activity.total,today=communityDateKey();
-  const activeDates=Object.keys(map).filter(date=>Number(map[date])>0).sort(),activeSet=new Set(activeDates);
-  let streak=0,check=new Date(today+'T12:00:00');
-  while(activeSet.has(new Intl.DateTimeFormat('en-CA',{timeZone:COMMUNITY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(check))){streak++;check.setDate(check.getDate()-1)}
-  const bestDay=Object.entries(map).filter(([,n])=>Number(n)>0).sort((a,b)=>Number(b[1])-Number(a[1]))[0];byId('mzpCabinetStreak').textContent='Текущая серия: '+streak+' '+(streak===1?'день':streak>=2&&streak<=4?'дня':'дней')+' · Лучший день: '+(bestDay?bestDay[0]+' ('+statsFmt(bestDay[1])+')':'пока нет');
+  const activity=activityMap(),today=communityDateKey();
   const milestones=[['🌱','1 зикр',p.zikr>=1],['🌿','100 зикров',p.zikr>=100],['🌳','500 зикров',p.zikr>=500],['🏅','1 000 зикров',p.zikr>=1000],['🏆','5 000 зикров',p.zikr>=5000],['💎','10 000 зикров',p.zikr>=10000],['👑','50 000 зикров',p.zikr>=50000],['✨','100 000 зикров',p.zikr>=100000],['📿','1 азкар',p.azkar>=1],['🌙','10 азкаров',p.azkar>=10],['⭐','50 азкаров',p.azkar>=50],['🕌','100 азкаров',p.azkar>=100],['🌟','500 азкаров',p.azkar>=500],['💫','1 000 азкаров',p.azkar>=1000],['📅','1 активный день',p.days>=1],['🗓️','7 активных дней',p.days>=7],['🔥','30 активных дней',p.days>=30],['🏵️','100 активных дней',p.days>=100],['🥇','365 активных дней',p.days>=365],['🤝','1 приглашённый друг',cabinetReferralCount>=1],['👥','10 приглашённых друзей',cabinetReferralCount>=10],['💚','50 приглашённых друзей',cabinetReferralCount>=50],['🌍','100 приглашённых друзей',cabinetReferralCount>=100]];
   const earned=milestones.filter(item=>item[2]).length;byId('mzpCabinetAchievementsCount').textContent=earned+' из '+milestones.length+' получено';
   byId('mzpCabinetAchievements').innerHTML=milestones.map(([icon,label,done])=>'<div class="mzpCabinetAchievement'+(done?'':' is-locked')+'"><i>'+icon+'</i><span>'+label+'<small>'+(done?'Получено':'Ещё впереди')+'</small></span></div>').join('');
