@@ -43,3 +43,15 @@ This migration is staged in GitHub only. It has NOT been applied to production S
 ## Release constraints
 
 Do not change `sw.js`, update lifecycle code, or delivery metadata without explicit approval. The production database and GitHub Pages deployment remain unchanged until the client rollout and tests are reviewed.
+
+## Client-side CAS integration (staged, not deployed)
+
+The staged browser client now calls `save_my_data_sync_v2` and stores the last acknowledged cloud revision locally.
+
+- If the local copy is dirty and has a known base revision, it attempts a revision-checked save.
+- If the server revision changed, the client stores a local conflict snapshot and stops automatic uploads.
+- A download action is exposed in the cloud-sync status row so the user can export the preserved local snapshot.
+- The cloud copy is left untouched on conflict.
+- Legacy clients without a known base revision do not blindly upload over an existing cloud row; they enter the same conflict-preservation path.
+
+This deliberately favors preservation over automatic merging. A dedicated comparison/restore screen is still required before users can resolve a conflict inside the app. No production migration has been applied and no production data has been changed.
