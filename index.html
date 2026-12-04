@@ -1806,26 +1806,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 </section>
 <section id="page-settings" class="page">
 <h2>Настройки приложения</h2>
-<details class="card mzpSettingsItem mzpPersonalCabinet" id="personalCabinetSettings"><summary><span class="mzpSettingIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="mzpSettingCopy"><strong>Личный кабинет</strong><small>Профиль, статистика и достижения</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody">
-<section class="mzpCabinetGroup mzpCabinetProfileGroup" aria-label="Профиль">
- <div class="mzpCabinetProfile"><div class="mzpCabinetAvatar" id="mzpCabinetAvatar">А</div><div class="mzpCabinetIdentity"><strong id="mzpCabinetGreeting">Мой профиль</strong><small id="mzpCabinetAccountType">Проверяем аккаунт…</small></div></div>
- <label class="mzpCabinetLabel" for="mzpCabinetName">Имя в приложении</label>
- <div class="mzpCabinetEditRow"><input id="mzpCabinetName" type="text" maxlength="40" autocomplete="nickname" placeholder="Как к тебе обращаться"><button class="btn primary" id="mzpCabinetNameSave" type="button">Сохранить</button></div>
- <p class="small" id="mzpCabinetProfileStatus">Имя профиля синхронизируется вместе с данными аккаунта.</p>
-</section>
-<section class="mzpCabinetGroup" aria-label="Статистика">
- <div class="mzpCabinetSectionTitle">Моя статистика</div>
- <div class="mzpCabinetMetrics"><div><strong id="mzpCabinetZikr">0</strong><span>Зикров</span></div><div><strong id="mzpCabinetAzkar">0</strong><span>Азкаров</span></div><div><strong id="mzpCabinetDays">0</strong><span>Активных дней</span></div></div>
- <div class="mzpCabinetSectionTitle">Отчёт за период</div>
- <div class="mzpCabinetPeriods" id="mzpCabinetPeriods"><button type="button" data-days="7" class="is-selected">7 дней</button><button type="button" data-days="30">30 дней</button><button type="button" data-days="90">90 дней</button><button type="button" data-days="365">Год</button></div>
- <div class="mzpCabinetReport"><div><strong id="mzpCabinetPeriodZikr">0</strong><span>Зикров</span></div><div><strong id="mzpCabinetPeriodAzkar">0</strong><span>Азкаров</span></div><div><strong id="mzpCabinetPeriodDays">0</strong><span>Активных дней</span></div></div>
-</section>
-<section class="mzpCabinetGroup" aria-label="Достижения"><details class="mzpCabinetAchievementsTab"><summary><span>Мои достижения</span><span class="mzpCabinetAchievementsCount" id="mzpCabinetAchievementsCount">Посмотреть</span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpCabinetAchievements" id="mzpCabinetAchievements"></div></details></section>
-<section class="mzpCabinetGroup mzpCabinetSecurityDataGroup" aria-label="Безопасность и данные"><div class="mzpCabinetSectionTitle">Безопасность и данные</div><div id="mzpCabinetSecurityDataHost"></div></section>
 
-
-
-</div></div></details>
 <details class="card mzpSettingsItem adminPanelAccordion" id="adminPanelCard" hidden>
  <summary><span class="mzpSettingIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="mzpSettingCopy"><strong>Администрирование</strong><small id="adminRoleLabel">Проверка прав…</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary>
  <div class="mzpSettingsBody">
@@ -1980,6 +1961,26 @@ body.adminFullscreenOpen .bottom{display:none!important}
  </div>
 </details>
 <div class="card shareInviteCard"><div class="shareInviteCopy"><strong>Поделись «Azkar»</strong><small>Пригласи близких и помоги им чаще поминать Аллаха</small></div><button class="btn primary" id="openShareInvite" type="button">Поделиться</button></div><div class="settingsGrid">
+<details class="card mzpSettingsItem mzpPersonalCabinet" id="personalCabinetSettings"><summary><span class="mzpSettingIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="mzpSettingCopy"><strong>Личный кабинет</strong><small>Профиль, статистика и достижения</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody">
+<section class="mzpCabinetGroup mzpCabinetProfileGroup" aria-label="Профиль">
+ <div class="mzpCabinetProfile"><div class="mzpCabinetAvatar" id="mzpCabinetAvatar">А</div><div class="mzpCabinetIdentity"><strong id="mzpCabinetGreeting">Мой профиль</strong><small id="mzpCabinetAccountType">Проверяем аккаунт…</small></div></div>
+ <label class="mzpCabinetLabel" for="mzpCabinetName">Имя в приложении</label>
+ <div class="mzpCabinetEditRow"><input id="mzpCabinetName" type="text" maxlength="40" autocomplete="nickname" placeholder="Как к тебе обращаться"><button class="btn primary" id="mzpCabinetNameSave" type="button">Сохранить</button></div>
+ <p class="small" id="mzpCabinetProfileStatus">Имя профиля синхронизируется вместе с данными аккаунта.</p>
+</section>
+<section class="mzpCabinetGroup" aria-label="Статистика">
+ <div class="mzpCabinetSectionTitle">Моя статистика</div>
+ <div class="mzpCabinetMetrics"><div><strong id="mzpCabinetZikr">0</strong><span>Зикров</span></div><div><strong id="mzpCabinetAzkar">0</strong><span>Азкаров</span></div><div><strong id="mzpCabinetDays">0</strong><span>Активных дней</span></div></div>
+ <div class="mzpCabinetSectionTitle">Отчёт за период</div>
+ <div class="mzpCabinetPeriods" id="mzpCabinetPeriods"><button type="button" data-days="7" class="is-selected">7 дней</button><button type="button" data-days="30">30 дней</button><button type="button" data-days="90">90 дней</button><button type="button" data-days="365">Год</button></div>
+ <div class="mzpCabinetReport"><div><strong id="mzpCabinetPeriodZikr">0</strong><span>Зикров</span></div><div><strong id="mzpCabinetPeriodAzkar">0</strong><span>Азкаров</span></div><div><strong id="mzpCabinetPeriodDays">0</strong><span>Активных дней</span></div></div>
+</section>
+<section class="mzpCabinetGroup" aria-label="Достижения"><details class="mzpCabinetAchievementsTab"><summary><span>Мои достижения</span><span class="mzpCabinetAchievementsCount" id="mzpCabinetAchievementsCount">Посмотреть</span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpCabinetAchievements" id="mzpCabinetAchievements"></div></details></section>
+<section class="mzpCabinetGroup mzpCabinetSecurityDataGroup" aria-label="Безопасность и данные"><div class="mzpCabinetSectionTitle">Безопасность и данные</div><div id="mzpCabinetSecurityDataHost"></div></section>
+
+
+
+</div></div></details>
 <details class="card mzpSettingsItem"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg></span><span class="mzpSettingCopy"><strong>Оформление</strong><small>Тема приложения</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody"><div class="mzpCategories" role="radiogroup" aria-label="Тема приложения"><label class="mzpCategory"><input type="radio" name="mzpThemeChoice" value="light"><span class="mzpCategoryContent"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span>Светлая тема</span><span class="mzpRadioMark"></span></span></label><label class="mzpCategory"><input type="radio" name="mzpThemeChoice" value="dark"><span class="mzpCategoryContent"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/></svg><span>Тёмная тема</span><span class="mzpRadioMark"></span></span></label><label class="mzpCategory"><input type="radio" name="mzpThemeChoice" value="system" checked><span class="mzpCategoryContent"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 19h4"/></svg><span>Как на устройстве</span><span class="mzpRadioMark"></span></span></label></div></div></details><details class="card mzpSettingsItem"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg></span><span class="mzpSettingCopy"><strong>Звук и вибрация</strong><small>Настройки отклика</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody mzpSoundBody">
 <p class="small mzpSoundIntro">Мягкая обратная связь при нажатиях, этапах зикра и завершении азкаров.</p>
 <div class="mzpCategories mzpSoundChoices">
@@ -2059,7 +2060,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.59';
+const APP_VERSION='1.2.60';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
