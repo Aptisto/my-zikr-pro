@@ -1670,15 +1670,16 @@ body.adminFullscreenOpen .bottom{display:none!important}
 #page-settings .adminAuditEntryDetails{font-size:11px;line-height:1.45;overflow-wrap:anywhere}
 </style>
 <style id="azkar-public-ad-display-v1">
-.publicAdSlot{display:grid;gap:9px;margin:12px 0}
-.publicAdCard{display:block;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 4px 16px rgba(20,35,60,.06)}
+.publicAdSlot{display:grid;gap:7px;margin:8px 0}
+.publicAdCard{display:flex;align-items:center;gap:10px;min-height:76px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 2px 8px rgba(20,35,60,.035)}
 .publicAdCard:focus-visible{outline:2px solid var(--accent,#2879DB);outline-offset:3px}
-.publicAdImage{display:block;width:100%;max-height:180px;object-fit:cover;background:var(--surface2)}
-.publicAdContent{padding:12px 14px}
-.publicAdLabel{display:inline-flex;align-items:center;margin-bottom:6px;padding:3px 7px;border-radius:20px;background:var(--surface2);color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.07em}
-.publicAdTitle{display:block;font-size:14px;line-height:1.35;font-weight:800}
-.publicAdBody{margin:5px 0 0;font-size:12px;line-height:1.45;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
-.publicAdOpen{display:block;margin-top:8px;color:var(--accent,#2879DB);font-size:11px;font-weight:700}
+.publicAdImage{display:block;flex:0 0 64px;width:64px;height:64px;margin:6px 0 6px 6px;border-radius:8px;object-fit:cover;background:var(--surface2)}
+.publicAdContent{flex:1;min-width:0;padding:7px 10px 7px 0}
+.publicAdLabel{display:inline-flex;align-items:center;margin-bottom:2px;padding:2px 6px;border-radius:20px;background:var(--surface2);color:var(--muted);font-size:8px;font-weight:700;letter-spacing:.05em}
+.publicAdTitle{display:block;font-size:12px;line-height:1.3;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.publicAdBody{margin:2px 0 0;font-size:10px;line-height:1.35;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.publicAdOpen{display:inline-block;margin-top:3px;color:var(--accent,#2879DB);font-size:10px;font-weight:700}
+@media(max-width:360px){.publicAdCard{gap:8px;min-height:68px}.publicAdImage{flex-basis:56px;width:56px;height:56px}.publicAdContent{padding-right:8px}.publicAdTitle{font-size:11px}}
 </style>
 </head>
 <body>
@@ -1982,7 +1983,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.48';
+const APP_VERSION='1.2.49';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
