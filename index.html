@@ -3836,6 +3836,21 @@ let pendingAppRelease = null;
 let updateCheckInFlight = false;
 let updateModalInFlight = false;
 let verifiedWaitingWorker = null;
+<!-- =====================================================================
+ 🔒 PROTECTED CORE — UPDATE DELIVERY / CONSENT FLOW
+ DO NOT EDIT these sections without explicit approval from the project owner.
+ Protected functions/areas: workerRelease, installed-version tracking,
+ version comparison, release checks, waiting-worker validation, update modal,
+ user approval, MZP_APPROVE_UPDATE / MZP_SKIP_WAITING message flow,
+ controllerchange handling, registration/updatefound/statechange listeners.
+ Forbidden: bypassing the confirmation button; auto-activating/reloading;
+ checking only the active worker; removing the waiting-worker check; changing
+ protocol names/payloads/timeouts or version metadata contracts; deleting
+ compatibility/fallback logic. Never make styling changes that break IDs used
+ by this flow. Keep APP_VERSION synchronized with sw.js and release.json.
+ Past failure cases: active-worker queried instead of waiting worker; approval
+ did not activate waiting worker; old cached clients had no update prompt.
+ ===================================================================== -->
 function workerRelease(worker){return new Promise(resolve=>{const channel=new MessageChannel();const timer=setTimeout(()=>{channel.port1.close();resolve(null)},3000);channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data?.version||null)};try{worker.postMessage({type:'MZP_GET_VERSION'},[channel.port2])}catch(_){clearTimeout(timer);channel.port1.close();resolve(null)}})}
 let appUpdateReloadApproved = false;
 let appUpdateReloadStarted = false;
@@ -4089,6 +4104,7 @@ $('appUpdateNow').onclick=()=>{
  worker.postMessage({type:'MZP_SKIP_WAITING'});
 };
 navigator.serviceWorker?.addEventListener('controllerchange',finishApprovedAppUpdate);
+/* 🔒 PROTECTED: Service Worker registration and update listeners. Do not alter without owner approval. */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   // Service Worker updates take effect without reloading the active page.
   // Never reload automatically on controllerchange: it can restart the startup
