@@ -1630,6 +1630,17 @@ body.adminFullscreenOpen .bottom{display:none!important}
 #page-settings .adminSupportStatus.in_progress{color:#4b91d1}
 #page-settings .adminSupportStatus.resolved{color:#3a9a69}
 </style>
+<style id="azkar-admin-audit-v2">
+#page-settings .adminAuditToolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#page-settings .adminAuditToolbar select,#page-settings #adminAuditSearch{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+#page-settings .adminAuditList{display:grid;gap:8px;margin-top:10px}
+#page-settings .adminAuditEntry{padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:0}
+#page-settings .adminAuditEntryHead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#page-settings .adminAuditEntryHead strong{font-size:12px;overflow-wrap:anywhere}
+#page-settings .adminAuditEntry time{font-size:10px;color:var(--muted);white-space:nowrap}
+#page-settings .adminAuditEntryMeta{font-size:10px;color:var(--muted);margin:6px 0}
+#page-settings .adminAuditEntryDetails{font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -1789,7 +1800,16 @@ body.adminFullscreenOpen .bottom{display:none!important}
      <div class="small" id="adminPushStatus" role="status" aria-live="polite"></div>
     </div>
    </section>
-   <section id="adminAuditPanel" class="adminViewPanel adminAuditPanel" data-admin-panel="audit" hidden><strong>Последние действия</strong><div id="adminAuditList" class="small" style="margin-top:8px"></div></section>
+   <section id="adminAuditPanel" class="adminViewPanel adminAuditPanel" data-admin-panel="audit" hidden>
+    <div class="adminUsersHeader"><div><h3>Журнал действий</h3><p class="small">История изменений в административной панели</p></div><strong id="adminAuditTotal">—</strong></div>
+    <div class="adminAuditToolbar">
+     <select id="adminAuditPeriod" aria-label="Период журнала"><option value="7">7 дней</option><option value="30" selected>30 дней</option><option value="90">90 дней</option><option value="365">Год</option><option value="0">За всё время</option></select>
+     <select id="adminAuditGroup" aria-label="Тип действий"><option value="all">Все действия</option><option value="content">Контент</option><option value="support">Обращения</option><option value="access">Права доступа</option><option value="other">Остальное</option></select>
+    </div>
+    <input id="adminAuditSearch" type="search" placeholder="Поиск по действию, администратору или деталям" aria-label="Поиск в журнале">
+    <div class="small" id="adminAuditStatus" role="status" style="margin-top:8px">Загрузка журнала…</div>
+    <div id="adminAuditList" class="adminAuditList"></div>
+   </section>
    <section id="adminAddMemberBox" class="adminViewPanel adminAddMemberBox" data-admin-panel="access" hidden>
     <strong>Управление доступом</strong>
     <p class="small">Назначение роли аккаунту AZKAR с подтверждённой почтой.</p>
@@ -2457,6 +2477,43 @@ document.querySelectorAll('[data-admin-period]').forEach(button=>button.addEvent
  document.querySelectorAll('[data-admin-period]').forEach(item=>item.classList.toggle('active',item===button));
  renderAdminAnalytics();
 }));
+
+let adminAuditRows=[];
+function adminAuditActionLabel(action){
+ const labels={'admin.owner_initialized':'Первичная настройка владельца','admin.member_role_set':'Изменение роли администратора','admin.member_revoked':'Отзыв доступа администратора','content.saved':'Сохранение материала','content.archived':'Архивация материала','support_ticket_status_updated':'Изменение статуса обращения'};
+ return labels[action]||String(action||'Действие').replace(/[._]/g,' ');
+}
+async function loadAdminAuditLog(){
+ const list=$('adminAuditList'),status=$('adminAuditStatus'),total=$('adminAuditTotal');
+ if(!list||!cloudClient)return;
+ status.textContent='Загружаем журнал…';list.innerHTML='';
+ try{
+  const {data,error}=await cloudClient.rpc('admin_get_audit_log',{p_limit:200,p_days:Number($('adminAuditPeriod')?.value||30),p_group:$('adminAuditGroup')?.value||'all'});
+  if(error)throw error;
+  adminAuditRows=Array.isArray(data)?data:[];
+  total.textContent=adminFormatCount(adminAuditRows.length);
+  renderAdminAuditRows();
+ }catch(error){status.textContent=error?.message||'Не удалось загрузить журнал';list.innerHTML='';console.warn('Admin audit log failed:',error)}
+}
+function renderAdminAuditRows(){
+ const list=$('adminAuditList'),status=$('adminAuditStatus');if(!list||!status)return;
+ const query=String($('adminAuditSearch')?.value||'').trim().toLocaleLowerCase('ru');
+ const rows=adminAuditRows.filter(item=>{
+  const details=item.details&&typeof item.details==='object'?JSON.stringify(item.details):String(item.details||'');
+  return [adminAuditActionLabel(item.action),item.actor_email,item.target_type,item.target_id,details].join(' ').toLocaleLowerCase('ru').includes(query);
+ });
+ status.textContent=query?'Найдено: '+adminFormatCount(rows.length)+' из '+adminFormatCount(adminAuditRows.length):'Записей: '+adminFormatCount(rows.length);
+ list.innerHTML=rows.length?rows.map(item=>{
+  const when=item.created_at?new Date(item.created_at).toLocaleString('ru-RU'):'—';
+  const details=item.details&&typeof item.details==='object'?Object.entries(item.details).map(([key,value])=>'<div><span class="small">'+esc(key)+'</span>: '+esc(typeof value==='object'?JSON.stringify(value):String(value))+'</div>').join(''):'';
+  const target=item.target_type||item.target_id?'<div class="adminAuditEntryMeta">Объект: '+esc([item.target_type,item.target_id].filter(Boolean).join(' · '))+'</div>':'';
+  return '<article class="adminAuditEntry"><div class="adminAuditEntryHead"><strong>'+esc(adminAuditActionLabel(item.action))+'</strong><time>'+esc(when)+'</time></div><div class="adminAuditEntryMeta">'+esc(item.actor_email||'Системное действие')+'</div>'+target+'<div class="adminAuditEntryDetails">'+details+'</div></article>';
+ }).join(''):'<p class="small">Записей по выбранным условиям нет.</p>';
+}
+$('adminAuditPeriod')?.addEventListener('change',loadAdminAuditLog);
+$('adminAuditGroup')?.addEventListener('change',loadAdminAuditLog);
+$('adminAuditSearch')?.addEventListener('input',renderAdminAuditRows);
+
 function renderAdminDashboard(){
  if(!adminDashboardData)return;
  const data=adminDashboardData,stats=data.stats||{};
@@ -2482,6 +2539,7 @@ function renderAdminDashboard(){
  const canManage=['owner','co_owner'].includes(data.role);
  $('adminModuleNav').querySelector('[data-admin-view="notifications"]').hidden=!['owner','co_owner','chief_admin'].includes(data.role);
  $('adminSupportNav').hidden=!['owner','co_owner','chief_admin','support'].includes(data.role);
+ $('adminModuleNav').querySelector('[data-admin-view="audit"]').hidden=!['owner','co_owner'].includes(data.role);
  $('adminAccessNav').hidden=!canManage;
  $('adminAddMemberBox').hidden=!canManage||!$('adminAddMemberBox').classList.contains('active');
  $('adminContentNav').hidden=!['owner','co_owner','chief_admin','editor'].includes(data.role);
@@ -2531,6 +2589,7 @@ function openAdminView(view){
  if(view==='audit')$('adminAuditInfoButton')?.click();
  if(view==='users')loadAdminUsers();
  if(view==='support')loadAdminSupportTickets();
+ if(view==='audit')loadAdminAuditLog();
  if(view==='notifications')loadAdminPushAudience();
 }
 
