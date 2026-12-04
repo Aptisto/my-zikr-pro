@@ -1708,9 +1708,10 @@ body.adminFullscreenOpen .bottom{display:none!important}
 
 </section>
 <section id="page-adhkar" class="page active">
+<div id="publicAdsHome" class="publicAdSlot" aria-label="Рекламные предложения"></div>
 <div class="metrics"><div class="metric"><b id="totalMetric">—</b><span>Зикров сегодня</span></div><div class="metric"><b id="zikrMetric">—</b><span>Азкары сегодня</span></div><div class="metric"><b id="streakMetric">—</b><span>Участников</span></div><button id="statsExpandButton" class="metric statsExpandButton" type="button" aria-expanded="false" aria-controls="statsExpandPanel" aria-label="Раскрыть статистику за всё время"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-8M10 20V5M16 20v-9M22 20V8"/></svg><strong>Статистика</strong><small>За всё время</small></button></div>
 <div class="communityTodayLabel">Общая статистика пользователей сегодня</div>
-<div id="publicAdsHome" class="publicAdSlot" aria-label="Рекламные предложения"></div><div id="publicAdsAzkar" class="publicAdSlot" aria-label="Рекламные предложения"></div>
+<div id="publicAdsAzkar" class="publicAdSlot" aria-label="Рекламные предложения"></div>
 
 
 <div class="azkarInstallBanner" role="button" tabindex="0" aria-label="Установить AZKAR на устройство" onclick="openInstallExperience()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openInstallExperience()}"><span class="azkarInstallIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg></span><span class="azkarInstallCopy"><strong>Установить AZKAR на устройство</strong><small>Быстрый доступ к азкарам каждый день</small></span><svg class="azkarInstallDownload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg></div>
@@ -1981,7 +1982,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.47';
+const APP_VERSION='1.2.48';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -3017,7 +3018,7 @@ async function initPersonalCloudSync(){
  if(!window.supabase?.createClient){setPersonalCloudStatus('Облачная синхронизация недоступна');return}
  try{
   cloudClient=window.supabase.createClient(PUSH_PROJECT_URL,PUSH_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  loadPublicAdCampaigns();
+  await loadPublicAdCampaigns();
   await syncPersonalCloud();
   await loadPublishedAdhkar();
   await applyRuntimeAppSettings();
@@ -3025,6 +3026,8 @@ async function initPersonalCloudSync(){
  }catch(error){console.warn('Personal cloud initialization failed:',error);setPersonalCloudStatus('Облако недоступно — данные сохранены на устройстве')}
 }
 window.addEventListener('online',()=>{if(cloudClient){loadPublicAdCampaigns();syncPersonalCloud()}});
+window.addEventListener('pageshow',()=>{if(cloudClient&&navigator.onLine)loadPublicAdCampaigns()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudClient&&navigator.onLine)loadPublicAdCampaigns()});
 window.addEventListener('focus',()=>{if(cloudClient&&navigator.onLine){syncPersonalCloud();loadPublicAdCampaigns()}});
 
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
@@ -3267,7 +3270,7 @@ $('azkarInstallBackdrop')?.addEventListener('click',closeAzkarInstallModal);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('azkarInstallModal')?.classList.contains('visible'))closeAzkarInstallModal()});
 
 const pageScrollPositions={};const visitedPages=new Set(['adhkar']);
-function navigate(page){if(!page)return;const navTabs=Array.from(document.querySelectorAll('.bottomTabs [data-page]'));const oldIndex=navTabs.findIndex(b=>b.dataset.page===currentPage),newIndex=navTabs.findIndex(b=>b.dataset.page===page);document.documentElement.dataset.navDirection=(newIndex>=0&&oldIndex>=0&&newIndex<oldIndex)?'back':'forward';if(window.__mzpRuntimeSettings?.sections&&['adhkar','home','namaz'].includes(page)&&window.__mzpRuntimeSettings.sections[page]===false){toast('Этот раздел временно отключён');return;}if(page===currentPage){requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'auto'}));return;}if(page!=='adhkar'){const statsButton=$('statsExpandButton'),statsPanel=$('statsExpandPanel');if(statsButton&&statsPanel){statsButton.setAttribute('aria-expanded','false');statsButton.setAttribute('aria-label','Раскрыть статистику за всё время');statsPanel.classList.remove('open');statsPanel.setAttribute('aria-hidden','true')}}const previous=currentPage;pageScrollPositions[previous]=window.scrollY||document.documentElement.scrollTop||0;currentPage=page;document.documentElement.dataset.currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));const targetY=visitedPages.has(page)?(pageScrollPositions[page]||0):0;visitedPages.add(page);requestAnimationFrame(()=>{window.scrollTo({top:targetY,left:0,behavior:'auto'});requestAnimationFrame(()=>window.scrollTo(0,targetY))});if(page==='adhkar')loadCommunityStats()}
+function navigate(page){if(!page)return;if(cloudClient&&navigator.onLine&&(page==='adhkar'||page==='home'))loadPublicAdCampaigns();const navTabs=Array.from(document.querySelectorAll('.bottomTabs [data-page]'));const oldIndex=navTabs.findIndex(b=>b.dataset.page===currentPage),newIndex=navTabs.findIndex(b=>b.dataset.page===page);document.documentElement.dataset.navDirection=(newIndex>=0&&oldIndex>=0&&newIndex<oldIndex)?'back':'forward';if(window.__mzpRuntimeSettings?.sections&&['adhkar','home','namaz'].includes(page)&&window.__mzpRuntimeSettings.sections[page]===false){toast('Этот раздел временно отключён');return;}if(page===currentPage){requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'auto'}));return;}if(page!=='adhkar'){const statsButton=$('statsExpandButton'),statsPanel=$('statsExpandPanel');if(statsButton&&statsPanel){statsButton.setAttribute('aria-expanded','false');statsButton.setAttribute('aria-label','Раскрыть статистику за всё время');statsPanel.classList.remove('open');statsPanel.setAttribute('aria-hidden','true')}}const previous=currentPage;pageScrollPositions[previous]=window.scrollY||document.documentElement.scrollTop||0;currentPage=page;document.documentElement.dataset.currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));const targetY=visitedPages.has(page)?(pageScrollPositions[page]||0):0;visitedPages.add(page);requestAnimationFrame(()=>{window.scrollTo({top:targetY,left:0,behavior:'auto'});requestAnimationFrame(()=>window.scrollTo(0,targetY))});if(page==='adhkar')loadCommunityStats()}
 document.querySelectorAll('.bottomTabs button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 
 // Горизонтальные свайпы для основных экранов и административной панели.
