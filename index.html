@@ -1635,10 +1635,11 @@ body.adminFullscreenOpen .bottom{display:none!important}
 #page-settings #adminRuntimeSettingsEditor>strong{display:block;margin:4px 0 9px}
 #page-settings #adminRuntimeSettingsEditor textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin:5px 0 9px}
 #page-settings .adminRuntimeDivider{height:1px;background:var(--line);margin:14px 0}
+.bottomTabs button[hidden]{display:none!important}
 #page-settings .adminRuntimeVersion{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px}
-#page-settings .adminMaintenanceOverlay{position:fixed;inset:0;z-index:100000;background:var(--bg,#f4f6fa);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
-#page-settings .adminMaintenanceCard{max-width:420px;padding:26px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow)}
-#page-settings .adminMaintenanceCard h2{margin:0 0 10px}
+#adminMaintenanceOverlay{position:fixed;inset:0;z-index:100000;background:var(--bg,#f4f6fa);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+#adminMaintenanceOverlay .adminMaintenanceCard{max-width:420px;padding:26px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow)}
+#adminMaintenanceOverlay .adminMaintenanceCard h2{margin:0 0 10px}
 </style>
 <style id="azkar-admin-ads-v1">
 #page-settings #adminAdEditor{margin:12px 0;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
@@ -2594,6 +2595,7 @@ async function saveAdminRuntimeSettings(){
  const status=$('adminRuntimeStatus');status.textContent='Сохраняем…';
  try{
   const settings={maintenance_mode:$('adminRuntimeMaintenance').checked,maintenance_message:$('adminRuntimeMessage').value.trim(),sections:{adhkar:$('adminRuntimeAdhkar').checked,home:$('adminRuntimeHome').checked,namaz:$('adminRuntimeNamaz').checked}};
+  if(!Object.values(settings.sections).some(Boolean)){status.textContent='Нельзя отключить все основные разделы одновременно';return}
   const {data,error}=await cloudClient.rpc('admin_update_app_settings',{p_settings:settings});if(error)throw error;
   adminRuntimeSettingsCache=data;status.textContent='Настройки сохранены';
   $('adminRuntimeUpdatedAt').textContent='Последнее изменение: '+new Date(data.updated_at).toLocaleString('ru-RU');
