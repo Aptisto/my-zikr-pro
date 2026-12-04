@@ -1663,6 +1663,17 @@ body.adminFullscreenOpen .bottom{display:none!important}
 #page-settings .adminAuditEntryMeta{font-size:10px;color:var(--muted);margin:6px 0}
 #page-settings .adminAuditEntryDetails{font-size:11px;line-height:1.45;overflow-wrap:anywhere}
 </style>
+<style id="azkar-public-ad-display-v1">
+.publicAdSlot{display:grid;gap:9px;margin:12px 0}
+.publicAdCard{display:block;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 4px 16px rgba(20,35,60,.06)}
+.publicAdCard:focus-visible{outline:2px solid var(--accent,#2879DB);outline-offset:3px}
+.publicAdImage{display:block;width:100%;max-height:180px;object-fit:cover;background:var(--surface2)}
+.publicAdContent{padding:12px 14px}
+.publicAdLabel{display:inline-flex;align-items:center;margin-bottom:6px;padding:3px 7px;border-radius:20px;background:var(--surface2);color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.07em}
+.publicAdTitle{display:block;font-size:14px;line-height:1.35;font-weight:800}
+.publicAdBody{margin:5px 0 0;font-size:12px;line-height:1.45;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.publicAdOpen{display:block;margin-top:8px;color:var(--accent,#2879DB);font-size:11px;font-weight:700}
+</style>
 </head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -1677,6 +1688,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <main class="shell">
 <section id="page-home" class="page">
 <div class="sectionHead"><h2>Мои зикры</h2><button class="btn primary" id="addBtn">＋ Добавить</button></div>
+<div id="publicAdsZikr" class="publicAdSlot" aria-label="Рекламные предложения"></div>
 <section class="dailyAyah" aria-label="Аят дня"><div class="dailyAyahLabel">АЯТ</div><p class="dailyAyahText">«Поминайте Меня, и Я буду помнить о вас. Благодарите Меня и не будьте неблагодарны Мне».</p><span class="dailyAyahSource">Коран · сура «Аль-Бакара», аят 152</span></section>
 
 <div class="card hidden" id="addForm"><h3>Новый зикр</h3>
@@ -1692,6 +1704,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <section id="page-adhkar" class="page active">
 <div class="metrics"><div class="metric"><b id="totalMetric">—</b><span>Зикров сегодня</span></div><div class="metric"><b id="zikrMetric">—</b><span>Азкары сегодня</span></div><div class="metric"><b id="streakMetric">—</b><span>Участников</span></div><button id="statsExpandButton" class="metric statsExpandButton" type="button" aria-expanded="false" aria-controls="statsExpandPanel" aria-label="Раскрыть статистику за всё время"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-8M10 20V5M16 20v-9M22 20V8"/></svg><strong>Статистика</strong><small>За всё время</small></button></div>
 <div class="communityTodayLabel">Общая статистика пользователей сегодня</div>
+<div id="publicAdsHome" class="publicAdSlot" aria-label="Рекламные предложения"></div><div id="publicAdsAzkar" class="publicAdSlot" aria-label="Рекламные предложения"></div>
 
 
 <div class="azkarInstallBanner" role="button" tabindex="0" aria-label="Установить AZKAR на устройство" onclick="openInstallExperience()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openInstallExperience()}"><span class="azkarInstallIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg></span><span class="azkarInstallCopy"><strong>Установить AZKAR на устройство</strong><small>Быстрый доступ к азкарам каждый день</small></span><svg class="azkarInstallDownload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg></div>
@@ -1962,7 +1975,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.40';
+const APP_VERSION='1.2.41';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2600,6 +2613,7 @@ async function saveAdminRuntimeSettings(){
   adminRuntimeSettingsCache=data;status.textContent='Настройки сохранены';
   $('adminRuntimeUpdatedAt').textContent='Последнее изменение: '+new Date(data.updated_at).toLocaleString('ru-RU');
   await applyRuntimeAppSettings();
+   await loadPublicAdCampaigns();
  }catch(error){status.textContent=error?.message||'Не удалось сохранить настройки'}
 }
 $('adminRuntimeSave')?.addEventListener('click',saveAdminRuntimeSettings);
@@ -2974,6 +2988,25 @@ async function syncPersonalCloud(){
   setPersonalCloudStatus(/anonymous|sign.?up|disabled|not enabled/i.test(message)?'Облако: включи анонимный вход в Supabase Auth':'Облако недоступно — данные сохранены на устройстве');
  }finally{personalCloudBusy=false;scheduleCommunitySnapshotSync()}
 }
+async function loadPublicAdCampaigns(){
+ if(!cloudClient||!navigator.onLine)return;
+ try{
+  const {data,error}=await cloudClient.rpc('get_active_ad_campaigns');
+  if(error)throw error;
+  const campaigns=Array.isArray(data)?data:[];
+  const slots={home:$('publicAdsHome'),zikr:$('publicAdsZikr'),azkar:$('publicAdsAzkar')};
+  Object.values(slots).forEach(node=>{if(node)node.replaceChildren()});
+  campaigns.forEach(c=>{
+   const slot=slots[c.placement];if(!slot||!c.title||!c.target_url)return;
+   const card=document.createElement('a');card.className='publicAdCard';card.href=c.target_url;card.target='_blank';card.rel='noopener noreferrer sponsored';card.setAttribute('aria-label','Реклама: '+c.title);
+   let content='';
+   if(c.image_url)content+='<img class="publicAdImage" src="'+esc(c.image_url)+'" alt="'+esc(c.title)+'" loading="lazy" referrerpolicy="no-referrer">';
+   content+='<div class="publicAdContent"><span class="publicAdLabel">РЕКЛАМА</span><strong class="publicAdTitle">'+esc(c.title)+'</strong>'+(c.body?'<p class="publicAdBody">'+esc(c.body)+'</p>':'')+'<span class="publicAdOpen">Подробнее ↗</span></div>';
+   card.innerHTML=content;slot.appendChild(card);
+  });
+ }catch(error){console.warn('Public ad feed unavailable:',error)}
+}
+
 async function initPersonalCloudSync(){
  if(!window.supabase?.createClient){setPersonalCloudStatus('Облачная синхронизация недоступна');return}
  try{
@@ -2984,7 +3017,7 @@ async function initPersonalCloudSync(){
  }catch(error){console.warn('Personal cloud initialization failed:',error);setPersonalCloudStatus('Облако недоступно — данные сохранены на устройстве')}
 }
 window.addEventListener('online',()=>{if(cloudClient)syncPersonalCloud()});
-window.addEventListener('focus',()=>{if(cloudClient&&navigator.onLine)syncPersonalCloud()});
+window.addEventListener('focus',()=>{if(cloudClient&&navigator.onLine){syncPersonalCloud();loadPublicAdCampaigns()}});
 
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function scrollReadingItemIntoView(element){
