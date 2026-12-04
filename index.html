@@ -2030,7 +2030,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <button class="btn primary" id="supportSubmit" type="submit" style="width:100%">Отправить обращение</button>
 <button class="btn" id="supportCancel" type="button" style="width:100%">Отмена</button>
 </form>
-</div></details><details class="card mzpSettingsItem" id="installInstructionsSettings"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg></span><span class="mzpSettingCopy"><strong>Установка приложения</strong><small>Инструкция для iPhone и Android</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody">
+</div></details><details class="card mzpSettingsItem" id="installInstructionsSettings"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg></span><span class="mzpSettingCopy"><strong>Установить на главный экран</strong><small id="azkarInstallSettingsHint">Android и iPhone</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody">
 
 <div class="installPlatformHead"><span class="installPlatformIcon"></span><div><b>iPhone и iPad</b><small>Установка через Safari</small></div></div>
 <p class="small">Добавь Azkar на экран «Домой» — тогда приложение будет открываться отдельно, как обычное приложение.</p>
@@ -2060,7 +2060,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.62';
+const APP_VERSION='1.2.63';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -3389,30 +3389,43 @@ function renderPrayer(){
 }
 function updatePrayerCountdown(){const target=Number($('prayerCountdown').dataset.target);if(!Number.isFinite(target)){$('prayerCountdown').textContent='--:--:--';return}const remainingMs=target-Date.now(),sec=Math.max(0,Math.ceil(remainingMs/1000)),hh=Math.floor(sec/3600),mm=Math.floor(sec%3600/60),ss=sec%60;$('prayerCountdown').textContent=[hh,mm,ss].map(v=>String(v).padStart(2,'0')).join(':');if(remainingMs<=0&&!window.__mzpPrayerRefreshPending){window.__mzpPrayerRefreshPending=true;setTimeout(()=>{try{renderPrayer()}finally{window.__mzpPrayerRefreshPending=false}},1000)}}
 
-let deferredAzkarInstallPrompt=null;
+let deferredAzkarInstallPrompt=null,azkarInstallBusy=false,azkarInstallDone=false;
 const azkarIsIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const azkarIsStandalone=()=>window.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone===true;
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredAzkarInstallPrompt=event;});
-window.addEventListener('appinstalled',()=>{deferredAzkarInstallPrompt=null;const hint=$('azkarInstallHint');if(hint)hint.textContent='AZKAR установлен на устройство.';});
+function refreshAzkarInstallUI(){
+ const installed=azkarIsStandalone()||azkarInstallDone,setting=$('azkarInstallSettingsHint'),description=$('azkarInstallDescription'),action=$('azkarInstallAction'),hint=$('azkarInstallHint');
+ if(setting)setting.textContent=installed?'Приложение установлено':azkarIsIOS?'Инструкция для iPhone и iPad':deferredAzkarInstallPrompt?'Установка одним нажатием':'Android и iPhone';
+ if(!description||!action||!hint)return;
+ action.disabled=azkarInstallBusy;
+ action.hidden=installed||azkarIsIOS||!deferredAzkarInstallPrompt;
+ if(installed){description.textContent='AZKAR уже установлен.';hint.textContent='Открой AZKAR с главного экрана.';}
+ else if(azkarIsIOS){description.textContent='Нажми «Поделиться» в браузере → «На экран Домой» → «Добавить».';hint.textContent='iPhone требует подтверждения через меню браузера.';}
+ else if(deferredAzkarInstallPrompt){description.textContent='Нажми «Установить» и подтверди системный запрос.';hint.textContent='Иконка AZKAR появится на главном экране.';}
+ else{description.textContent='Браузер пока не предоставил автоматическую установку.';hint.textContent='Если кнопка не появится, открой AZKAR в обычной вкладке Chrome и воспользуйся инструкцией.';}
+}
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredAzkarInstallPrompt=event;refreshAzkarInstallUI();});
+window.addEventListener('appinstalled',()=>{deferredAzkarInstallPrompt=null;azkarInstallDone=true;refreshAzkarInstallUI();});
 function closeAzkarInstallModal(){const modal=$('azkarInstallModal');modal.classList.remove('visible');modal.setAttribute('aria-hidden','true');}
 function openInstallInstructions(){closeAzkarInstallModal();navigate('settings');requestAnimationFrame(()=>{setTimeout(()=>{const panel=$('installInstructionsSettings');if(!panel)return;panel.open=true;panel.scrollIntoView({behavior:'smooth',block:'start'});},260)})}
 function openInstallExperience(){
- const modal=$('azkarInstallModal'),description=$('azkarInstallDescription'),action=$('azkarInstallAction'),guide=$('azkarInstallGuide'),hint=$('azkarInstallHint');
- if(!modal||!description||!action||!guide||!hint)return;
- modal.classList.add('visible');modal.setAttribute('aria-hidden','false');
- if(azkarIsStandalone()){description.textContent='AZKAR уже установлен на этом устройстве.';action.hidden=true;hint.textContent='Открой AZKAR с главного экрана.';}
- else if(azkarIsIOS){description.textContent='В Safari нажми «Поделиться», затем «На экран Домой» и «Добавить».';action.hidden=true;hint.textContent='На iPhone добавление подтверждается в меню Safari.';}
- else if(deferredAzkarInstallPrompt){description.textContent='Нажми «Установить». Устройство покажет системный запрос на добавление AZKAR.';action.hidden=false;action.textContent='Установить';hint.textContent='Последний шаг — подтвердить установку в системном окне.';}
- else{description.textContent='Открой меню браузера и выбери «Установить приложение» или «Добавить на главный экран».';action.hidden=true;hint.textContent='Если пункта нет, открой AZKAR в Chrome и повтори попытку.';}
- action.onclick=async()=>{
-  if(!deferredAzkarInstallPrompt){openInstallInstructions();return;}
-  const prompt=deferredAzkarInstallPrompt;deferredAzkarInstallPrompt=null;action.disabled=true;
-  try{await prompt.prompt();const choice=await prompt.userChoice;if(choice?.outcome==='accepted'){description.textContent='Запрос принят. AZKAR появится на устройстве после завершения установки.';hint.textContent='';action.hidden=true;}else{hint.textContent='Установка отменена. Можно повторить позже.';}}
-  catch(_){hint.textContent='Не удалось открыть установку. Используй инструкцию.';}
-  finally{action.disabled=false;}
- };
- guide.onclick=openInstallInstructions;
+ const modal=$('azkarInstallModal');if(!modal)return;
+ modal.classList.add('visible');modal.setAttribute('aria-hidden','false');refreshAzkarInstallUI();
 }
+async function requestAzkarInstall(){
+ if(azkarInstallBusy)return;
+ if(azkarIsStandalone()||azkarInstallDone||azkarIsIOS||!deferredAzkarInstallPrompt){openInstallExperience();return;}
+ const prompt=deferredAzkarInstallPrompt;deferredAzkarInstallPrompt=null;azkarInstallBusy=true;
+ try{
+  await prompt.prompt();const choice=await prompt.userChoice;
+  if(choice?.outcome==='accepted'){closeAzkarInstallModal();toast('Запрос на установку AZKAR принят');}
+  else{openInstallExperience();const hint=$('azkarInstallHint');if(hint)hint.textContent='Установка отменена. Повтори попытку, когда браузер разрешит установку.';}
+ }catch(_){openInstallExperience();const hint=$('azkarInstallHint');if(hint)hint.textContent='Не удалось открыть системное окно. Используй инструкцию.';}
+ finally{azkarInstallBusy=false;const action=$('azkarInstallAction');if(action)action.disabled=false;const setting=$('azkarInstallSettingsHint');if(setting&&!azkarInstallDone&&!deferredAzkarInstallPrompt)setting.textContent='Android и iPhone';}
+}
+$('installInstructionsSettings')?.querySelector('summary')?.addEventListener('click',event=>{event.preventDefault();requestAzkarInstall();});
+$('azkarInstallAction')?.addEventListener('click',requestAzkarInstall);
+$('azkarInstallGuide')?.addEventListener('click',openInstallInstructions);
+refreshAzkarInstallUI();
 $('azkarInstallBackdrop')?.addEventListener('click',closeAzkarInstallModal);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('azkarInstallModal')?.classList.contains('visible'))closeAzkarInstallModal()});
 
