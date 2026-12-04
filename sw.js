@@ -1,5 +1,5 @@
-const APP_VERSION='1.2.70';
-const CACHE_NAME='moy-zikr-pro-v223';
+const APP_VERSION='1.2.71';
+const CACHE_NAME='moy-zikr-pro-v224';
 const CONSENT_DB = 'mzp-update-control';
 const CORE_ASSETS = ['./','./index.html','./release-history.json','./release.json'];
 function readApprovedVersion(){return new Promise(resolve=>{if(!self.indexedDB){resolve(null);return;}const r=indexedDB.open(CONSENT_DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('meta'))r.result.createObjectStore('meta');};r.onerror=()=>resolve(null);r.onsuccess=()=>{const db=r.result;try{const q=db.transaction('meta','readonly').objectStore('meta').get('approvedVersion');q.onsuccess=()=>{resolve(q.result||null);db.close();};q.onerror=()=>{resolve(null);db.close();};}catch(_){db.close();resolve(null);}};});}
@@ -10,7 +10,8 @@ async function installLegacyConsentBridge(){
  for(const key of keys){
   const cache=await caches.open(key);const response=await cache.match('./index.html');if(!response)continue;
   let source=await response.clone().text();
-  source=source.replace(/<script id="mzp-legacy-consent-bridge(?:-v2)?">[\\s\\S]*?<\\/script>/g,'');
+  const bridgeStart=source.indexOf('<script id="mzp-legacy-consent-bridge');
+  if(bridgeStart>=0){const bridgeEnd=source.indexOf('</script>',bridgeStart);if(bridgeEnd>=0)source=source.slice(0,bridgeStart)+source.slice(bridgeEnd+9);}
   if(source.includes('mzp-legacy-consent-bridge-v2'))continue;
   if(!source.includes('</body>'))continue;
   const updated=source.replace('</body>',bridge+'</body>');
