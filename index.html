@@ -1975,7 +1975,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.41';
+const APP_VERSION='1.2.42';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -3014,6 +3014,7 @@ async function initPersonalCloudSync(){
   await syncPersonalCloud();
   await loadPublishedAdhkar();
   await applyRuntimeAppSettings();
+  await loadPublicAdCampaigns();
  }catch(error){console.warn('Personal cloud initialization failed:',error);setPersonalCloudStatus('Облако недоступно — данные сохранены на устройстве')}
 }
 window.addEventListener('online',()=>{if(cloudClient)syncPersonalCloud()});
