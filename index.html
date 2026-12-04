@@ -4688,7 +4688,7 @@ body.adminFullscreenOpen{position:fixed!important;inset:0!important;width:100%!i
    ];
    for(const [re,v] of patterns){if(re.test(t)){out=t.replace(re,(...args)=>{let template=v[idx];return template.replace(/\$(\d+)/g,(_,n)=>translate(String(args[Number(n)]??''))) });break}}
   }
-  if(out===null)return s;const rendered=s.replace(t,out);return lang==='uzc'?toUzbekCyrillic(rendered):rendered;
+  if(out===null){if(lang==='uzc'&&/[a-zA-Z]/.test(t)&&!/[А-Яа-яЁё]/.test(t))return toUzbekCyrillic(s);return s;}const rendered=s.replace(t,out);return lang==='uzc'?toUzbekCyrillic(rendered):rendered;
  }
  function textNode(node){
   if(!node.parentElement||node.parentElement.closest(exclude))return;
