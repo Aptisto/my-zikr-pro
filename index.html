@@ -4152,17 +4152,19 @@ supportForm?.addEventListener('submit',async event=>{
  const root=document.getElementById('personalCabinetSettings');if(!root)return;
  const byId=id=>document.getElementById(id),nameKey='mzp_profile_name_v1';
  function activityMap(){
-  const map={};
-  Object.entries(db.history||{}).forEach(([date,n])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(date))map[date]=(map[date]||0)+Math.max(0,Number(n)||0)});
-  (Array.isArray(db.items)?db.items:[]).forEach(item=>Object.entries(item.counts||{}).forEach(([date,n])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(date))map[date]=(map[date]||0)+Math.max(0,Number(n)||0)}));
-  Object.entries(db.adhkarCounts||{}).forEach(([date,counts])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(date)&&counts&&typeof counts==='object')map[date]=(map[date]||0)+Object.values(counts).reduce((sum,n)=>sum+Math.max(0,Number(n)||0),0)});
-  return map;
+  const dayKey=date=>/^\d{4}-\d{2}-\d{2}$/.test(date),items=Array.isArray(db.items)?db.items:[],keys=[...new Set([...Object.keys(db.history||{}),...items.flatMap(item=>Object.keys(item.counts||{})),...Object.keys(db.adhkarCounts||{})])].filter(dayKey),zikr={},azkar={};
+  for(const date of keys){const saved=statsNum(db.history?.[date]);zikr[date]=saved===null?items.reduce((sum,item)=>sum+Math.max(0,Number(item.counts?.[date])||0),0):saved}
+  const goals=new Set([...BUILTIN_ADHKAR.morning,...BUILTIN_ADHKAR.evening].map(item=>item.id));
+  for(const [date,values] of Object.entries(db.adhkarCounts||{}))if(dayKey(date)&&values&&typeof values==='object')azkar[date]=Object.entries(values).filter(([id])=>goals.has(id)).reduce((sum,[,n])=>sum+Math.max(0,Number(n)||0),0);
+  for(const item of items.filter(item=>item.group==='morning'||item.group==='evening'))for(const [date,n] of Object.entries(item.counts||{}))if(dayKey(date))azkar[date]=(azkar[date]||0)+Math.max(0,Number(n)||0);
+  const total={};for(const date of keys)total[date]=(zikr[date]||0)+(azkar[date]||0);
+  return {total,zikr,azkar};
  }
  function render(){
   const p=personalAllTime(),name=String(db.profileName||'').trim();
   byId('mzpCabinetName').value=name;byId('mzpCabinetGreeting').textContent=name||'Мой профиль';byId('mzpCabinetAvatar').textContent=(name||'А').charAt(0).toLocaleUpperCase('ru-RU');
   byId('mzpCabinetZikr').textContent=statsFmt(p.zikr);byId('mzpCabinetAzkar').textContent=statsFmt(p.azkar);byId('mzpCabinetDays').textContent=statsFmt(p.days);
-  const map=activityMap(),today=communityDateKey(),dates=[];
+  const activity=activityMap(),map=activity.total,today=communityDateKey(),dates=[];
   for(let offset=29;offset>=0;offset--){const d=new Date();d.setDate(d.getDate()-offset);dates.push(new Intl.DateTimeFormat('en-CA',{timeZone:COMMUNITY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(d))}
   const labels=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
   byId('mzpCabinetCalendar').innerHTML=dates.map(date=>{
@@ -4175,7 +4177,7 @@ supportForm?.addEventListener('submit',async event=>{
   const bestDay=Object.entries(map).filter(([,n])=>Number(n)>0).sort((a,b)=>Number(b[1])-Number(a[1]))[0];byId('mzpCabinetStreak').textContent='Текущая серия: '+streak+' '+(streak===1?'день':streak>=2&&streak<=4?'дня':'дней')+' · Лучший день: '+(bestDay?bestDay[0]+' ('+statsFmt(bestDay[1])+')':'пока нет');
   const milestones=[['🌱','Первые 100 зикров',p.zikr>=100],['🌿','1 000 зикров',p.zikr>=1000],['🌳','10 000 зикров',p.zikr>=10000],['📿','100 азкаров',p.azkar>=100],['✨','1 000 азкаров',p.azkar>=1000],['🗓️','7 активных дней',p.days>=7],['🏅','30 активных дней',p.days>=30],['🌟','100 активных дней',p.days>=100]];
   byId('mzpCabinetAchievements').innerHTML=milestones.map(([icon,label,done])=>'<div class="mzpCabinetAchievement'+(done?'':' is-locked')+'"><i>'+icon+'</i><span>'+label+'<small>'+(done?'Получено':'Ещё впереди')+'</small></span></div>').join('');
-  const selected=Number(root.querySelector('.mzpCabinetPeriods button.is-selected')?.dataset.days)||7;const reportStart=new Date(today+'T12:00:00');reportStart.setDate(reportStart.getDate()-selected+1);const startKey=new Intl.DateTimeFormat('en-CA',{timeZone:COMMUNITY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(reportStart);const periodRows=Object.entries(map).filter(([date,n])=>date>=startKey&&date<=today&&Number(n)>0);const periodTotal=periodRows.reduce((sum,[,n])=>sum+Number(n||0),0);const periodAzkar=Object.entries(db.adhkarCounts||{}).filter(([date])=>date>=startKey&&date<=today).reduce((sum,[,counts])=>sum+(counts&&typeof counts==='object'?Object.values(counts).reduce((a,n)=>a+Math.max(0,Number(n)||0),0):0),0);byId('mzpCabinetPeriodZikr').textContent=statsFmt(Math.max(0,periodTotal-periodAzkar));byId('mzpCabinetPeriodAzkar').textContent=statsFmt(periodAzkar);byId('mzpCabinetPeriodDays').textContent=statsFmt(periodRows.length);
+  const selected=Number(root.querySelector('.mzpCabinetPeriods button.is-selected')?.dataset.days)||7;const reportStart=new Date(today+'T12:00:00');reportStart.setDate(reportStart.getDate()-selected+1);const startKey=new Intl.DateTimeFormat('en-CA',{timeZone:COMMUNITY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(reportStart);const periodDates=[...new Set([...Object.keys(activity.zikr),...Object.keys(activity.azkar)])].filter(date=>date>=startKey&&date<=today);const periodZikr=periodDates.reduce((sum,date)=>sum+(activity.zikr[date]||0),0),periodAzkar=periodDates.reduce((sum,date)=>sum+(activity.azkar[date]||0),0),periodActive=periodDates.filter(date=>(activity.zikr[date]||0)+(activity.azkar[date]||0)>0).length;byId('mzpCabinetPeriodZikr').textContent=statsFmt(periodZikr);byId('mzpCabinetPeriodAzkar').textContent=statsFmt(periodAzkar);byId('mzpCabinetPeriodDays').textContent=statsFmt(periodActive);
   const reminder=db.reminders||{},enabled=!!(reminder.morningEnabled||reminder.eveningEnabled||reminder.enabled);
   byId('mzpCabinetReminderSummary').textContent=enabled?'Напоминания включены. Утро: '+(reminder.morning||'07:00')+' · Вечер: '+(reminder.evening||'20:00'):'Напоминания сейчас выключены. Можно настроить расписание.';
   byId('mzpCabinetCloudSummary').textContent=localStorage.getItem('mzp_cloud_dirty')==='1'?'Есть изменения, ожидающие синхронизации.':'Статус: '+(byId('cloudSyncStatus')?.textContent||'синхронизация проверяется')+'.';
