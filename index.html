@@ -2073,7 +2073,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.67';
+const APP_VERSION='1.2.68';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -4723,4 +4723,23 @@ body.adminFullscreenOpen{position:fixed!important;inset:0!important;width:100%!i
  observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs});
 })();
 </script>
+
+<style id="azkar-admin-viewport-centering-v1">
+/* iOS: use the actual fixed viewport width, not 100vw (which may include the scrollbar area). */
+body.adminFullscreenOpen{
+  left:0!important;right:0!important;width:auto!important;
+  margin:0!important;box-sizing:border-box!important;
+}
+#adminPanelCard.adminFullscreen{
+  left:0!important;right:0!important;width:auto!important;
+  margin:0!important;box-sizing:border-box!important;
+}
+#adminPanelCard.adminFullscreen>.mzpSettingsBody{
+  position:fixed!important;left:0!important;right:0!important;
+  width:auto!important;max-width:none!important;
+  margin:0!important;box-sizing:border-box!important;
+  padding-left:max(16px,env(safe-area-inset-left))!important;
+  padding-right:max(16px,env(safe-area-inset-right))!important;
+}
+</style>
 </body></html>
