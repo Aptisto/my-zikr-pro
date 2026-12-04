@@ -1855,7 +1855,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.35';
+const APP_VERSION='1.2.36';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2632,7 +2632,7 @@ async function syncPersonalCloud(){
   console.warn('Personal cloud sync unavailable:',error);personalCloudReady=false;
   const message=String(error?.message||'');
   setPersonalCloudStatus(/anonymous|sign.?up|disabled|not enabled/i.test(message)?'Облако: включи анонимный вход в Supabase Auth':'Облако недоступно — данные сохранены на устройстве');
- }finally{personalCloudBusy=false}
+ }finally{personalCloudBusy=false;scheduleCommunitySnapshotSync()}
 }
 async function initPersonalCloudSync(){
  if(!window.supabase?.createClient){setPersonalCloudStatus('Облачная синхронизация недоступна');return}
