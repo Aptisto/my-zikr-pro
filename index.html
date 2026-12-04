@@ -10,10 +10,22 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://rsms.me" crossorigin>
 <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.svg"><link rel="apple-touch-icon" type="image/png" sizes="192x192" href="./icons/icon-192.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"><link rel="apple-touch-icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <title>Azkar</title>
 <script>
 window.__mzpStartupAt=Date.now();
+window.__azkarEarlyInstallPrompt=null;
+window.__azkarInstallCompleted=false;
+window.addEventListener('beforeinstallprompt',function(event){
+ event.preventDefault();
+ window.__azkarEarlyInstallPrompt=event;
+ if(typeof window.__azkarRefreshInstallUI==='function')window.__azkarRefreshInstallUI();
+});
+window.addEventListener('appinstalled',function(){
+ window.__azkarEarlyInstallPrompt=null;
+ window.__azkarInstallCompleted=true;
+ if(typeof window.__azkarRefreshInstallUI==='function')window.__azkarRefreshInstallUI();
+});
 (function(){
   try {
     var saved = JSON.parse(localStorage.getItem('moyZikrPro') || 'null');
@@ -2060,7 +2072,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.63';
+const APP_VERSION='1.2.64';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -3389,7 +3401,7 @@ function renderPrayer(){
 }
 function updatePrayerCountdown(){const target=Number($('prayerCountdown').dataset.target);if(!Number.isFinite(target)){$('prayerCountdown').textContent='--:--:--';return}const remainingMs=target-Date.now(),sec=Math.max(0,Math.ceil(remainingMs/1000)),hh=Math.floor(sec/3600),mm=Math.floor(sec%3600/60),ss=sec%60;$('prayerCountdown').textContent=[hh,mm,ss].map(v=>String(v).padStart(2,'0')).join(':');if(remainingMs<=0&&!window.__mzpPrayerRefreshPending){window.__mzpPrayerRefreshPending=true;setTimeout(()=>{try{renderPrayer()}finally{window.__mzpPrayerRefreshPending=false}},1000)}}
 
-let deferredAzkarInstallPrompt=null,azkarInstallBusy=false,azkarInstallDone=false;
+let deferredAzkarInstallPrompt=window.__azkarEarlyInstallPrompt,azkarInstallBusy=false,azkarInstallDone=window.__azkarInstallCompleted===true;
 const azkarIsIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const azkarIsStandalone=()=>window.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone===true;
 function refreshAzkarInstallUI(){
@@ -3401,10 +3413,9 @@ function refreshAzkarInstallUI(){
  if(installed){description.textContent='AZKAR уже установлен.';hint.textContent='Открой AZKAR с главного экрана.';}
  else if(azkarIsIOS){description.textContent='Нажми «Поделиться» в браузере → «На экран Домой» → «Добавить».';hint.textContent='iPhone требует подтверждения через меню браузера.';}
  else if(deferredAzkarInstallPrompt){description.textContent='Нажми «Установить» и подтверди системный запрос.';hint.textContent='Иконка AZKAR появится на главном экране.';}
- else{description.textContent='Браузер пока не предоставил автоматическую установку.';hint.textContent='Если кнопка не появится, открой AZKAR в обычной вкладке Chrome и воспользуйся инструкцией.';}
+ else{description.textContent='Браузер пока не предоставил автоматическую установку.';hint.textContent='Открой обычную вкладку Chrome (не инкогнито), взаимодействуй со страницей и повтори попытку через 30 секунд. Если браузер разрешит установку, кнопка появится здесь.';}
 }
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredAzkarInstallPrompt=event;refreshAzkarInstallUI();});
-window.addEventListener('appinstalled',()=>{deferredAzkarInstallPrompt=null;azkarInstallDone=true;refreshAzkarInstallUI();});
+window.__azkarRefreshInstallUI=()=>{deferredAzkarInstallPrompt=window.__azkarEarlyInstallPrompt;azkarInstallDone=window.__azkarInstallCompleted===true;refreshAzkarInstallUI();};
 function closeAzkarInstallModal(){const modal=$('azkarInstallModal');modal.classList.remove('visible');modal.setAttribute('aria-hidden','true');}
 function openInstallInstructions(){closeAzkarInstallModal();navigate('settings');requestAnimationFrame(()=>{setTimeout(()=>{const panel=$('installInstructionsSettings');if(!panel)return;panel.open=true;panel.scrollIntoView({behavior:'smooth',block:'start'});},260)})}
 function openInstallExperience(){
@@ -3414,7 +3425,7 @@ function openInstallExperience(){
 async function requestAzkarInstall(){
  if(azkarInstallBusy)return;
  if(azkarIsStandalone()||azkarInstallDone||azkarIsIOS||!deferredAzkarInstallPrompt){openInstallExperience();return;}
- const prompt=deferredAzkarInstallPrompt;deferredAzkarInstallPrompt=null;azkarInstallBusy=true;
+ const prompt=deferredAzkarInstallPrompt;deferredAzkarInstallPrompt=null;window.__azkarEarlyInstallPrompt=null;azkarInstallBusy=true;
  try{
   await prompt.prompt();const choice=await prompt.userChoice;
   if(choice?.outcome==='accepted'){closeAzkarInstallModal();toast('Запрос на установку AZKAR принят');}
