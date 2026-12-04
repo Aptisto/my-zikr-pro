@@ -1109,6 +1109,14 @@ body{
 @media(max-width:365px){#page-adhkar > .metrics .metric{padding:7px 5px}.statsExpandButton svg{width:21px;height:21px}}
 @media(prefers-reduced-motion:reduce){.statsExpandPanel,.statsExpandGauge i{transition:none!important}}
 
+/* Visual separation of community and personal statistics; data and update logic unchanged. */
+.statsVisualGroup{padding:12px 13px 10px;border:1px solid var(--line);border-radius:15px;background:var(--surface2)}
+.statsVisualGroup+.statsVisualGroup{margin-top:12px}
+.statsVisualGroup .statsExpandSection{padding:2px 0 10px;border-bottom-color:color-mix(in srgb,var(--ink) 10%,transparent)}
+.statsVisualGroup .statsExpandRow{padding-top:10px}
+.statsVisualGroup .statsExpandNote{margin-bottom:2px}
+.statsPersonalGroup{background:color-mix(in srgb,var(--greenSoft) 52%,var(--surface))}
+
 /* v1.1.34 — prayer settings use the same branded selection cards as Appearance. */
 #page-settings .mzpSettingsGroupTitle{margin:15px 0 8px;color:var(--muted);font-size:12px;font-weight:750;line-height:1.4}
 #page-settings .mzpPrayerChoices{gap:8px;margin:0 0 16px}
@@ -1730,15 +1738,16 @@ body.adminFullscreenOpen .bottom{display:none!important}
 
 
 <div class="azkarInstallBanner" role="button" tabindex="0" aria-label="Установить AZKAR на устройство" onclick="openInstallExperience()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openInstallExperience()}"><span class="azkarInstallIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></svg></span><span class="azkarInstallCopy"><strong>Установить AZKAR на устройство</strong><small>Быстрый доступ к азкарам каждый день</small></span><svg class="azkarInstallDownload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg></div>
-<div class="statsExpandPanel" id="statsExpandPanel" aria-hidden="true"><div class="statsExpandClip"><section class="statsExpandCard" aria-label="Статистика за всё время"><h3>Статистика за всё время</h3><div class="statsExpandSection">Сообщество <span>Всего / сегодня</span></div>
+<div class="statsExpandPanel" id="statsExpandPanel" aria-hidden="true"><div class="statsExpandClip"><section class="statsExpandCard" aria-label="Статистика за всё время"><h3>Статистика за всё время</h3>
+<div class="statsVisualGroup statsCommunityGroup"><div class="statsExpandSection">Общая статистика <span>Все пользователи</span></div>
 <div class="statsExpandRow"><div class="statsExpandNumbers"><span>Повторений зикров</span><strong id="globalZikrTotal">—</strong></div><div class="statsExpandGauge"><i id="globalZikrGauge"></i></div><small id="globalZikrToday">Сегодня: —</small></div>
 <div class="statsExpandRow"><div class="statsExpandNumbers"><span>Повторений азкаров</span><strong id="globalAzkarTotal">—</strong></div><div class="statsExpandGauge"><i id="globalAzkarGauge"></i></div><small id="globalAzkarToday">Сегодня: —</small></div>
 <div class="statsExpandRow"><div class="statsExpandNumbers"><span>Участников</span><strong id="globalUsersTotal">—</strong></div><div class="statsExpandGauge"><i id="globalUsersGauge"></i></div><small id="globalUsersToday">Сегодня: —</small></div>
-<p class="statsExpandNote" id="globalTotalsStatus" role="status">Загружаем суммарные данные сообщества…</p>
-<div class="statsExpandSection">Мой вклад <span>По сохранённой истории</span></div>
+<p class="statsExpandNote" id="globalTotalsStatus" role="status">Загружаем суммарные данные сообщества…</p></div>
+<div class="statsVisualGroup statsPersonalGroup"><div class="statsExpandSection">Мой вклад <span>Личная статистика</span></div>
 <div class="statsExpandRow"><div class="statsExpandNumbers"><span>Повторений зикров</span><strong id="myZikrTotal">0</strong></div><div class="statsExpandGauge"><i id="myZikrGauge"></i></div><small id="myZikrToday">Сегодня: 0</small></div>
 <div class="statsExpandRow"><div class="statsExpandNumbers"><span>Повторений азкаров</span><strong id="myAzkarTotal">0</strong></div><div class="statsExpandGauge"><i id="myAzkarGauge"></i></div><small id="myAzkarToday">Сегодня: 0</small></div>
-<div class="statsExpandNumbers statsExpandDays"><span>Дней с активностью</span><strong id="myDaysTotal">0</strong></div></section></div></div>
+<div class="statsExpandNumbers statsExpandDays"><span>Дней с активностью</span><strong id="myDaysTotal">0</strong></div></div></section></div></div>
 <section class="dailyAyah zikrWisdom" aria-label="Слова Ибн аль-Кайима"><div class="dailyAyahLabel">НАСТАВЛЕНИЕ</div><p class="dailyAyahText">«Потребность человека в азкарах, оберегающих его от бед, больше, чем потребность в еде, в питье и одежде».</p><span class="dailyAyahSource">Ибн аль-Кайим</span></section>
 <div class="adhkarTabs"><button id="morningTab" class="active" onclick="setAdhkarTab('morning')">Утро</button><button id="eveningTab" onclick="setAdhkarTab('evening')">Вечер</button></div>
 <div class="card"><div class="row"><b id="adhkarHeading">Утренние азкары</b><span class="pill" id="adhkarProgress">0 / 0</span></div><div class="bar"><i id="adhkarBar" style="width:0%"></i></div><div class="small" id="adhkarHint">Отметь прочитанные азкары по мере выполнения.</div></div>
