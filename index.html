@@ -4630,7 +4630,7 @@ body.adminFullscreenOpen{position:fixed!important;inset:0!important;width:100%!i
  let lang='ru';try{const saved=localStorage.getItem(key);if(['ru','en','uz','uzc'].includes(saved))lang=saved}catch(_){}
  const originalText=new WeakMap(),originalAttrs=new WeakMap();
  const attrs=['aria-label','placeholder','title'];
- const exclude='script,style,textarea,.arabic,[lang="ar"],[dir="rtl"],[contenteditable="true"],.adhkarItem:not([id]) .adhkarTranslation,.adhkarItem:not([id]) .name';
+ const exclude='script,style,textarea,.arabic,[lang="ar"],[dir="rtl"],[contenteditable="true"]';
  function toUzbekCyrillic(value){
   const pairs=[['oʻ','ў'],['oʼ','ў'],['gʻ','ғ'],['gʼ','ғ'],['sh','ш'],['ch','ч'],['yo','ё'],['yu','ю'],['ya','я']];
   let out=String(value);
