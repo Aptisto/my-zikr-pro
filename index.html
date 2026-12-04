@@ -2627,6 +2627,7 @@ function renderAdminDashboard(){
  $('adminStatsGrid').innerHTML=statItems.map(([label,value])=>'<div class="metric"><b>'+adminFormatCount(value)+'</b><span>'+label+'</span></div>').join('');
  renderAdminAnalytics();
  const canManage=['owner','co_owner'].includes(data.role);
+ $('adminAdsNav').hidden=!canManage;
  $('adminModuleNav').querySelector('[data-admin-view="notifications"]').hidden=!['owner','co_owner','chief_admin'].includes(data.role);
  $('adminSupportNav').hidden=!['owner','co_owner','chief_admin','support'].includes(data.role);
  $('adminModuleNav').querySelector('[data-admin-view="audit"]').hidden=!['owner','co_owner'].includes(data.role);
