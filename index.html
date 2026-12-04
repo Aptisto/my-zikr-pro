@@ -1855,7 +1855,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.34';
+const APP_VERSION='1.2.35';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2137,7 +2137,7 @@ async function loadCommunityStats(){
    communityLastShownDay=date;
    cachedForToday=true;
    // Кэш нужен для мгновенного отображения, но не должен замораживать дневные цифры до полуночи.
-   const fresh=Number.isFinite(Number(snapshot.fetchedAt))&&Date.now()-Number(snapshot.fetchedAt)<60*1000;
+   const fresh=Number.isFinite(Number(snapshot.fetchedAt))&&Date.now()-Number(snapshot.fetchedAt)<15*1000;
    if(fresh)return;
   }
  }catch(error){console.warn('Community statistics cache unreadable:',error)}
@@ -2145,7 +2145,7 @@ async function loadCommunityStats(){
   communityLastShownDay=date;
   ['totalMetric','zikrMetric','streakMetric'].forEach(id=>$(id).textContent='—');
  }
- if(communityStatsLoading||!navigator.onLine||Date.now()-communityLastAttempt<60000)return;
+ if(communityStatsLoading||!navigator.onLine||Date.now()-communityLastAttempt<15000)return;
  communityStatsLoading=true;communityLastAttempt=Date.now();
  try{
   const response=await fetch(COMMUNITY_STATS_URL+'get_community_stats',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},body:'{}',cache:'no-store'});
@@ -2161,7 +2161,7 @@ function communityDateKey(){return new Intl.DateTimeFormat('en-CA',{timeZone:COM
 let lastCommunityDate=communityDateKey();
 setInterval(()=>{const key=communityDateKey();if(key!==lastCommunityDate){lastCommunityDate=key;loadCommunityStats()}},60000);
 // Обновляем дневную статистику и при открытом приложении, а не только после смены даты.
-setInterval(()=>loadCommunityStats(),60*1000);
+setInterval(()=>loadCommunityStats(),15*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDailyPeriod();const key=communityDateKey();if(key!==lastCommunityDate)lastCommunityDate=key;loadCommunityStats()}});
 
 const SETTINGS_BACKUP_KEY='mzp_settings_backup_v1';

@@ -1,4 +1,4 @@
-const APP_VERSION='1.2.34';
+const APP_VERSION='1.2.35';
 const CACHE_NAME='moy-zikr-pro-v188';
 const CONSENT_DB = 'mzp-update-control';
 const CORE_ASSETS = ['./','./index.html','./release-history.json','./release.json'];
