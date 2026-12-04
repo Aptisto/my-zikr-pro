@@ -1975,7 +1975,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.42';
+const APP_VERSION='1.2.43';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -4254,5 +4254,36 @@ supportForm?.addEventListener('submit',async event=>{
   padding-bottom:calc(18px + env(safe-area-inset-bottom));
  }
 }
+
+<style id="azkar-admin-scroll-recovery-v1">
+/* Keep the admin back bar visible and make one reliable iOS scroll surface for every admin section. */
+body.adminFullscreenOpen{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}
+#adminPanelCard.adminFullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
+#adminPanelCard.adminFullscreen>.mzpSettingsBody{
+ position:fixed!important;inset:0!important;z-index:10001!important;
+ display:block!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ max-height:none!important;min-height:0!important;box-sizing:border-box!important;
+ overflow-x:hidden!important;overflow-y:scroll!important;
+ -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
+ touch-action:pan-y pinch-zoom!important;
+ padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 28px)!important;
+ scroll-padding-top:calc(env(safe-area-inset-top) + 8px)!important;
+}
+#adminPanelCard.adminFullscreen .adminFullscreenTop{
+ position:sticky!important;top:0!important;z-index:10002!important;
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ background:var(--bg)!important;
+ padding:8px 0 12px!important;margin:0 0 14px!important;
+ min-height:56px!important;box-sizing:border-box!important;
+}
+#adminPanelCard.adminFullscreen .adminFullscreenBack{position:relative!important;z-index:1!important;flex:0 0 44px!important}
+#adminPanelCard.adminFullscreen #adminDashboardContent,
+#adminPanelCard.adminFullscreen .adminViewPanel,
+#adminPanelCard.adminFullscreen .adminAnalytics,
+#adminPanelCard.adminFullscreen .adminAnalyticsGrid{height:auto!important;min-height:0!important;overflow:visible!important}
+@supports not (height:100dvh){
+ #adminPanelCard.adminFullscreen,#adminPanelCard.adminFullscreen>.mzpSettingsBody{height:100vh!important;max-height:100vh!important}
+}
+</style>
 </style>
 </body></html>
