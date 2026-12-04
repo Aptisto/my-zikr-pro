@@ -2009,7 +2009,22 @@ function getRoundCount(x){return getCount(x)%Math.max(1,Number(x.target)||1)}
 function pct(x){return Math.min(100,Math.round(getRoundCount(x)/Math.max(1,x.target)*100))}
 const COMMUNITY_STATS_URL='https://npuzokbkpkabsccxazkq.supabase.co/rest/v1/rpc/';
 function getCommunityInstallationId(){let id=localStorage.getItem('mzp_community_installation');if(!id){id=crypto.randomUUID();localStorage.setItem('mzp_community_installation',id)}return id}
-function recordCommunityActivity(eventType,amount=1){try{fetch(COMMUNITY_STATS_URL+'record_community_activity',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY,'Prefer':'return=minimal'},body:JSON.stringify({p_installation_id:getCommunityInstallationId(),p_event_type:eventType,p_amount:amount})}).catch(()=>{})}catch(_){}}
+function recordCommunityActivity(eventType,amount=1){
+ if(!Number.isFinite(Number(amount))||Number(amount)<=0)return;
+ if(eventType==='zikr_repeat'||eventType==='azkar_repeat'){
+  scheduleCommunitySnapshotSync();
+  return;
+ }
+ if(eventType==='azkar_complete'){
+  try{
+   fetch(COMMUNITY_STATS_URL+'record_community_activity',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY,'Prefer':'return=minimal'},
+    body:JSON.stringify({p_installation_id:getCommunityInstallationId(),p_event_type:eventType,p_amount:Math.trunc(Number(amount))})
+   }).catch(error=>console.warn('Community completion event will retry on next activity:',error));
+  }catch(error){console.warn('Community completion event unavailable:',error)}
+ }
+}
 let communityStatsLoading=false;
 const statsNum=n=>n!==null&&n!==undefined&&n!==''&&Number.isFinite(Number(n))&&Number(n)>=0?Number(n):null;
 const statsFmt=n=>Number(n).toLocaleString('ru-RU');
@@ -2061,22 +2076,57 @@ function renderAllTime(){
  $('myAzkarToday').textContent='Сегодня: '+statsFmt(p.todayAzkar);
  statsGauge('myZikrGauge',p.todayZikr,p.zikr);statsGauge('myAzkarGauge',p.todayAzkar,p.azkar);
 }
-async function syncCommunityPersonalHistory(){
- const personal=personalAllTime();
- const payload={
-  p_installation_id:getCommunityInstallationId(),
-  p_zikr_repeats:Math.max(0,Math.trunc(Number(personal.zikr)||0)),
-  p_azkar_repeats:Math.max(0,Math.trunc(Number(personal.azkar)||0))
- };
- const response=await fetch(COMMUNITY_STATS_URL+'sync_community_activity_history',{
-  method:'POST',
-  headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
-  body:JSON.stringify(payload),
-  cache:'no-store'
- });
- if(!response.ok)throw Error('HTTP '+response.status);
- return response.json();
+const COMMUNITY_SNAPSHOT_DIRTY_KEY='mzp_community_snapshot_dirty_v1';
+let communitySnapshotSyncTimer=null,communitySnapshotSyncBusy=false;
+function scheduleCommunitySnapshotSync(){
+ try{localStorage.setItem(COMMUNITY_SNAPSHOT_DIRTY_KEY,'1')}catch(_){}
+ if(communitySnapshotSyncTimer)clearTimeout(communitySnapshotSyncTimer);
+ communitySnapshotSyncTimer=setTimeout(()=>{
+  communitySnapshotSyncTimer=null;
+  syncCommunityPersonalHistory().catch(error=>console.warn('Community activity snapshot remains queued:',error));
+ },1200);
 }
+async function syncCommunityPersonalHistory(){
+ if(communitySnapshotSyncBusy){try{localStorage.setItem(COMMUNITY_SNAPSHOT_DIRTY_KEY,'1')}catch(_){};return null}
+ communitySnapshotSyncBusy=true;
+ const personal=personalAllTime(),date=communityDateKey(),installationId=getCommunityInstallationId();
+ const zikrTotal=Math.max(0,Math.trunc(Number(personal.zikr)||0));
+ const azkarTotal=Math.max(0,Math.trunc(Number(personal.azkar)||0));
+ const zikrToday=Math.max(0,Math.trunc(Number(personal.todayZikr)||0));
+ const azkarToday=Math.max(0,Math.trunc(Number(personal.todayAzkar)||0));
+ try{
+  const historyResponse=await fetch(COMMUNITY_STATS_URL+'sync_community_activity_history',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
+   body:JSON.stringify({p_installation_id:installationId,p_zikr_repeats:zikrTotal,p_azkar_repeats:azkarTotal}),
+   cache:'no-store'
+  });
+  if(!historyResponse.ok)throw Error('Lifetime sync HTTP '+historyResponse.status);
+  const dailyResponse=await fetch(COMMUNITY_STATS_URL+'sync_community_activity_snapshot',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
+   body:JSON.stringify({p_installation_id:installationId,p_activity_date:date,p_zikr_repeats:zikrToday,p_azkar_repeats:azkarToday}),
+   cache:'no-store'
+  });
+  if(!dailyResponse.ok)throw Error('Daily snapshot sync HTTP '+dailyResponse.status);
+  const result=await dailyResponse.json();
+  const latest=personalAllTime();
+  if(latest.zikr===zikrTotal&&latest.azkar===azkarTotal&&latest.todayZikr===zikrToday&&latest.todayAzkar===azkarToday){
+   try{localStorage.removeItem(COMMUNITY_SNAPSHOT_DIRTY_KEY)}catch(_){}
+  }else{
+   scheduleCommunitySnapshotSync();
+  }
+  return result;
+ }finally{
+  communitySnapshotSyncBusy=false;
+  if(localStorage.getItem(COMMUNITY_SNAPSHOT_DIRTY_KEY)==='1'&&!communitySnapshotSyncTimer){
+   scheduleCommunitySnapshotSync();
+  }
+ }
+}
+window.addEventListener('online',()=>{
+ if(localStorage.getItem(COMMUNITY_SNAPSHOT_DIRTY_KEY)==='1')scheduleCommunitySnapshotSync();
+});
 async function requestAllTime(){
  const date=communityDateKey();
  if(allTimeLoading)return;
@@ -2162,7 +2212,7 @@ let lastCommunityDate=communityDateKey();
 setInterval(()=>{const key=communityDateKey();if(key!==lastCommunityDate){lastCommunityDate=key;loadCommunityStats()}},60000);
 // Обновляем дневную статистику и при открытом приложении, а не только после смены даты.
 setInterval(()=>loadCommunityStats(),15*1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDailyPeriod();const key=communityDateKey();if(key!==lastCommunityDate)lastCommunityDate=key;loadCommunityStats()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDailyPeriod();const key=communityDateKey();if(key!==lastCommunityDate)lastCommunityDate=key;loadCommunityStats();if(localStorage.getItem(COMMUNITY_SNAPSHOT_DIRTY_KEY)==='1')scheduleCommunitySnapshotSync()}});
 
 const SETTINGS_BACKUP_KEY='mzp_settings_backup_v1';
 function saveSettingsBackup(){
