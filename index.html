@@ -78,13 +78,19 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawerBackdrop{op
 }
 
 .page.active {
-  animation: page-enter 190ms var(--motion-ease) both;
+  animation: page-enter-forward 360ms cubic-bezier(.22,1,.36,1) both;
+  will-change: opacity, transform;
 }
-
-@keyframes page-enter {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
+html[data-nav-direction="back"] .page.active { animation-name: page-enter-back; }
+@keyframes page-enter-forward {
+  from { opacity: .55; transform: translate3d(22px,0,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
 }
+@keyframes page-enter-back {
+  from { opacity: .55; transform: translate3d(-22px,0,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+@media(prefers-reduced-motion:reduce){.page.active{animation:none;will-change:auto}}
 
 .card, .zikrCard, .empty, .metric, .prayer, .bigCounter {
   transition:
@@ -1975,7 +1981,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.44';
+const APP_VERSION='1.2.45';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -3011,13 +3017,14 @@ async function initPersonalCloudSync(){
  if(!window.supabase?.createClient){setPersonalCloudStatus('Облачная синхронизация недоступна');return}
  try{
   cloudClient=window.supabase.createClient(PUSH_PROJECT_URL,PUSH_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  loadPublicAdCampaigns();
   await syncPersonalCloud();
   await loadPublishedAdhkar();
   await applyRuntimeAppSettings();
   await loadPublicAdCampaigns();
  }catch(error){console.warn('Personal cloud initialization failed:',error);setPersonalCloudStatus('Облако недоступно — данные сохранены на устройстве')}
 }
-window.addEventListener('online',()=>{if(cloudClient)syncPersonalCloud()});
+window.addEventListener('online',()=>{if(cloudClient){loadPublicAdCampaigns();syncPersonalCloud()}});
 window.addEventListener('focus',()=>{if(cloudClient&&navigator.onLine){syncPersonalCloud();loadPublicAdCampaigns()}});
 
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
@@ -3260,7 +3267,7 @@ $('azkarInstallBackdrop')?.addEventListener('click',closeAzkarInstallModal);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('azkarInstallModal')?.classList.contains('visible'))closeAzkarInstallModal()});
 
 const pageScrollPositions={};const visitedPages=new Set(['adhkar']);
-function navigate(page){if(!page)return;if(window.__mzpRuntimeSettings?.sections&&['adhkar','home','namaz'].includes(page)&&window.__mzpRuntimeSettings.sections[page]===false){toast('Этот раздел временно отключён');return;}if(page===currentPage){requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'smooth'}));return;}if(page!=='adhkar'){const statsButton=$('statsExpandButton'),statsPanel=$('statsExpandPanel');if(statsButton&&statsPanel){statsButton.setAttribute('aria-expanded','false');statsButton.setAttribute('aria-label','Раскрыть статистику за всё время');statsPanel.classList.remove('open');statsPanel.setAttribute('aria-hidden','true')}}const previous=currentPage;pageScrollPositions[previous]=window.scrollY||document.documentElement.scrollTop||0;currentPage=page;document.documentElement.dataset.currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));const targetY=visitedPages.has(page)?(pageScrollPositions[page]||0):0;visitedPages.add(page);requestAnimationFrame(()=>{window.scrollTo({top:targetY,left:0,behavior:'auto'});requestAnimationFrame(()=>window.scrollTo(0,targetY))});if(page==='adhkar')loadCommunityStats()}
+function navigate(page){if(!page)return;const navTabs=Array.from(document.querySelectorAll('.bottomTabs [data-page]'));const oldIndex=navTabs.findIndex(b=>b.dataset.page===currentPage),newIndex=navTabs.findIndex(b=>b.dataset.page===page);document.documentElement.dataset.navDirection=(newIndex>=0&&oldIndex>=0&&newIndex<oldIndex)?'back':'forward';if(window.__mzpRuntimeSettings?.sections&&['adhkar','home','namaz'].includes(page)&&window.__mzpRuntimeSettings.sections[page]===false){toast('Этот раздел временно отключён');return;}if(page===currentPage){requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'smooth'}));return;}if(page!=='adhkar'){const statsButton=$('statsExpandButton'),statsPanel=$('statsExpandPanel');if(statsButton&&statsPanel){statsButton.setAttribute('aria-expanded','false');statsButton.setAttribute('aria-label','Раскрыть статистику за всё время');statsPanel.classList.remove('open');statsPanel.setAttribute('aria-hidden','true')}}const previous=currentPage;pageScrollPositions[previous]=window.scrollY||document.documentElement.scrollTop||0;currentPage=page;document.documentElement.dataset.currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));const targetY=visitedPages.has(page)?(pageScrollPositions[page]||0):0;visitedPages.add(page);requestAnimationFrame(()=>{window.scrollTo({top:targetY,left:0,behavior:'auto'});requestAnimationFrame(()=>window.scrollTo(0,targetY))});if(page==='adhkar')loadCommunityStats()}
 document.querySelectorAll('.bottomTabs button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 
 // Горизонтальные свайпы для основных экранов и административной панели.
