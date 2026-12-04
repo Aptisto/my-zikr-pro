@@ -4541,4 +4541,32 @@ body.adminFullscreenOpen{position:fixed!important;inset:0!important;width:100%!i
   transform:none!important;
 }
 </style>
+
+<style id="azkar-settings-equal-compact-cards-v1">
+/* Keep every settings row the same compact size as the Personal Cabinet row. */
+#page-settings .settingsGrid{gap:8px!important}
+#page-settings .settingsGrid>.mzpSettingsItem{padding:0!important;min-height:0!important}
+#page-settings .settingsGrid>.mzpSettingsItem>summary{
+  min-height:64px!important;height:64px!important;box-sizing:border-box!important;
+  padding:8px 12px!important;gap:10px!important;align-items:center!important
+}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingIcon{
+  width:40px!important;height:40px!important;flex:0 0 40px!important;
+  border-radius:12px!important
+}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy{gap:2px!important}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy strong{
+  font-size:15px!important;line-height:1.2!important;letter-spacing:-.2px!important
+}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy small{
+  font-size:11px!important;line-height:1.25!important
+}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpChevron{font-size:23px!important;line-height:1!important}
+@media(max-width:380px){
+ #page-settings .settingsGrid>.mzpSettingsItem>summary{min-height:64px!important;height:64px!important;padding:8px 10px!important;gap:9px!important}
+ #page-settings .settingsGrid>.mzpSettingsItem .mzpSettingIcon{width:38px!important;height:38px!important;flex-basis:38px!important}
+ #page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy strong{font-size:14px!important}
+}
+</style>
+
 </body></html>
