@@ -2049,7 +2049,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.53';
+const APP_VERSION='1.2.54';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -4216,9 +4216,7 @@ supportForm?.addEventListener('submit',async event=>{
   const earned=milestones.filter(item=>item[2]).length;byId('mzpCabinetAchievementsCount').textContent=earned+' из '+milestones.length+' получено';
   byId('mzpCabinetAchievements').innerHTML=milestones.map(([icon,label,done])=>'<div class="mzpCabinetAchievement'+(done?'':' is-locked')+'"><i>'+icon+'</i><span>'+label+'<small>'+(done?'Получено':'Ещё впереди')+'</small></span></div>').join('');
   const selected=Number(root.querySelector('.mzpCabinetPeriods button.is-selected')?.dataset.days)||7;const reportStart=new Date(today+'T12:00:00');reportStart.setDate(reportStart.getDate()-selected+1);const startKey=new Intl.DateTimeFormat('en-CA',{timeZone:COMMUNITY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(reportStart);const periodDates=[...new Set([...Object.keys(activity.zikr),...Object.keys(activity.azkar)])].filter(date=>date>=startKey&&date<=today);const periodZikr=periodDates.reduce((sum,date)=>sum+(activity.zikr[date]||0),0),periodAzkar=periodDates.reduce((sum,date)=>sum+(activity.azkar[date]||0),0),periodActive=periodDates.filter(date=>(activity.zikr[date]||0)+(activity.azkar[date]||0)>0).length;byId('mzpCabinetPeriodZikr').textContent=statsFmt(periodZikr);byId('mzpCabinetPeriodAzkar').textContent=statsFmt(periodAzkar);byId('mzpCabinetPeriodDays').textContent=statsFmt(periodActive);
-  const reminder=db.reminders||{},enabled=!!(reminder.morningEnabled||reminder.eveningEnabled||reminder.enabled);
-  byId('mzpCabinetReminderSummary').textContent=enabled?'Напоминания включены. Утро: '+(reminder.morning||'07:00')+' · Вечер: '+(reminder.evening||'20:00'):'Напоминания сейчас выключены. Можно настроить расписание.';
-  byId('mzpCabinetCloudSummary').textContent=localStorage.getItem('mzp_cloud_dirty')==='1'?'Есть изменения, ожидающие синхронизации.':'Статус: '+(byId('cloudSyncStatus')?.textContent||'синхронизация проверяется')+'.';
+
  }
  root.addEventListener('toggle',()=>{
   if(!root.open)return;render();
