@@ -997,6 +997,7 @@ body{padding-bottom:calc(clamp(62px,8.5dvh,78px) + env(safe-area-inset-bottom)) 
 #page-settings .mzpCabinetPeriods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #page-settings .mzpCabinetPeriods button{min-width:0;padding:9px 4px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--ink);font-size:12px;font-weight:700}
 #page-settings .mzpCabinetPeriods button.is-selected{background:var(--greenSoft);border-color:var(--green);color:var(--green)}
+#page-settings .mzpCabinetAchievementsTab>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;font-size:14px;font-weight:800}#page-settings .mzpCabinetAchievementsTab>summary::-webkit-details-marker{display:none}#page-settings .mzpCabinetAchievementsTab>summary>span:first-child{flex:1}#page-settings .mzpCabinetAchievementsCount{font-size:11px;color:var(--muted);font-weight:600}#page-settings .mzpCabinetAchievementsTab[open]>summary .mzpChevron{transform:rotate(90deg)}#page-settings .mzpCabinetAchievementsTab .mzpCabinetAchievements{margin-top:12px}
 .mzpCabinetPeriods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mzpCabinetPeriods button{min-width:0;padding:9px 4px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--muted);font-size:12px;font-weight:700}.mzpCabinetPeriods button.is-selected{background:var(--greenSoft);border-color:var(--green);color:var(--green)}.mzpCabinetReport{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}.mzpCabinetReport>div{min-width:0;padding:10px 5px;border-radius:11px;background:var(--surface2);text-align:center;display:grid;gap:4px}.mzpCabinetReport strong{font-size:18px;overflow-wrap:anywhere}.mzpCabinetReport span{font-size:10px;color:var(--muted)}#page-settings .settingsGrid{grid-template-columns:minmax(0,1fr);gap:8px}
 #page-settings #automaticRemindersSettings>summary>.mzpSettingIcon{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;overflow:hidden}
 #page-settings #automaticRemindersSettings>summary>.mzpSettingIcon>svg{position:absolute!important;left:50%!important;top:50%!important;display:block!important;width:22px!important;height:22px!important;min-width:22px!important;max-width:22px!important;flex:none!important;margin:0!important;padding:0!important;transform:translate(-50%,-50%)!important}#page-settings .settingsGrid>.mzpSettingsItem{padding:0;border-radius:17px;overflow:hidden} .mzpSettingsItem summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none;min-height:64px;box-sizing:border-box}.mzpSettingsItem summary::-webkit-details-marker{display:none}.mzpSettingIcon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:var(--surface2);color:var(--ink)}#supportCard .mzpSettingIcon{background:var(--greenSoft);color:var(--green)}.mzpSettingCopy{flex:1;min-width:0;display:grid;gap:3px}.mzpSettingCopy strong{font-size:16px;line-height:1.25}.mzpSettingCopy small{color:var(--muted);font-size:12px;line-height:1.3}.mzpChevron{font-size:24px;color:var(--muted);transition:transform .15s}.mzpSettingsItem[open] .mzpChevron{transform:rotate(90deg)}.mzpSettingsBody{padding:12px 14px 16px;border-top:1px solid var(--line);min-width:0}.mzpSettingsBody .settingLine{justify-content:space-between}.mzpSettingsBody select{max-width:100%}.mzpCategories{display:grid;gap:8px}.mzpCategory{position:relative;margin:0!important;cursor:pointer}.mzpCategory input{position:absolute;opacity:0;width:1px!important;height:1px!important}.mzpCategoryContent{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:13px;color:var(--ink);font-size:14px;min-height:48px;box-sizing:border-box}.mzpCategoryContent>svg{flex:none;color:var(--muted)}.mzpCategoryContent>span:nth-child(2){flex:1;min-width:0}.mzpRadioMark{width:18px;height:18px;border:1.5px solid var(--muted);border-radius:50%;flex:none;display:grid;place-items:center}.mzpCategory input:checked+.mzpCategoryContent{border-color:var(--green);background:var(--greenSoft)}.mzpCategory input:checked+.mzpCategoryContent svg{color:var(--green)}.mzpCategory input:checked+.mzpCategoryContent .mzpRadioMark{border-color:var(--green);background:var(--green);color:var(--surface)}.mzpCategory input:checked+.mzpCategoryContent .mzpRadioMark:after{content:'✓';font-size:12px}.mzpCategory input:focus-visible+.mzpCategoryContent{outline:2px solid var(--green);outline-offset:2px}@media(max-width:350px){.mzpSettingsItem summary{gap:8px;padding:10px}.mzpSettingIcon{flex-basis:36px;height:36px}.mzpSettingCopy strong{font-size:14px}.mzpSettingsBody{padding:10px}}
@@ -1965,26 +1966,10 @@ body.adminFullscreenOpen .bottom{display:none!important}
  <div class="mzpCabinetCalendar" id="mzpCabinetCalendar" aria-label="Календарь активности за последние 14 дней"></div>
  <div class="mzpCabinetStreak" id="mzpCabinetStreak">Текущая серия: 0 дней</div>
 </section>
-<section class="mzpCabinetGroup" aria-label="Достижения">
- <div class="mzpCabinetSectionTitle">Мои достижения</div>
- <div class="mzpCabinetAchievements" id="mzpCabinetAchievements"></div>
-</section>
-<section class="mzpCabinetGroup" aria-label="Уведомления и напоминания">
- <div class="mzpCabinetSectionTitle">Уведомления и напоминания</div>
- <p class="small" id="mzpCabinetReminderSummary">Настройки напоминаний доступны ниже.</p>
- <button class="btn mzpCabinetAction" id="mzpCabinetOpenReminders" type="button">Настроить уведомления</button>
-</section>
-<section class="mzpCabinetGroup" aria-label="Безопасность и данные">
- <div class="mzpCabinetSectionTitle">Безопасность и данные</div>
- <p class="small" id="mzpCabinetCloudSummary">Проверяем состояние синхронизации…</p>
- <div class="mzpCabinetActions"><button class="btn mzpCabinetAction" id="mzpCabinetOpenSecurity" type="button">Защита и восстановление аккаунта</button><button class="btn mzpCabinetAction" id="mzpCabinetExport" type="button">Экспортировать мои данные</button></div>
- <p class="mzpCabinetPrivacy">Детальная история доступна в личном кабинете. Данные синхронизируются с защищённым облаком аккаунта, а в общей статистике AZKAR отображаются сводные показатели.</p>
-</section>
-<section class="mzpCabinetGroup" aria-label="Поддержка">
- <div class="mzpCabinetSectionTitle">Поддержка AZKAR</div>
- <p class="small">Сообщить об ошибке, предложить идею или задать вопрос можно напрямую из приложения.</p>
- <button class="btn mzpCabinetAction" id="mzpCabinetOpenSupport" type="button">Связаться с поддержкой</button>
-</section>
+<section class="mzpCabinetGroup" aria-label="Достижения"><details class="mzpCabinetAchievementsTab"><summary><span>Мои достижения</span><span class="mzpCabinetAchievementsCount" id="mzpCabinetAchievementsCount">Посмотреть</span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpCabinetAchievements" id="mzpCabinetAchievements"></div></details></section>
+
+
+
 </div></details><details class="card mzpSettingsItem"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg></span><span class="mzpSettingCopy"><strong>Оформление</strong><small>Тема приложения</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody"><div class="mzpCategories" role="radiogroup" aria-label="Тема приложения"><label class="mzpCategory"><input type="radio" name="mzpThemeChoice" value="light"><span class="mzpCategoryContent"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span>Светлая тема</span><span class="mzpRadioMark"></span></span></label><label class="mzpCategory"><input type="radio" name="mzpThemeChoice" value="dark"><span class="mzpCategoryContent"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/></svg><span>Тёмная тема</span><span class="mzpRadioMark"></span></span></label><label class="mzpCategory"><input type="radio" name="mzpThemeChoice" value="system" checked><span class="mzpCategoryContent"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 19h4"/></svg><span>Как на устройстве</span><span class="mzpRadioMark"></span></span></label></div></div></details><details class="card mzpSettingsItem"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg></span><span class="mzpSettingCopy"><strong>Звук и вибрация</strong><small>Настройки отклика</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody mzpSoundBody">
 <p class="small mzpSoundIntro">Мягкая обратная связь при нажатиях, этапах зикра и завершении азкаров.</p>
 <div class="mzpCategories mzpSoundChoices">
@@ -2064,7 +2049,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.52';
+const APP_VERSION='1.2.53';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -4201,6 +4186,7 @@ supportForm?.addEventListener('submit',async event=>{
 /* AZKAR_PERSONAL_CABINET_V1: real profile, activity, achievements and account tools. */
 (function(){
  const root=document.getElementById('personalCabinetSettings');if(!root)return;
+ let cabinetReferralCount=0,cabinetReferralLoaded=false;
  const byId=id=>document.getElementById(id),nameKey='mzp_profile_name_v1';
  function activityMap(){
   const dayKey=date=>/^\d{4}-\d{2}-\d{2}$/.test(date),items=Array.isArray(db.items)?db.items:[],keys=[...new Set([...Object.keys(db.history||{}),...items.flatMap(item=>Object.keys(item.counts||{})),...Object.keys(db.adhkarCounts||{})])].filter(dayKey),zikr={},azkar={};
@@ -4226,7 +4212,8 @@ supportForm?.addEventListener('submit',async event=>{
   let streak=0,check=new Date(today+'T12:00:00');
   while(activeSet.has(new Intl.DateTimeFormat('en-CA',{timeZone:COMMUNITY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(check))){streak++;check.setDate(check.getDate()-1)}
   const bestDay=Object.entries(map).filter(([,n])=>Number(n)>0).sort((a,b)=>Number(b[1])-Number(a[1]))[0];byId('mzpCabinetStreak').textContent='Текущая серия: '+streak+' '+(streak===1?'день':streak>=2&&streak<=4?'дня':'дней')+' · Лучший день: '+(bestDay?bestDay[0]+' ('+statsFmt(bestDay[1])+')':'пока нет');
-  const milestones=[['🌱','Первые 100 зикров',p.zikr>=100],['🌿','1 000 зикров',p.zikr>=1000],['🌳','10 000 зикров',p.zikr>=10000],['📿','100 азкаров',p.azkar>=100],['✨','1 000 азкаров',p.azkar>=1000],['🗓️','7 активных дней',p.days>=7],['🏅','30 активных дней',p.days>=30],['🌟','100 активных дней',p.days>=100]];
+  const milestones=[['🌱','1 зикр',p.zikr>=1],['🌿','100 зикров',p.zikr>=100],['🌳','500 зикров',p.zikr>=500],['🏅','1 000 зикров',p.zikr>=1000],['🏆','5 000 зикров',p.zikr>=5000],['💎','10 000 зикров',p.zikr>=10000],['👑','50 000 зикров',p.zikr>=50000],['✨','100 000 зикров',p.zikr>=100000],['📿','1 азкар',p.azkar>=1],['🌙','10 азкаров',p.azkar>=10],['⭐','50 азкаров',p.azkar>=50],['🕌','100 азкаров',p.azkar>=100],['🌟','500 азкаров',p.azkar>=500],['💫','1 000 азкаров',p.azkar>=1000],['📅','1 активный день',p.days>=1],['🗓️','7 активных дней',p.days>=7],['🔥','30 активных дней',p.days>=30],['🏵️','100 активных дней',p.days>=100],['🥇','365 активных дней',p.days>=365],['🤝','1 приглашённый друг',cabinetReferralCount>=1],['👥','10 приглашённых друзей',cabinetReferralCount>=10],['💚','50 приглашённых друзей',cabinetReferralCount>=50],['🌍','100 приглашённых друзей',cabinetReferralCount>=100]];
+  const earned=milestones.filter(item=>item[2]).length;byId('mzpCabinetAchievementsCount').textContent=earned+' из '+milestones.length+' получено';
   byId('mzpCabinetAchievements').innerHTML=milestones.map(([icon,label,done])=>'<div class="mzpCabinetAchievement'+(done?'':' is-locked')+'"><i>'+icon+'</i><span>'+label+'<small>'+(done?'Получено':'Ещё впереди')+'</small></span></div>').join('');
   const selected=Number(root.querySelector('.mzpCabinetPeriods button.is-selected')?.dataset.days)||7;const reportStart=new Date(today+'T12:00:00');reportStart.setDate(reportStart.getDate()-selected+1);const startKey=new Intl.DateTimeFormat('en-CA',{timeZone:COMMUNITY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(reportStart);const periodDates=[...new Set([...Object.keys(activity.zikr),...Object.keys(activity.azkar)])].filter(date=>date>=startKey&&date<=today);const periodZikr=periodDates.reduce((sum,date)=>sum+(activity.zikr[date]||0),0),periodAzkar=periodDates.reduce((sum,date)=>sum+(activity.azkar[date]||0),0),periodActive=periodDates.filter(date=>(activity.zikr[date]||0)+(activity.azkar[date]||0)>0).length;byId('mzpCabinetPeriodZikr').textContent=statsFmt(periodZikr);byId('mzpCabinetPeriodAzkar').textContent=statsFmt(periodAzkar);byId('mzpCabinetPeriodDays').textContent=statsFmt(periodActive);
   const reminder=db.reminders||{},enabled=!!(reminder.morningEnabled||reminder.eveningEnabled||reminder.enabled);
@@ -4235,6 +4222,7 @@ supportForm?.addEventListener('submit',async event=>{
  }
  root.addEventListener('toggle',()=>{
   if(!root.open)return;render();
+  if(!cabinetReferralLoaded&&cloudClient&&cloudUser){cabinetReferralLoaded=true;cloudClient.rpc('get_my_referral_stats').then(({data,error})=>{if(error)throw error;cabinetReferralCount=Math.max(0,Number(data?.total)||0);if(root.open)render()}).catch(error=>console.warn('Referral achievements unavailable',error));}
   if(cloudClient)cloudClient.auth.getUser().then(({data,error})=>{
    if(error||!data?.user){byId('mzpCabinetAccountType').textContent='Гостевой режим';return}
    const user=data.user;byId('mzpCabinetAccountType').textContent=user.is_anonymous?'Гостевой аккаунт · привяжи email для восстановления':(user.email||'Подтверждённый аккаунт');
@@ -4248,16 +4236,7 @@ supportForm?.addEventListener('submit',async event=>{
   try{db.profileName=name;persist(false);byId('mzpCabinetProfileStatus').textContent='Имя профиля сохранено и добавлено в синхронизацию аккаунта.';render();toast('Профиль обновлён')}
   catch(error){byId('mzpCabinetProfileStatus').textContent='Не удалось сохранить имя на устройстве.'}
  });
- byId('mzpCabinetOpenReminders').addEventListener('click',()=>{const panel=byId('automaticRemindersSettings');if(panel){panel.open=true;panel.scrollIntoView({behavior:'smooth',block:'start'})}});
- byId('mzpCabinetOpenSecurity').addEventListener('click',()=>{const panel=byId('accountSecuritySettings');if(panel){panel.open=true;panel.scrollIntoView({behavior:'smooth',block:'start'});if(typeof refreshAccountSecurityPanel==='function')refreshAccountSecurityPanel()}});
- byId('mzpCabinetOpenSupport').addEventListener('click',()=>{byId('supportOpen')?.click();byId('supportCard')?.scrollIntoView({behavior:'smooth',block:'start'})});
- byId('mzpCabinetExport').addEventListener('click',()=>{
-  try{
-   const payload={application:'AZKAR',exportedAt:new Date().toISOString(),profile:{displayName:String(db.profileName||'')},data:db,freeTasbihCount:typeof freeTasbihCount==='number'?freeTasbihCount:null};
-   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
-   link.href=url;link.download='azkar-personal-data-'+communityDateKey()+'.json';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Экспорт подготовлен');
-  }catch(error){toast('Не удалось экспортировать данные')}
- });
+
 })();
 /* AZKAR_SETTINGS_ORDER_V3: compact settings order and single data/update section. */
 (function(){
@@ -4275,6 +4254,7 @@ supportForm?.addEventListener('submit',async event=>{
   'Установка приложения'
  ];
  const items=Array.from(grid.querySelectorAll(':scope > details.mzpSettingsItem'));
+ ['accountSecuritySettings','appDataSettings'].forEach(id=>grid.querySelector('#'+id)?.remove());
  const byTitle=new Map(items.map(item=>[
   item.querySelector(':scope > summary .mzpSettingCopy strong')?.textContent.trim(),
   item
