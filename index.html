@@ -1756,7 +1756,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <section id="page-settings" class="page">
 <h2>Настройки приложения</h2>
 <details class="card mzpSettingsItem adminPanelAccordion" id="adminPanelCard" hidden>
- <summary><span class="mzpSettingIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 8h8M8 12h5M8 16h8"/></svg></span><span class="mzpSettingCopy"><strong>Администрирование</strong><small id="adminRoleLabel">Проверка прав…</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary>
+ <summary><span class="mzpSettingIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span class="mzpSettingCopy"><strong>Администрирование</strong><small id="adminRoleLabel">Проверка прав…</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary>
  <div class="mzpSettingsBody">
   <div class="adminFullscreenTop"><button class="adminFullscreenBack" id="adminFullscreenBack" type="button" aria-label="Вернуться в настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button><div><strong id="adminScreenTitle">Административная панель</strong><small id="adminScreenSubtitle">AZKAR · Управление приложением</small></div></div>
   <div class="adminPanelBrandHead"><span class="adminPanelEyebrow">AZKAR · ПАНЕЛЬ УПРАВЛЕНИЯ</span><span class="pill">TEAM</span></div>
@@ -1981,7 +1981,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.46';
+const APP_VERSION='1.2.47';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
