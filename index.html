@@ -1613,6 +1613,23 @@ body.adminFullscreenOpen .bottom{display:none!important}
 #adminPanelCard.adminFullscreen .adminSecondaryStats{margin-top:12px}
 @media(min-width:700px){#adminPanelCard.adminFullscreen>.mzpSettingsBody{padding-left:max(24px,calc((100vw - 900px)/2))!important;padding-right:max(24px,calc((100vw - 900px)/2))!important}}
 </style>
+<style id="azkar-admin-support-inbox-v1">
+#page-settings .adminSupportToolbar{display:flex;gap:8px;margin:12px 0}
+#page-settings .adminSupportToolbar select{flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+#page-settings .adminSupportInbox{display:grid;gap:9px;margin-top:10px}
+#page-settings .adminSupportTicket{padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--card);min-width:0}
+#page-settings .adminSupportTicketHead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#page-settings .adminSupportTicketHead strong{font-size:12px}
+#page-settings .adminSupportTicketMeta{display:flex;flex-wrap:wrap;gap:5px 10px;margin:7px 0;color:var(--muted);font-size:10px}
+#page-settings .adminSupportTicketMessage{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.5}
+#page-settings .adminSupportTicketDetails{display:grid;gap:4px;color:var(--muted);font-size:10px;overflow-wrap:anywhere}
+#page-settings .adminSupportTicketActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#page-settings .adminSupportTicketActions .btn{flex:1;min-width:95px;padding:8px 9px;font-size:10px}
+#page-settings .adminSupportStatus{flex-shrink:0;padding:4px 7px;border-radius:20px;background:var(--surface2);font-size:10px}
+#page-settings .adminSupportStatus.new{color:#c78337}
+#page-settings .adminSupportStatus.in_progress{color:#4b91d1}
+#page-settings .adminSupportStatus.resolved{color:#3a9a69}
+</style>
 </head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
@@ -1700,6 +1717,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
     <button class="adminModuleTile" type="button" data-admin-view="team"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1.4a6 6 0 0 1 12 0V20zM16 5.2a3.2 3.2 0 0 1 0 6.2M18 14a4.5 4.5 0 0 1 3 4.3V20h-3"/></svg></span><span><strong>Команда</strong><small>Участники и роли</small></span><span class="adminModuleArrow">›</span></button>
    <button class="adminModuleTile" id="adminContentNav" type="button" data-admin-view="content"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M14 3.5V8h4M8 12h8M8 16h8"/></svg></span><span><strong>Контент</strong><small>Управление азкарами</small></span><span class="adminModuleArrow">›</span></button>
    <button class="adminModuleTile" type="button" data-admin-view="notifications"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span><strong>Уведомления</strong><small>Рассылка сообщений пользователям</small></span><span class="adminModuleArrow">›</span></button>
+   <button class="adminModuleTile" type="button" id="adminSupportNav" data-admin-view="support"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/></svg></span><span><strong>Обратная связь</strong><small>Входящие обращения пользователей</small></span><span class="adminModuleArrow">›</span></button>
    <button class="adminModuleTile" type="button" data-admin-view="audit"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span><strong>Журнал действий</strong><small>История изменений</small></span><span class="adminModuleArrow">›</span></button>
    <button class="adminModuleTile" type="button" data-admin-view="access" id="adminAccessNav"><span class="adminModuleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5.5c0 4.8-3.2 7.8-8 9.5-4.8-1.7-8-4.7-8-9.5V6z"/><path d="M12 8v8M8 12h8"/></svg></span><span><strong>Права доступа</strong><small>Назначение ролей</small></span><span class="adminModuleArrow">›</span></button>
   </nav>
@@ -1728,6 +1746,12 @@ body.adminFullscreenOpen .bottom{display:none!important}
      <input id="adminUsersSearch" type="search" autocomplete="off" placeholder="Поиск по email или ID пользователя" aria-label="Поиск пользователей">
      <div class="small" id="adminUsersStatus" role="status">Загрузка списка…</div>
      <div id="adminUsersList" class="adminUsersList"></div>
+    </section>
+    <section class="adminViewPanel" data-admin-panel="support" hidden>
+     <div class="adminUsersHeader"><div><h3>Обратная связь</h3><p class="small">Ошибки, предложения, жалобы и вопросы</p></div><strong id="adminSupportTotal">—</strong></div>
+     <div class="adminSupportToolbar"><select id="adminSupportFilter" aria-label="Фильтр обращений"><option value="all">Все обращения</option><option value="new">Новые</option><option value="in_progress">В работе</option><option value="resolved">Решённые</option></select><button class="btn" id="adminSupportReload" type="button">Обновить</button></div>
+     <div class="small" id="adminSupportInboxStatus" role="status">Загрузка обращений…</div>
+     <div id="adminSupportInbox" class="adminSupportInbox"></div>
     </section>
     <section class="adminViewPanel" data-admin-panel="team" hidden>
     <h3>Команда AZKAR</h3><div id="adminMembersList" class="small">Загрузка списка…</div>
@@ -2457,6 +2481,7 @@ function renderAdminDashboard(){
  renderAdminAnalytics();
  const canManage=['owner','co_owner'].includes(data.role);
  $('adminModuleNav').querySelector('[data-admin-view="notifications"]').hidden=!['owner','co_owner','chief_admin'].includes(data.role);
+ $('adminSupportNav').hidden=!['owner','co_owner','chief_admin','support'].includes(data.role);
  $('adminAccessNav').hidden=!canManage;
  $('adminAddMemberBox').hidden=!canManage||!$('adminAddMemberBox').classList.contains('active');
  $('adminContentNav').hidden=!['owner','co_owner','chief_admin','editor'].includes(data.role);
@@ -2481,7 +2506,7 @@ function closeAdminFullscreen(){if(!adminPanelCard)return;adminPanelCard.classLi
 $('adminFullscreenBack')?.addEventListener('click',()=>{if(adminCurrentView==='home')closeAdminFullscreen();else openAdminView('home');});
 $('adminRefreshButton')?.addEventListener('click',async()=>{const button=$('adminRefreshButton');if(button.disabled)return;button.disabled=true;try{await refreshAdminPanelAccess()}finally{button.disabled=false}});
 function openAdminView(view){
- const allowed=['home','overview','statistics','users','team','content','notifications','audit','access'];
+ const allowed=['home','overview','statistics','users','support','team','content','notifications','audit','access'];
  if(!allowed.includes(view))return;
  const nav=$('adminModuleNav'),home=view==='home';
  const selected=home?null:nav?.querySelector('[data-admin-view="'+view+'"]');
@@ -2505,8 +2530,52 @@ function openAdminView(view){
  const scrollArea=adminPanelCard.querySelector(':scope > .mzpSettingsBody');if(scrollArea)scrollArea.scrollTop=0;
  if(view==='audit')$('adminAuditInfoButton')?.click();
  if(view==='users')loadAdminUsers();
+ if(view==='support')loadAdminSupportTickets();
  if(view==='notifications')loadAdminPushAudience();
 }
+
+async function loadAdminSupportTickets(){
+ const list=$('adminSupportInbox'),status=$('adminSupportInboxStatus'),total=$('adminSupportTotal'),filter=$('adminSupportFilter');
+ if(!list||!status||!cloudClient)return;
+ status.textContent='Загружаем обращения…';list.innerHTML='';
+ try{
+  const {data,error}=await cloudClient.rpc('admin_get_support_tickets',{p_status:filter?.value||'all',p_limit:150});
+  if(error)throw error;
+  const tickets=Array.isArray(data)?data:[];
+  total.textContent=adminFormatCount(tickets.length);
+  status.textContent=tickets.length?'Обращений: '+adminFormatCount(tickets.length):'Обращений в этой категории пока нет';
+  const categories={bug:'Ошибка',idea:'Предложение',complaint:'Жалоба',question:'Вопрос'};
+  const states={new:'Новое',in_progress:'В работе',resolved:'Решено'};
+  list.innerHTML=tickets.map(ticket=>{
+   const when=ticket.created_at?new Date(ticket.created_at).toLocaleString('ru-RU'):'—';
+   const device=ticket.device_info&&typeof ticket.device_info==='object'?ticket.device_info:{};
+   const deviceText=[device.platform,device.screen,device.language].filter(Boolean).map(esc).join(' · ');
+   const contact=ticket.contact?'<div>Контакт: '+esc(ticket.contact)+'</div>':'<div>Контакт для ответа не указан</div>';
+   const attachment=ticket.attachment_path?'<div>Прикреплён скриншот: '+esc(ticket.attachment_path)+'</div>':'';
+   const actions=[
+    ticket.status!=='new'?'<button class="btn" type="button" data-support-status="new" data-support-id="'+esc(ticket.id)+'">Новое</button>':'',
+    ticket.status!=='in_progress'?'<button class="btn" type="button" data-support-status="in_progress" data-support-id="'+esc(ticket.id)+'">В работу</button>':'',
+    ticket.status!=='resolved'?'<button class="btn primary" type="button" data-support-status="resolved" data-support-id="'+esc(ticket.id)+'">Решено</button>':''
+   ].join('');
+   return '<article class="adminSupportTicket"><div class="adminSupportTicketHead"><strong>№'+adminFormatCount(ticket.ticket_number)+' · '+esc(categories[ticket.category]||ticket.category)+'</strong><span class="adminSupportStatus '+esc(ticket.status)+'">'+esc(states[ticket.status]||ticket.status)+'</span></div><div class="adminSupportTicketMeta"><span>'+esc(when)+'</span><span>Версия: '+esc(ticket.app_version||'—')+'</span></div><div class="adminSupportTicketMessage">'+esc(ticket.message)+'</div><div class="adminSupportTicketDetails">'+contact+(deviceText?'<div>Устройство: '+deviceText+'</div>':'')+attachment+'</div><div class="adminSupportTicketActions">'+actions+'</div></article>';
+  }).join('');
+ }catch(error){status.textContent=error?.message||'Не удалось загрузить обращения';list.innerHTML='';console.warn('Admin support inbox failed:',error)}
+}
+$('adminSupportFilter')?.addEventListener('change',loadAdminSupportTickets);
+$('adminSupportReload')?.addEventListener('click',loadAdminSupportTickets);
+$('adminSupportInbox')?.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-support-status]');if(!button||!cloudClient)return;
+ const ticketId=button.getAttribute('data-support-id'),nextStatus=button.getAttribute('data-support-status');
+ button.disabled=true;
+ try{
+  const {error}=await cloudClient.rpc('admin_update_support_ticket',{p_ticket_id:ticketId,p_status:nextStatus});
+  if(error)throw error;
+  await loadAdminSupportTickets();
+  if(adminDashboardData){adminDashboardData=null;await refreshAdminPanelAccess()}
+  toast('Статус обращения обновлён');
+ }catch(error){console.warn('Admin support status update failed:',error);toast(error?.message||'Не удалось обновить статус');button.disabled=false}
+});
+
 let adminUsersSearchTimer=null;
 async function loadAdminUsers(){
  const list=$('adminUsersList'),status=$('adminUsersStatus'),total=$('adminUsersTotal');
