@@ -2467,10 +2467,26 @@ function queuePersonalCloudSync(){
  clearTimeout(personalCloudTimer);
  personalCloudTimer=setTimeout(()=>syncPersonalCloud(),850);
 }
-async function savePersonalCloudSnapshot(){
+const PERSONAL_CLOUD_REVISION_KEY='mzp_cloud_revision_v2';
+const PERSONAL_CLOUD_CONFLICT_KEY='mzp_cloud_conflict_backup_v1';
+function savePersonalCloudConflict(localPayload,cloudData,reason){
+ const conflict={schemaVersion:1,createdAt:new Date().toISOString(),reason,localRevision:Number(localStorage.getItem(PERSONAL_CLOUD_REVISION_KEY)||0),cloudRevision:Number(cloudData?.revision||0),localPayload,cloudPayload:cloudData?.payload||null};
+ localStorage.setItem(PERSONAL_CLOUD_CONFLICT_KEY,JSON.stringify(conflict));
+ localStorage.setItem('mzp_cloud_dirty','1');
+ setPersonalCloudStatus('Конфликт синхронизации — обе копии сохранены');
+}
+async function savePersonalCloudSnapshot(expectedRevision){
  const snapshot=JSON.stringify(buildPersonalCloudPayload());
- const {error}=await cloudClient.rpc('save_my_data_sync',{p_payload:JSON.parse(snapshot)});
+ const {data,error}=await cloudClient.rpc('save_my_data_sync_v2',{p_payload:JSON.parse(snapshot),p_expected_revision:expectedRevision});
  if(error)throw error;
+ if(!data||data.saved!==true){
+  const {data:latest,error:latestError}=await cloudClient.rpc('get_my_data_sync');
+  if(latestError)throw latestError;
+  savePersonalCloudConflict(JSON.parse(snapshot),latest,'Облачная ревизия изменилась во время сохранения');
+  personalCloudReady=false;
+  return false;
+ }
+ localStorage.setItem(PERSONAL_CLOUD_REVISION_KEY,String(data.revision));
  if(JSON.stringify(buildPersonalCloudPayload())===snapshot){
   localStorage.setItem('mzp_cloud_dirty','0');
   setPersonalCloudStatus('Синхронизировано с облаком');
@@ -2478,6 +2494,7 @@ async function savePersonalCloudSnapshot(){
   localStorage.setItem('mzp_cloud_dirty','1');
   queuePersonalCloudSync();
  }
+ return true;
 }
 function applyPersonalCloudSnapshot(payload){
  if(!payload||payload.schemaVersion!==1||!payload.db||!Array.isArray(payload.db.items)||!Array.isArray(payload.db.tasks))throw new Error('Некорректная резервная копия');
@@ -3107,12 +3124,42 @@ async function syncPersonalCloud(){
   refreshAccountSecurityPanel();
   refreshAdminPanelAccess();
   await processIncomingReferral();
+  if(localStorage.getItem(PERSONAL_CLOUD_CONFLICT_KEY)){
+   personalCloudReady=false;
+   setPersonalCloudStatus('Конфликт синхронизации — обе копии сохранены');
+   return;
+  }
   const {data:cloudData,error:readError}=await cloudClient.rpc('get_my_data_sync');
   if(readError)throw readError;
-  if(localStorage.getItem('mzp_cloud_dirty')==='1'||!cloudData)await savePersonalCloudSnapshot();
-  else{
+  const localDirty=localStorage.getItem('mzp_cloud_dirty')==='1';
+  const knownRevision=localStorage.getItem(PERSONAL_CLOUD_REVISION_KEY);
+  if(!cloudData){
+   if(localDirty){
+    const localPayload=buildPersonalCloudPayload();
+    const saved=await savePersonalCloudSnapshot(0);
+    if(!saved)return;
+   }else{
+    localStorage.setItem(PERSONAL_CLOUD_REVISION_KEY,'0');
+    localStorage.setItem('mzp_cloud_dirty','0');
+   }
+  }else if(localDirty){
+   if(knownRevision===null){
+    savePersonalCloudConflict(buildPersonalCloudPayload(),cloudData,'Нет базовой ревизии локальной копии после обновления клиента');
+    personalCloudReady=false;
+    return;
+   }
+   const expectedRevision=Number(knownRevision);
+   if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0){
+    savePersonalCloudConflict(buildPersonalCloudPayload(),cloudData,'Некорректная локальная ревизия');
+    personalCloudReady=false;
+    return;
+   }
+   const saved=await savePersonalCloudSnapshot(expectedRevision);
+   if(!saved)return;
+  }else{
    personalCloudApplying=true;
    try{applyPersonalCloudSnapshot(cloudData.payload)}finally{personalCloudApplying=false}
+   localStorage.setItem(PERSONAL_CLOUD_REVISION_KEY,String(cloudData.revision||0));
    if(localStorage.getItem('mzp_cloud_dirty')!=='1')localStorage.setItem('mzp_cloud_dirty','0');
    setPersonalCloudStatus(localStorage.getItem('mzp_cloud_dirty')==='1'?'Сохраняем локальный прогресс азкаров в облако':'Данные восстановлены из облака');
   }
