@@ -2119,9 +2119,6 @@ async function syncCommunityPersonalHistory(){
   return result;
  }finally{
   communitySnapshotSyncBusy=false;
-  if(localStorage.getItem(COMMUNITY_SNAPSHOT_DIRTY_KEY)==='1'&&!communitySnapshotSyncTimer){
-   scheduleCommunitySnapshotSync();
-  }
  }
 }
 window.addEventListener('online',()=>{
