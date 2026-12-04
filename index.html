@@ -2161,7 +2161,7 @@ function communityDateKey(){return new Intl.DateTimeFormat('en-CA',{timeZone:COM
 let lastCommunityDate=communityDateKey();
 setInterval(()=>{const key=communityDateKey();if(key!==lastCommunityDate){lastCommunityDate=key;loadCommunityStats()}},60000);
 // Обновляем дневную статистику и при открытом приложении, а не только после смены даты.
-setInterval(()=>loadCommunityStats(),5*60*1000);
+setInterval(()=>loadCommunityStats(),60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDailyPeriod();const key=communityDateKey();if(key!==lastCommunityDate)lastCommunityDate=key;loadCommunityStats()}});
 
 const SETTINGS_BACKUP_KEY='mzp_settings_backup_v1';
