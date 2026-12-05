@@ -306,3 +306,37 @@ test('a tombstone blocks silent resurrection with the same syncId', () => {
   assert.equal(result.snapshot.entities.length, 0);
   assert.equal(result.snapshot.tombstones.length, 1);
 });
+
+test('rejects event payloads that JSON cloning would silently alter', () => {
+  assert.throws(() => validateSyncEvent(event({
+    after: { ...original, optional: undefined }
+  })), /JSON-safe/);
+  assert.throws(() => validateSyncEvent(event({
+    after: { ...original, target: Number.NaN }
+  })), /JSON-safe/);
+  assert.throws(() => validateSyncEvent(event({
+    after: { ...original, createdAt: new Date() }
+  })), /plain objects and arrays/);
+});
+
+test('rejects circular event payloads before canonicalization', () => {
+  const after = { ...original, target: 50 };
+  after.self = after;
+  assert.throws(() => validateSyncEvent(event({ after })), /circular references/);
+});
+
+test('rejects sparse arrays nested in entity snapshots', () => {
+  const sparse = [];
+  sparse.length = 2;
+  sparse[1] = 'value';
+  assert.throws(() => validateSyncEvent(event({
+    after: { ...original, tags: sparse }
+  })), /sparse arrays/);
+});
+
+test('snapshot validation rejects values that JSON cloning would silently alter', () => {
+  assert.throws(() => replaySyncEvents({
+    ...baseSnapshot,
+    entities: [{ ...original, optional: undefined }]
+  }, []), /JSON-safe/);
+});
