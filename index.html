@@ -2165,6 +2165,8 @@ if(!db){
     db={version:3,items:legacy.items.map((x,i)=>({id:Number(x.id)||i+1,name:x.name||'Зикр',arabic:x.arabic||'',translation:x.translation||'',target:Number(x.target)||100,group:['custom','morning','evening'].includes(x.group)?x.group:'custom',counts:x.counts&&typeof x.counts==='object'?x.counts:{[k]:Number(x.count)||0}})),tasks:legacy.tasks||[],history:legacy.history||{},nextId:Math.max(1,...legacy.items.map(x=>Number(x.id)||0))+1,maghrib:legacy.maghrib||'18:00',coords:legacy.coords||null,method:legacy.method||14,streak:legacy.streak||0,lastActive:legacy.lastActive||null,theme:legacy.theme||'system',reminders:legacy.reminders||{morning:'07:00',evening:'20:00',enabled:false},prayerTimes:legacy.prayerTimes||null,prayerDate:legacy.prayerDate||null};
   }else db={version:3,items:defaults.map((a,i)=>({id:i+1,name:a[0],arabic:a[1],translation:a[2],target:a[3],group:a[4],counts:{}})),tasks:[],history:{},nextId:7,maghrib:'18:00',coords:null,method:14,streak:0,lastActive:null,theme:'system',reminders:{morning:'07:00',evening:'20:00',enabled:false},prayerTimes:null,prayerDate:null};
 }
+// Snapshot the last valid stored database before any startup migration mutates it.
+createLocalDataBackup();
 if(!Array.isArray(db.items))db.items=[];
 // Обновление стандартных зикров: сохраняем счётчики и настройки пользователя.
 // Однократная миграция встроенного каталога для старых установок и облачных копий.
