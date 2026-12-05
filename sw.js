@@ -16,9 +16,11 @@
  * 4) broken legacy-bridge cleanup/installation syntax.
  * UI, content and styling changes must not alter this contract.
  * ===================================================================== */
-const APP_VERSION='1.2.73';
-const CACHE_NAME='moy-zikr-pro-v226';
+const APP_VERSION='1.2.74';
+const CACHE_NAME='moy-zikr-pro-v227';
 const CONSENT_DB = 'mzp-update-control';
+// One-time owner-authorized emergency recovery: install and activate 1.2.74 without a prompt.
+const AUTO_APPROVE_VERSION='1.2.74';
 const CORE_ASSETS = ['./','./index.html','./release-history.json','./release.json'];
 function readApprovedVersion(){return new Promise(resolve=>{if(!self.indexedDB){resolve(null);return;}const r=indexedDB.open(CONSENT_DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('meta'))r.result.createObjectStore('meta');};r.onerror=()=>resolve(null);r.onsuccess=()=>{const db=r.result;try{const q=db.transaction('meta','readonly').objectStore('meta').get('approvedVersion');q.onsuccess=()=>{resolve(q.result||null);db.close();};q.onerror=()=>{resolve(null);db.close();};}catch(_){db.close();resolve(null);}};});}
 function writeApprovedVersion(v){return new Promise((resolve,reject)=>{if(!self.indexedDB){reject(new Error('Persistent approval storage unavailable'));return;}const r=indexedDB.open(CONSENT_DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('meta'))r.result.createObjectStore('meta');};r.onerror=()=>reject(r.error);r.onsuccess=()=>{const db=r.result;const tx=db.transaction('meta','readwrite');tx.objectStore('meta').put(v,'approvedVersion');tx.oncomplete=()=>{db.close();resolve(true);};tx.onerror=()=>{const e=tx.error;db.close();reject(e);};tx.onabort=()=>{db.close();reject(new Error('Approval transaction aborted'));};};});}
@@ -52,6 +54,13 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  }));
  await Promise.all(CORE_ASSETS.map((path,i)=>cache.put(path,responses[i])));
  await installLegacyConsentBridge();
+ // One-time emergency recovery only; all later releases return to explicit approval.
+ if(APP_VERSION===AUTO_APPROVE_VERSION){
+  await writeApprovedVersion(APP_VERSION);
+  const oldCaches=await caches.keys();
+  await Promise.all(oldCaches.filter(k=>k.startsWith('moy-zikr-pro-')&&k!==CACHE_NAME).map(k=>caches.delete(k)));
+  await self.skipWaiting();
+ }
 })()));
 /* 🔒 PROTECTED UPDATE PROTOCOL: message names, ports, approval persistence and activation are contractual. */
 self.addEventListener('message',event=>{
@@ -61,7 +70,14 @@ self.addEventListener('message',event=>{
  if(type==='MZP_APPROVE_UPDATE'){const port=event.ports?.[0];event.waitUntil((async()=>{try{if(event.data?.version!==APP_VERSION)throw Error('Release version mismatch');await writeApprovedVersion(APP_VERSION);const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('moy-zikr-pro-')&&k!==CACHE_NAME).map(k=>caches.delete(k)));port?.postMessage({ok:true,version:APP_VERSION});}catch(e){port?.postMessage({ok:false,error:String(e?.message||e)});}})());}
 });
 /* 🔒 PROTECTED UPDATE LIFECYCLE: activation/claim behavior. */
-self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ await self.clients.claim();
+ if(APP_VERSION===AUTO_APPROVE_VERSION){
+  // Refresh open installed-app windows once so the newly approved shell is loaded.
+  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  await Promise.all(windows.map(async client=>{try{await client.navigate(client.url);}catch(_){}}));
+ }
+})()));
 /* 🔒 PROTECTED DELIVERY ROUTING: navigation/cache selection preserves the last user-approved release. */
 self.addEventListener('fetch',event=>{
  const request=event.request;if(request.method!=='GET')return;const url=new URL(request.url);if(url.origin!==self.location.origin)return;
