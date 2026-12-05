@@ -27,6 +27,8 @@ jobs:
           node-version: 22
       - name: Validate JavaScript, versions, release metadata and cached assets
         run: node .github/scripts/validate-release.mjs
+      - name: Test isolated three-way sync merge
+        run: node --test tests/sync/three-way-merge.test.mjs
 
   protect-update-protocol:
     name: Require explicit approval for Service Worker changes
