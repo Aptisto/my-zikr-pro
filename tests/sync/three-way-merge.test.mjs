@@ -52,6 +52,12 @@ test('legacy records without syncId are rejected instead of guessed', () => {
   assert.throws(() => mergeEntityArray([], [{ id: 1 }], []), /stable syncId/);
 });
 
+test('duplicate stable IDs are rejected and task records do not gain count fields', () => {
+  assert.throws(() => mergeEntityArray([], [{ syncId: 'x' }, { syncId: 'x' }], []), /duplicate syncId/);
+  const result = mergeEntityArray([{ syncId: 'task-1', title: 'A' }], [{ syncId: 'task-1', title: 'B' }], [{ syncId: 'task-1', title: 'A' }], 'tasks');
+  assert.deepEqual(result.merged, [{ syncId: 'task-1', title: 'B' }]);
+});
+
 test('snapshot merge keeps conflict list and does not mutate inputs', () => {
   const base = { schemaVersion: 1, db: { items: [], tasks: [], adhkarCounts: {}, theme: 'light', history: {} } };
   const local = structuredClone(base);
