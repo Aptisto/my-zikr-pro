@@ -231,11 +231,34 @@ test('special event IDs are stored and retried safely without prototype collisio
     assert.equal(Object.hasOwn(first.server.eventContentById, item.eventId), true);
   }
 
-  const retry = commitRecoveryBatch(first.server, specialEvents);
+  const restartedServer = createRecoveryServer(first.server.snapshot);
+  const retry = commitRecoveryBatch(restartedServer, specialEvents);
   assert.equal(retry.server.snapshot.revision, first.server.snapshot.revision);
   assert.deepEqual(retry.acknowledgement.acceptedEventIds, [
     '__proto__',
     'constructor',
     'toString'
   ]);
+});
+
+test('server restart preserves event digests and device sequence ownership', () => {
+  const first = commitRecoveryBatch(createRecoveryServer(initialSnapshot()), [event()]);
+  const restartedServer = createRecoveryServer(first.server.snapshot);
+
+  const retry = commitRecoveryBatch(restartedServer, [event()]);
+  assert.equal(retry.server.snapshot.revision, first.server.snapshot.revision);
+  assert.deepEqual(retry.acknowledgement.acceptedEventIds, [event().eventId]);
+
+  assert.throws(
+    () => commitRecoveryBatch(restartedServer, [
+      eventWith({ amount: 8 })
+    ]),
+    /reused with different content/
+  );
+  assert.throws(
+    () => commitRecoveryBatch(restartedServer, [
+      eventWith({ eventId: 'different-id-same-sequence' })
+    ]),
+    /Device sequence reused/
+  );
 });
