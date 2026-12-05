@@ -2175,8 +2175,22 @@ const defaults=[
 ['АльхIамдуллахI','الحمد لله','«Хвала Аллаху»',99,'custom'],
 ['Ла хьавла вала къуввата илла биллах1','لا حول ولا قوة إلا بالله','«Нет силы и мощи ни у кого, кроме Аллаха»',99,'custom']
 ];
+function readValidDataBackup(key){
+ try{
+  const raw=localStorage.getItem(key);if(!raw)return null;
+  const snapshot=JSON.parse(raw),data=snapshot&&snapshot.data;
+  if(!snapshot||snapshot.schemaVersion!==1||!data||typeof data!=='object'||!Array.isArray(data.items))return null;
+  if(data.tasks!==undefined&&!Array.isArray(data.tasks))return null;
+  if(data.history!==undefined&&(!data.history||typeof data.history!=='object'||Array.isArray(data.history)))return null;
+  return data;
+ }catch(_){return null}
+}
 let db;
 try{db=JSON.parse(localStorage.getItem('moyZikrPro'))}catch(e){}
+if(!db||typeof db!=='object'||!Array.isArray(db.items)){
+ const recovered=readValidDataBackup(DATA_BACKUP_KEY)||readValidDataBackup(DATA_BACKUP_PREVIOUS_KEY);
+ if(recovered){db=recovered;try{localStorage.setItem('moyZikrPro',JSON.stringify(db));console.warn('AZKAR: recovered personal data from a local backup.')}catch(error){console.warn('Recovered data could not be written to primary storage',error)}}
+}
 // Snapshot the last valid stored database before startup migrations.
 createLocalDataBackup();
 if(!db){
