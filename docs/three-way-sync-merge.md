@@ -48,10 +48,19 @@ that the current entity equals the event's before-state, and refuses stale or
 future-base changes as explicit conflicts. Delete events produce tombstones rather
 than silently erasing deletion history.
 
-Important prototype limitations:
-- Journal validation currently expects the complete event chain for each device,
-  beginning at sequence 1. Snapshot checkpointing and compacted journal segments
-  are not implemented.
+Checkpoint-aware prototype behavior:
+- Snapshots may carry per-device checkpoints (deviceId, contiguous sequence,
+  lastEventId). A compacted segment must begin at checkpoint.sequence + 1 and link
+  to checkpoint.lastEventId; without a checkpoint, the chain begins at sequence 1.
+- Replay advances a checkpoint only through the contiguous prefix of successfully
+  applied events. A conflict blocks checkpoint advancement past that event, even if
+  later independent events in the same batch were applied in the candidate.
+- Replay returns a proposed next snapshot revision when at least one new event is
+  applied. This is a pure candidate only; it is not a database commit.
+- Duplicate entity IDs, malformed checkpoints, and tombstone/active-entity overlap
+  are rejected. A tombstone blocks silent resurrection with the same syncId.
+
+Important remaining prototype limitations:
 - When two devices concurrently modify the same entity from the same base, replay
   deterministically applies at most one event and reports the other as a conflict.
   It does not auto-merge field-level changes.
@@ -60,7 +69,9 @@ Important prototype limitations:
   identity, server-side validation, and an integrity strategy.
 - This journal is generic entity-level machinery; it is not yet mapped to the
   app's zikr counters, built-in adhkar counters, tasks, or derived history semantics.
-- The replay result is a test model, not a persisted snapshot format.
+- The replay result is a test model, not a persisted snapshot format. Checkpoint
+  authenticity, server-side atomic commit, retention/acknowledgement policy, and
+  real storage crash recovery remain unimplemented.
 
 ## Current application data shape
 
