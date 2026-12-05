@@ -262,3 +262,47 @@ test('server restart preserves event digests and device sequence ownership', () 
     /Device sequence reused/
   );
 });
+
+test('local append verifies content when the event ID is already in the snapshot', () => {
+  const committed = commitRecoveryBatch(createRecoveryServer(initialSnapshot()), [event()]);
+  const client = createRecoveryClient(committed.server.snapshot);
+
+  assert.deepEqual(appendPendingEvent(client, event()).pendingEvents, []);
+  assert.throws(
+    () => appendPendingEvent(client, eventWith({ amount: 99 })),
+    /already pending event ID reused|Applied pending event ID reused/
+  );
+});
+
+test('replay filtering refuses to hide an applied event with unverifiable or changed content', () => {
+  const noDigestClient = createRecoveryClient({
+    revision: 5,
+    appliedEventIds: [event().eventId]
+  }, [event()]);
+  assert.throws(
+    () => getReplayablePendingEvents(noDigestClient),
+    /no retained digest/
+  );
+
+  const committed = commitRecoveryBatch(createRecoveryServer(initialSnapshot()), [event()]);
+  const changedClient = createRecoveryClient(
+    committed.server.snapshot,
+    [eventWith({ amount: 77 })]
+  );
+  assert.throws(
+    () => getReplayablePendingEvents(changedClient),
+    /Applied pending event ID reused with different content/
+  );
+});
+
+test('pending cleanup refuses to discard an applied ID with changed content', () => {
+  const committed = commitRecoveryBatch(createRecoveryServer(initialSnapshot()), [event()]);
+  const changedClient = createRecoveryClient(
+    committed.server.snapshot,
+    [eventWith({ amount: 33 })]
+  );
+  assert.throws(
+    () => cleanupRecoveredPendingEvents(changedClient),
+    /Applied pending event ID reused with different content/
+  );
+});
