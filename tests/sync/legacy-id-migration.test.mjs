@@ -152,3 +152,12 @@ test('manifest and device records reject sparse or decorated arrays', () => {
   decorated.extra = 'not serializable as an array';
   assert.throws(() => planLegacySyncIdMigration(decorated, manifestFor()), /extra array properties/);
 });
+
+test('blank legacy IDs are unresolved and cannot enter an authoritative manifest', () => {
+  const result = planLegacySyncIdMigration([{ id: '   ', name: 'Blank ID' }], manifestFor());
+  assert.equal(result.unresolved[0].reason, 'missing_legacy_id');
+  assert.throws(
+    () => createLegacySyncManifest([{ id: '', name: 'Blank ID' }], () => 'sync-blank'),
+    /valid legacyId/
+  );
+});
