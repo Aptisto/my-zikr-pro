@@ -2144,6 +2144,27 @@ window.addEventListener('error',event=>{
     lastTap=now;
   },{passive:false});
 })();
+const SETTINGS_BACKUP_KEY='mzp_settings_backup_v1';
+// Rotating local recovery snapshots. Never overwrite the last known-good snapshot
+// until the current database has been serialized and validated successfully.
+const DATA_BACKUP_KEY='mzp_data_backup_v1';
+const DATA_BACKUP_PREVIOUS_KEY='mzp_data_backup_previous_v1';
+function createLocalDataBackup(){
+ try{
+  const raw=localStorage.getItem('moyZikrPro');
+  if(!raw)return false;
+  const parsed=JSON.parse(raw);
+  if(!parsed||typeof parsed!=='object'||!Array.isArray(parsed.items))return false;
+  const snapshot=JSON.stringify({schemaVersion:1,savedAt:new Date().toISOString(),data:parsed});
+  const current=localStorage.getItem(DATA_BACKUP_KEY);
+  if(current){
+   try{const check=JSON.parse(current);if(check&&check.schemaVersion===1&&check.data&&Array.isArray(check.data.items))localStorage.setItem(DATA_BACKUP_PREVIOUS_KEY,current);}catch(_){}
+  }
+  localStorage.setItem(DATA_BACKUP_KEY,snapshot);
+  return true;
+ }catch(error){console.warn('Local recovery snapshot could not be saved',error);return false}
+}
+
 const dayNames=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
 const todayKey=()=>new Date().toLocaleDateString('en-CA');
 const defaults=[
@@ -2156,6 +2177,8 @@ const defaults=[
 ];
 let db;
 try{db=JSON.parse(localStorage.getItem('moyZikrPro'))}catch(e){}
+// Snapshot the last valid stored database before startup migrations.
+createLocalDataBackup();
 if(!db){
   // Автоматическая миграция данных из предыдущих прототипов.
   let legacy=null;
@@ -2468,28 +2491,7 @@ setInterval(()=>{const key=communityDateKey();if(key!==lastCommunityDate){lastCo
 setInterval(()=>loadCommunityStats(),15*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDailyPeriod();const key=communityDateKey();if(key!==lastCommunityDate)lastCommunityDate=key;loadCommunityStats();if(localStorage.getItem(COMMUNITY_SNAPSHOT_DIRTY_KEY)==='1')scheduleCommunitySnapshotSync()}});
 
-const SETTINGS_BACKUP_KEY='mzp_settings_backup_v1';
-// Rotating local recovery snapshots. Never overwrite the last known-good snapshot
-// until the current database has been serialized and validated successfully.
-const DATA_BACKUP_KEY='mzp_data_backup_v1';
-const DATA_BACKUP_PREVIOUS_KEY='mzp_data_backup_previous_v1';
-function createLocalDataBackup(){
- try{
-  const raw=localStorage.getItem('moyZikrPro');
-  if(!raw)return false;
-  const parsed=JSON.parse(raw);
-  if(!parsed||typeof parsed!=='object'||!Array.isArray(parsed.items))return false;
-  const snapshot=JSON.stringify({schemaVersion:1,savedAt:new Date().toISOString(),data:parsed});
-  const current=localStorage.getItem(DATA_BACKUP_KEY);
-  if(current){
-   try{const check=JSON.parse(current);if(check&&check.schemaVersion===1&&check.data&&Array.isArray(check.data.items))localStorage.setItem(DATA_BACKUP_PREVIOUS_KEY,current);}catch(_){}
-  }
-  localStorage.setItem(DATA_BACKUP_KEY,snapshot);
-  return true;
- }catch(error){console.warn('Local recovery snapshot could not be saved',error);return false}
-}
-// Preserve a valid pre-migration database before applying startup migrations.
-createLocalDataBackup();
+
 function saveSettingsBackup(){
  try{
   localStorage.setItem(SETTINGS_BACKUP_KEY,JSON.stringify({
