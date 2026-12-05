@@ -51,6 +51,10 @@ async function blockExternalRequests(context) {
 }
 
 async function activateZikrPage(page) {
+  await page.waitForFunction(() => {
+    const loader = document.getElementById('startupLoader');
+    return !loader || loader.classList.contains('is-hidden') || !loader.isConnected;
+  }, { timeout: 20000 });
   await page.locator('.bottomTabs [data-page="home"]').click();
   await page.locator('#page-home.page.active').waitFor({ state: 'visible', timeout: 15000 });
   await page.locator('#page-home .zikrCard').first().waitFor({ state: 'visible', timeout: 15000 });
