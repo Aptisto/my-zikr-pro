@@ -26,7 +26,8 @@ function assertJsonData(value, label, ancestors = new Set()) {
     throw new TypeError(label + ' must not contain symbol keys');
   }
   const keys = Object.keys(value);
-  if (array && keys.length !== value.length) {
+  if (array && (keys.length !== value.length ||
+      keys.some(key => !/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= value.length))) {
     throw new TypeError(label + ' must not contain sparse arrays or extra array properties');
   }
   for (const key of array ? keys : Reflect.ownKeys(value)) {
