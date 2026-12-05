@@ -136,11 +136,14 @@ recording, snapshot staging and validation, snapshot installation, replay filter
 idempotent cleanup, and backup restoration. The model rejects revision rollback and
 snapshots that omit events already acknowledged by the server.
 
-The model also includes optimistic revision checks for concurrent writers, per-device
-sequence uniqueness within the modeled accepted batches, and refusal to replay a
-compacted event whose content digest is unavailable. A snapshot that compacts events
-must retain trusted canonical event digests (or an equally strong verifiable
-checkpoint mechanism) if it expects the server to validate old event-ID retries.
+The model also includes optimistic revision checks for concurrent writers,
+per-device sequence uniqueness persisted across server-model reconstruction, and
+refusal to replay a compacted event whose content digest is unavailable. Accepted
+canonical event digests and device/sequence ownership are copied into the proposed
+snapshot so a reconstructed server model can validate retries and reject sequence
+reuse. A snapshot that compacts events must retain trusted canonical event digests
+(or an equally strong verifiable checkpoint mechanism) if it expects the server to
+validate old event-ID retries.
 
 The model deliberately represents server and client states as immutable values. It
 does not provide real transaction isolation, browser storage atomicity, durable writes,
