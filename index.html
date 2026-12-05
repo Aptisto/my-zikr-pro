@@ -2501,10 +2501,10 @@ async function restoreCloudConflictCopy(){
   const {data,error}=await cloudClient.rpc('get_my_data_sync');
   if(error)throw error;
   if(!data?.payload)throw new Error('Облачная копия не найдена');
-  const resolved={...conflict,cloudPayload:data.payload,cloudRevision:Number(data.revision||0),resolvedAt:new Date().toISOString(),resolution:'cloud'};
+  const resolved={...conflict,preRestoreLocalPayload:buildPersonalCloudPayload(),cloudPayload:data.payload,cloudRevision:Number(data.revision||0),resolvedAt:new Date().toISOString(),resolution:'cloud'};
   localStorage.setItem('mzp_cloud_resolved_backup_v1',JSON.stringify(resolved));
   personalCloudApplying=true;
-  try{applyPersonalCloudSnapshot(data.payload)}finally{personalCloudApplying=false}
+  try{applyPersonalCloudSnapshot(data.payload,{mergeLocalAdhkar:false})}finally{personalCloudApplying=false}
   localStorage.setItem(PERSONAL_CLOUD_REVISION_KEY,String(data.revision||0));
   localStorage.setItem('mzp_cloud_dirty','0');
   localStorage.removeItem(PERSONAL_CLOUD_CONFLICT_KEY);
@@ -2554,13 +2554,13 @@ async function savePersonalCloudSnapshot(expectedRevision){
  }
  return true;
 }
-function applyPersonalCloudSnapshot(payload){
+function applyPersonalCloudSnapshot(payload,options={}){
  if(!payload||payload.schemaVersion!==1||!payload.db||!Array.isArray(payload.db.items)||!Array.isArray(payload.db.tasks))throw new Error('Некорректная резервная копия');
  const keepPushEnabled=!!db.pushEnabled,restored=JSON.parse(JSON.stringify(payload.db));
  const localAdhkarCounts=JSON.parse(JSON.stringify(db.adhkarCounts||{}));
  restored.adhkarCounts=restored.adhkarCounts&&typeof restored.adhkarCounts==='object'&&!Array.isArray(restored.adhkarCounts)?restored.adhkarCounts:{};
  let localAdhkarAhead=false;
- Object.entries(localAdhkarCounts).forEach(([day,counts])=>{
+ if(options.mergeLocalAdhkar!==false)Object.entries(localAdhkarCounts).forEach(([day,counts])=>{
   if(!counts||typeof counts!=='object'||Array.isArray(counts))return;
   restored.adhkarCounts[day]=restored.adhkarCounts[day]&&typeof restored.adhkarCounts[day]==='object'?restored.adhkarCounts[day]:{};
   Object.entries(counts).forEach(([id,value])=>{
