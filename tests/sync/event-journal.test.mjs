@@ -377,7 +377,8 @@ test('a stale offline create cannot resurrect an entity deleted on another devic
       syncId: 'zikr-1',
       deletedByEventId: 'device-B:delete-1',
       commitRevision: 8
-    }]
+    }],
+    revision: 8
   };
   const staleCreate = event({
     eventId: 'device-A:old-create',
@@ -400,7 +401,8 @@ test('explicit restore must reference the exact deletion event', () => {
       syncId: 'zikr-1',
       deletedByEventId: 'device-B:delete-1',
       commitRevision: 8
-    }]
+    }],
+    revision: 8
   };
   const restore = event({
     eventId: 'device-A:restore-1',
@@ -423,7 +425,8 @@ test('restore without a tombstone or with a different deletion reference is reje
       syncId: 'zikr-1',
       deletedByEventId: 'device-B:delete-1',
       commitRevision: 8
-    }]
+    }],
+    revision: 8
   };
   const mismatch = event({
     operation: 'restore',
