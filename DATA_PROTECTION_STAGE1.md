@@ -25,7 +25,7 @@ This migration is staged in GitHub only. It has NOT been applied to production S
 2. On load, compare local base revision and cloud revision before applying or uploading.
 3. If the cloud revision advanced, preserve both copies and enter a conflict-resolution path; never upload the stale snapshot automatically.
 4. Merge only fields with well-defined semantics. Counters may use monotonic max only if reset semantics are represented separately. Tasks/history/settings need stable IDs and timestamps or explicit conflict choices.
-5. Add a validated import/restore flow for downloaded full-state backups, with explicit confirmation and a pre-restore snapshot.
+5. Exercise the validated import/restore flow on real browsers and verify backup recovery after interruption.
 
 ## Test matrix before production
 
@@ -55,4 +55,6 @@ The staged browser client now calls `save_my_data_sync_v2` and stores the last a
 - A full local backup export is available from the data/storage settings panel. It includes the complete personal payload (`db` plus free tasbih count) and format/version metadata.
 - Legacy clients without a known base revision do not blindly upload over an existing cloud row; they enter the same conflict-preservation path.
 
-Remaining: implement validated import of a downloaded full backup and test end-to-end on two devices. These changes are staged only. No production migration has been applied and no production data has been changed.
+Full backup import is now staged: it accepts only the versioned app backup format, enforces a 5 MB file limit, validates core structure and record types, blocks import while a sync conflict is unresolved, saves a pre-import snapshot, and clears the old base revision so the next sync must re-check the cloud revision. A stale cloud copy therefore enters conflict preservation rather than being overwritten blindly.
+
+Remaining: browser/device testing, including interruption during import, low local storage, offline import, and two-device revision conflicts. These changes are staged only. No production migration has been applied and no production data has been changed.
