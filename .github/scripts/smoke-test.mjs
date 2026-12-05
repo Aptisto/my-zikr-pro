@@ -1,7 +1,9 @@
 import { chromium } from 'playwright';
 
 const base = process.env.AZKAR_URL || 'https://aptisto.github.io/my-zikr-pro/';
-const expected = process.env.EXPECTED_VERSION || '1.2.74';
+const releaseResponse = await fetch(base + 'release.json?ci=' + Date.now(), { cache: 'no-store' });
+if (!releaseResponse.ok) throw new Error('Cannot read production release.json');
+const expected = (await releaseResponse.json()).version;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 let html = '';
