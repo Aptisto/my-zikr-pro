@@ -117,7 +117,11 @@ function mergeRecord(base, local, remote, path, keyField) {
   const b = { ...base }, l = { ...local }, r = { ...remote };
   delete b.counts; delete l.counts; delete r.counts;
   const fields = mergeObject(b, l, r, path);
-  const counts = hasCounts ? mergeScalarMap(baseCounts, localCounts, remoteCounts, path + '.counts') : { merged: null, conflicts: [] };
+  const counts = !hasCounts
+    ? { merged: null, conflicts: [] }
+    : invalidCounts.length
+      ? { merged: clone(baseCounts), conflicts: [] }
+      : mergeScalarMap(baseCounts, localCounts, remoteCounts, path + '.counts');
   const invalidCountConflicts = invalidCounts.length
     ? [conflict(path + '.counts', valueAt(base, 'counts'), valueAt(local, 'counts'), valueAt(remote, 'counts'), 'invalid_counts_map')]
     : [];
