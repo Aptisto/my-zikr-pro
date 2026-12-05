@@ -1,0 +1,60 @@
+name: AZKAR quality gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: azkar-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate application and update package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript, versions, release metadata and cached assets
+        run: node .github/scripts/validate-release.mjs
+
+  protect-update-protocol:
+    name: Require explicit approval for Service Worker changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check protected update protocol
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner, repo, pull_number: pr.number, per_page: 100
+            });
+            const protectedPaths = ['sw.js'];
+            const changed = files.filter(file => protectedPaths.includes(file.filename));
+            if (!changed.length) {
+              core.info('No protected update-protocol files changed.');
+              return;
+            }
+            const approved = (pr.labels || []).some(label =>
+              label.name === 'update-protocol-approved'
+            );
+            if (!approved) {
+              core.setFailed(
+                'sw.js is protected. Add the update-protocol-approved label after reviewing the Service Worker lifecycle, cache migration, and consent protocol.'
+              );
+            } else {
+              core.info('Explicit update-protocol approval label found.');
+            }
