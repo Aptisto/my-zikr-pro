@@ -11,6 +11,15 @@ function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+function setOwn(target, key, value) {
+  Object.defineProperty(target, key, {
+    value,
+    enumerable: true,
+    configurable: true,
+    writable: true
+  });
+}
+
 function clone(value) {
   if (value === MISSING) return MISSING;
   return JSON.parse(JSON.stringify(value));
@@ -55,14 +64,14 @@ export function mergeObject(base = {}, local = {}, remote = {}, path = 'object')
   for (const key of [...keys].sort()) {
     const b = valueAt(base, key), l = valueAt(local, key), r = valueAt(remote, key);
     if (equal(l, r)) {
-      if (l !== MISSING) merged[key] = clone(l);
+      if (l !== MISSING) setOwn(merged, key, clone(l));
     } else if (equal(l, b)) {
-      if (r !== MISSING) merged[key] = clone(r);
+      if (r !== MISSING) setOwn(merged, key, clone(r));
     } else if (equal(r, b)) {
-      if (l !== MISSING) merged[key] = clone(l);
+      if (l !== MISSING) setOwn(merged, key, clone(l));
     } else {
       conflicts.push(conflict(path + '.' + key, b, l, r));
-      if (b !== MISSING) merged[key] = clone(b);
+      if (b !== MISSING) setOwn(merged, key, clone(b));
     }
   }
   return { merged, conflicts };
@@ -90,7 +99,7 @@ export function mergeNestedScalarMap(base = {}, local = {}, remote = {}, path = 
       r === MISSING ? {} : r,
       path + '.' + date
     );
-    if (Object.keys(result.merged).length || (l === MISSING && r === MISSING)) merged[date] = result.merged;
+    if (Object.keys(result.merged).length || (l === MISSING && r === MISSING)) setOwn(merged, date, result.merged);
     conflicts.push(...result.conflicts);
     // Concurrent deletion of an entire date versus edits is not silently accepted.
     if (b !== MISSING && l === MISSING && r !== MISSING && !equal(r, b)) {
