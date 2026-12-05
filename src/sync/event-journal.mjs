@@ -203,7 +203,8 @@ function validateSnapshot(snapshot) {
   const tombstoneIds = new Set();
   for (const item of tombstones) {
     if (!isObject(item) || !validId(item.syncId) || !validId(item.deletedByEventId) ||
-        !Number.isSafeInteger(item.commitRevision) || item.commitRevision < 0) {
+        !Number.isSafeInteger(item.commitRevision) || item.commitRevision < 1 ||
+        item.commitRevision > snapshot.revision) {
       throw new TypeError('Invalid snapshot tombstone');
     }
     if (tombstoneIds.has(item.syncId) || entityIds.has(item.syncId)) {
