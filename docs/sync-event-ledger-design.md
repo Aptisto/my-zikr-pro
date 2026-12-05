@@ -280,3 +280,39 @@ tombstone cleanup is safe without that policy.
 The current restore operation is still a pure replay rule. It does not expose a
 user-facing restore UI, persist restore approvals, or provide transactional server
 enforcement. It is not connected to production storage or the live sync RPC.
+
+
+## Returning devices and tombstone retention — isolated policy model
+
+The isolated policy helper in `src/sync/device-lifecycle.mjs` defines a conservative
+return path for a device that has been offline while the account's snapshot advanced:
+
+1. Device registration and revocation state are server-owned records. A client-supplied
+   device ID or claimed snapshot revision is not proof of registration or acknowledgement.
+2. A revoked device is rejected before its pending events are considered. It must use
+   a separately authenticated recovery/re-enrollment flow; the old device identity
+   must not silently become active again.
+3. An active device whose server-recorded acknowledgement is behind the current
+   snapshot must first download and validate that exact current snapshot.
+4. Only after the server records acknowledgement of the current revision may its
+   pending events be considered for replay against the current snapshot. Old pending
+   events are not blindly applied: tombstones and before-state preconditions must
+   still reject stale resurrection or surface a conflict.
+5. Inactivity is an informational classification only. Elapsed time does not
+   automatically revoke a device, authorize stale writes, or permit tombstone cleanup.
+
+The pure helper also describes a possible tombstone-pruning gate. Pruning is denied
+unless an explicit retention policy has been approved, every currently active
+registered device has acknowledged at least the deletion revision, revoked devices
+are technically unable to write, device IDs are never reused, and newly enrolled
+devices always receive the current snapshot. An unacknowledged active device blocks
+pruning. A revoked device does not block pruning only under all of those explicit
+guarantees.
+
+These are modeled prerequisites, not implemented server controls. The helper does
+not authenticate users/devices, persist acknowledgements, revoke registrations,
+prevent ID reuse, enforce snapshot delivery, authorize restore, or delete tombstones.
+The model is not connected to production sync. Until a transactional server adapter
+enforces the guarantees and dedicated backend tests prove them, production tombstones
+must not be pruned. Event-ID digest retention is a separate concern and is not
+made safe by tombstone collection.
