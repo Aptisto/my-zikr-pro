@@ -160,6 +160,9 @@ export function reduceCounterEvents(base, events) {
         });
         continue;
       }
+      if (value > Number.MAX_SAFE_INTEGER - event.amount) {
+        throw new RangeError('Counter value exceeds the maximum safe integer');
+      }
       value += event.amount;
       appliedOperationIds.push(event.operationId);
       pending.delete(event);
