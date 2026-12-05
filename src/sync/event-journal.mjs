@@ -188,6 +188,7 @@ export function replaySyncEvents(snapshot, events) {
 
   const entities = new Map(snapshot.entities.map(entity => [entity.syncId, clone(entity)]));
   const appliedEventIds = new Set(snapshot.appliedEventIds || []);
+  const initialAppliedEventIds = new Set(appliedEventIds);
   const conflicts = [];
   const tombstones = new Map((snapshot.tombstones || []).map(item => [item.syncId, clone(item)]));
   const ordered = [...new Map(events.map(event => [event.eventId, event])).values()].sort((a, b) =>
@@ -270,7 +271,10 @@ export function replaySyncEvents(snapshot, events) {
 
   return {
     snapshot: {
-      revision: snapshot.revision,
+      // This is a proposed next snapshot revision, not a persisted commit.
+      revision: [...appliedEventIds].some(id => !initialAppliedEventIds.has(id))
+        ? snapshot.revision + 1
+        : snapshot.revision,
       entities: [...entities.values()].sort((a, b) => a.syncId.localeCompare(b.syncId)),
       tombstones: [...tombstones.values()].sort((a, b) => a.syncId.localeCompare(b.syncId)),
       appliedEventIds: [...appliedEventIds].sort(),
