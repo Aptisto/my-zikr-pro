@@ -87,7 +87,7 @@ test('snapshot merge rejects explicit null collection containers', () => {
     local.db[field] = invalid;
     assert.throws(
       () => mergePersonalSnapshots(valid, local, valid),
-      new RegExp('db\\\\.' + field)
+      new RegExp('db\\.' + field)
     );
   }
 });
