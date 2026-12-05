@@ -1,0 +1,65 @@
+import { chromium } from 'playwright';
+
+const base = process.env.AZKAR_URL || 'https://aptisto.github.io/my-zikr-pro/';
+const expected = process.env.EXPECTED_VERSION || '1.2.74';
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+let html = '';
+let ready = false;
+for (let attempt = 0; attempt < 36; attempt++) {
+  try {
+    const response = await fetch(base + '?ci=' + Date.now(), { cache: 'no-store' });
+    if (response.ok) {
+      html = await response.text();
+      if (html.includes(`const APP_VERSION='${expected}';`)) { ready = true; break; }
+    }
+  } catch {}
+  await sleep(5000);
+}
+if (!ready) throw new Error(`GitHub Pages did not publish version ${expected} within 3 minutes: ${base}`);
+
+const browser = await chromium.launch({ headless: true });
+try {
+  const context = await browser.newContext({ serviceWorkers: 'allow' });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+
+  const response = await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 45000 });
+  if (!response?.ok()) throw new Error('Production page did not return HTTP success');
+  await page.waitForFunction(() => {
+    const loader = document.getElementById('startupLoader');
+    return !loader || loader.classList.contains('is-hidden') || !loader.isConnected;
+  }, { timeout: 20000 });
+  await page.waitForTimeout(1500);
+
+  const actualVersion = await page.evaluate(() => {
+    const match = document.documentElement.innerHTML.match(/const APP_VERSION='([^']+)'/);
+    return match?.[1] || null;
+  });
+  if (actualVersion !== expected) throw new Error(`Unexpected app version: ${actualVersion}`);
+
+  const sw = await page.evaluate(async () => {
+    if (!('serviceWorker' in navigator)) return { supported: false };
+    const registration = await navigator.serviceWorker.getRegistration();
+    return { supported: true, active: !!registration?.active, scope: registration?.scope || null };
+  });
+  if (!sw.supported || !sw.active) throw new Error('Service Worker is not active on production');
+
+  if (errors.length) throw new Error('Browser errors: ' + errors.slice(0, 10).join(' | '));
+
+  await context.setOffline(true);
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+  const offlineVersion = await page.evaluate(() => {
+    const match = document.documentElement.innerHTML.match(/const APP_VERSION='([^']+)'/);
+    return match?.[1] || null;
+  });
+  if (offlineVersion !== expected) throw new Error('Offline shell did not serve expected version');
+  await context.setOffline(false);
+
+  console.log('PRODUCTION PWA SMOKE TEST PASSED');
+  console.log(JSON.stringify({ url: base, version: actualVersion, serviceWorker: sw, offlineShell: offlineVersion }, null, 2));
+} finally {
+  await browser.close();
+}
