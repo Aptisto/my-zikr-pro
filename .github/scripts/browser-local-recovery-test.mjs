@@ -81,7 +81,7 @@ try {
   assert.equal((await readFirstCount(first.page)).trim(), '0', 'fresh profile should start at zero');
   assert.equal((await readFirstCount(second.page)).trim(), '0', 'second profile must be independent');
 
-  await first.page.locator('.zikrCard').first().locator('.zikrPlus').click();
+  await first.page.locator('#page-home .zikrCard:visible').first().locator('.zikrPlus').click();
   await first.page.waitForFunction(() => {
     const count = document.querySelector('#page-home .zikrCard .count');
     return count && count.textContent.trim() === '1';
@@ -89,9 +89,9 @@ try {
   assert.equal((await readFirstCount(second.page)).trim(), '0', 'first profile changes must not leak into second profile');
 
   // Persist a second change so the rotating recovery snapshot contains count=1.
-  await first.page.locator('.zikrCard').first().locator('.zikrPlus').click();
+  await first.page.locator('#page-home .zikrCard:visible').first().locator('.zikrPlus').click();
   await first.page.waitForFunction(() => {
-    const count = document.querySelector('.zikrCard .count');
+    const count = document.querySelector('#page-home .zikrCard .count');
     return count && count.textContent.trim() === '2';
   });
 
@@ -114,21 +114,21 @@ try {
   }));
   await first.context.setOffline(true);
   await first.page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
+  await activateZikrPage(first.page);
   await first.page.waitForFunction(() => {
-    const count = document.querySelector('.zikrCard .count');
+    const count = document.querySelector('#page-home .zikrCard .count');
     return count && count.textContent.trim() === '2';
   }, { timeout: 15000 });
-  await activateZikrPage(first.page);
   assert.equal((await readFirstCount(first.page)).trim(), '2', 'counter must survive offline restart');
 
   // Simulate a damaged primary storage record. Startup must recover the latest valid backup.
   await first.page.evaluate(() => localStorage.setItem('moyZikrPro', '{broken-json'));
   await first.page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
+  await activateZikrPage(first.page);
   await first.page.waitForFunction(() => {
-    const count = document.querySelector('.zikrCard .count');
+    const count = document.querySelector('#page-home .zikrCard .count');
     return count && count.textContent.trim() === '1';
   }, { timeout: 15000 });
-  await activateZikrPage(first.page);
   assert.equal((await readFirstCount(first.page)).trim(), '1', 'corrupt primary record must recover from the previous valid snapshot');
 
   assert.deepEqual(first.pageErrors, [], 'first profile must not emit uncaught JavaScript errors');
