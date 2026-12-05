@@ -107,3 +107,40 @@ test('malformed counter maps are explicit conflicts instead of being silently tr
   assert.equal(result.conflicts[0].reason, 'invalid_counts_map');
   assert.equal(result.conflicts[0].path, 'items[a].counts');
 });
+
+test('object merge preserves prototype-sensitive keys as ordinary own data', () => {
+  const base = JSON.parse('{"__proto__":"base","constructor":"base"}');
+  const local = JSON.parse('{"__proto__":"local","constructor":"base"}');
+  const remote = JSON.parse('{"__proto__":"base","constructor":"remote"}');
+  const result = mergeObject(base, local, remote);
+
+  assert.equal(Object.getPrototypeOf(result.merged), Object.prototype);
+  assert.equal(Object.hasOwn(result.merged, '__proto__'), true);
+  assert.equal(result.merged.__proto__, 'local');
+  assert.equal(result.merged.constructor, 'remote');
+  assert.deepEqual(JSON.parse(JSON.stringify(result.merged)), {
+    __proto__: 'local',
+    constructor: 'remote'
+  });
+});
+
+test('nested counter maps preserve prototype-sensitive date and counter keys', () => {
+  const base = {
+    ['__proto__']: { ['constructor']: 1, ['toString']: 2 }
+  };
+  const local = {
+    ['__proto__']: { ['constructor']: 3, ['toString']: 2 }
+  };
+  const remote = {
+    ['__proto__']: { ['constructor']: 1, ['toString']: 4 }
+  };
+  const result = mergePersonalSnapshots(
+    { schemaVersion: 1, db: { items: [], tasks: [], history: {}, adhkarCounts: base } },
+    { schemaVersion: 1, db: { items: [], tasks: [], history: {}, adhkarCounts: local } },
+    { schemaVersion: 1, db: { items: [], tasks: [], history: {}, adhkarCounts: remote } }
+  );
+  assert.equal(result.conflicts.length, 0);
+  assert.equal(Object.hasOwn(result.payload.db.adhkarCounts, '__proto__'), true);
+  assert.equal(result.payload.db.adhkarCounts.__proto__.constructor, 3);
+  assert.equal(result.payload.db.adhkarCounts.__proto__.toString, 4);
+});
