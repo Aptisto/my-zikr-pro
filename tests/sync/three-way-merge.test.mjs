@@ -118,10 +118,10 @@ test('object merge preserves prototype-sensitive keys as ordinary own data', () 
   assert.equal(Object.hasOwn(result.merged, '__proto__'), true);
   assert.equal(result.merged.__proto__, 'local');
   assert.equal(result.merged.constructor, 'remote');
-  assert.deepEqual(JSON.parse(JSON.stringify(result.merged)), {
-    __proto__: 'local',
-    constructor: 'remote'
-  });
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(result.merged)),
+    JSON.parse('{"__proto__":"local","constructor":"remote"}')
+  );
 });
 
 test('nested counter maps preserve prototype-sensitive date and counter keys', () => {
