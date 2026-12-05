@@ -131,9 +131,9 @@ try {
   await activateZikrPage(first.page);
   await first.page.waitForFunction(() => {
     const count = document.querySelector('#page-home .zikrCard .count');
-    return count && count.textContent.trim() === '1';
+    return count && count.textContent.trim() === '2';
   }, { timeout: 15000 });
-  assert.equal((await readFirstCount(first.page)).trim(), '1', 'corrupt primary record must recover from the previous valid snapshot');
+  assert.equal((await readFirstCount(first.page)).trim(), '2', 'corrupt primary record must recover the latest valid snapshot');
 
   assert.deepEqual(first.pageErrors, [], 'first profile must not emit uncaught JavaScript errors');
   assert.deepEqual(second.pageErrors, [], 'second profile must not emit uncaught JavaScript errors');
