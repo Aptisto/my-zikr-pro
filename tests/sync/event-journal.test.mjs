@@ -368,3 +368,84 @@ test('validates already-applied event digests even after an earlier device confl
     /Applied event ID reused with different content/
   );
 });
+
+test('a stale offline create cannot resurrect an entity deleted on another device', () => {
+  const tombstoned = {
+    ...baseSnapshot,
+    entities: [],
+    tombstones: [{
+      syncId: 'zikr-1',
+      deletedByEventId: 'device-B:delete-1',
+      commitRevision: 8
+    }]
+  };
+  const staleCreate = event({
+    eventId: 'device-A:old-create',
+    operation: 'create',
+    before: null,
+    after: { syncId: 'zikr-1', name: 'Old offline copy', target: 33 }
+  });
+  const result = replaySyncEvents(tombstoned, [staleCreate]);
+  assert.equal(result.conflicts[0].reason, 'resurrection_requires_new_sync_id');
+  assert.equal(result.snapshot.entities.length, 0);
+  assert.equal(result.snapshot.tombstones[0].deletedByEventId, 'device-B:delete-1');
+  assert.equal(result.snapshot.deviceCheckpoints[0].sequence, 0);
+});
+
+test('explicit restore must reference the exact deletion event', () => {
+  const tombstoned = {
+    ...baseSnapshot,
+    entities: [],
+    tombstones: [{
+      syncId: 'zikr-1',
+      deletedByEventId: 'device-B:delete-1',
+      commitRevision: 8
+    }]
+  };
+  const restore = event({
+    eventId: 'device-A:restore-1',
+    operation: 'restore',
+    before: null,
+    after: { syncId: 'zikr-1', name: 'Restored intentionally', target: 44 },
+    restoreOfEventId: 'device-B:delete-1'
+  });
+  const result = replaySyncEvents(tombstoned, [restore]);
+  assert.equal(result.conflicts.length, 0);
+  assert.equal(result.snapshot.entities[0].name, 'Restored intentionally');
+  assert.equal(result.snapshot.tombstones.length, 0);
+});
+
+test('restore without a tombstone or with a different deletion reference is rejected', () => {
+  const tombstoned = {
+    ...baseSnapshot,
+    entities: [],
+    tombstones: [{
+      syncId: 'zikr-1',
+      deletedByEventId: 'device-B:delete-1',
+      commitRevision: 8
+    }]
+  };
+  const mismatch = event({
+    operation: 'restore',
+    before: null,
+    after: { syncId: 'zikr-1', name: 'Wrong restore', target: 44 },
+    restoreOfEventId: 'some-other-delete'
+  });
+  const mismatchResult = replaySyncEvents(tombstoned, [mismatch]);
+  assert.equal(mismatchResult.conflicts[0].reason, 'restore_reference_mismatch');
+  assert.equal(mismatchResult.snapshot.tombstones.length, 1);
+
+  const missingResult = replaySyncEvents(baseSnapshot, [mismatch]);
+  assert.equal(missingResult.conflicts[0].reason, 'restore_without_tombstone');
+});
+
+test('restore event schema requires a deletion reference and rejects it on other operations', () => {
+  assert.throws(() => validateSyncEvent(event({
+    operation: 'restore',
+    before: null,
+    after: { syncId: 'zikr-1' }
+  })), /restoreOfEventId/);
+  assert.throws(() => validateSyncEvent(event({
+    restoreOfEventId: 'unexpected-delete'
+  })), /only valid for restore/);
+});
