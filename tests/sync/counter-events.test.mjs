@@ -151,3 +151,40 @@ test('events for another counter are rejected', () => {
     increment({ counterId: 'other-counter' })
   ]), /another counter/);
 });
+
+
+test('increment for an unknown epoch is never silently ignored', () => {
+  const result = reduceCounterEvents(base, [
+    increment({ epochId: 'unrelated-epoch' })
+  ]);
+  assert.equal(result.state, null);
+  assert.equal(result.conflicts[0].reason, 'unresolved_counter_event');
+});
+
+test('reset cannot reuse its parent epoch as the new epoch', () => {
+  assert.throws(() => validateCounterEvent(reset({
+    epochId: 'epoch-1',
+    parentEpochId: 'epoch-1'
+  })), /parent epoch/);
+});
+
+test('a later reset must causally extend the active reset epoch', () => {
+  const first = reset();
+  const second = reset({
+    operationId: 'reset-A-4',
+    sequence: 4,
+    epochId: 'epoch-3',
+    parentEpochId: 'epoch-2',
+    value: 2,
+    causalContext: { 'device-A': 3, 'device-B': 0 }
+  });
+  const afterFirstReset = increment({
+    operationId: 'inc-A-3',
+    sequence: 3,
+    epochId: 'epoch-2',
+    amount: 2,
+    observedResetId: 'reset-A-2'
+  });
+  const result = reduceCounterEvents(base, [second, afterFirstReset, first]);
+  assert.deepEqual(result.state, { counterId: base.counterId, epochId: 'epoch-3', value: 2 });
+});
