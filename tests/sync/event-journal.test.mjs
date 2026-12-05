@@ -155,3 +155,105 @@ test('replay never mutates the supplied snapshot or event objects', () => {
   assert.equal(JSON.stringify(snapshot), beforeSnapshot);
   assert.equal(JSON.stringify(e), beforeEvent);
 });
+
+
+test('checkpoint anchors a compacted journal segment at the next sequence', () => {
+  const checkpoint = { deviceId: 'device-A', sequence: 4, lastEventId: 'device-A:event-4' };
+  const next = event({
+    eventId: 'device-A:event-5',
+    sequence: 5,
+    previousEventId: 'device-A:event-4'
+  });
+  assert.equal(validateEventJournal([next], [checkpoint]), true);
+});
+
+test('checkpoint rejects a missing event after the checkpoint boundary', () => {
+  const checkpoint = { deviceId: 'device-A', sequence: 4, lastEventId: 'device-A:event-4' };
+  assert.throws(() => validateEventJournal([
+    event({ eventId: 'device-A:event-6', sequence: 6, previousEventId: 'device-A:event-5' })
+  ], [checkpoint]), /sequence gap/);
+});
+
+test('checkpoint rejects a segment with the wrong previous-event anchor', () => {
+  const checkpoint = { deviceId: 'device-A', sequence: 4, lastEventId: 'device-A:event-4' };
+  assert.throws(() => validateEventJournal([
+    event({ eventId: 'device-A:event-5', sequence: 5, previousEventId: 'wrong-anchor' })
+  ], [checkpoint]), /Broken event chain/);
+});
+
+test('checkpoint rejects events already covered by its compacted prefix', () => {
+  const checkpoint = { deviceId: 'device-A', sequence: 4, lastEventId: 'device-A:event-4' };
+  assert.throws(() => validateEventJournal([
+    event({ eventId: 'device-A:event-4', sequence: 4, previousEventId: 'device-A:event-3' })
+  ], [checkpoint]), /at or before checkpoint/);
+});
+
+test('replay advances the device checkpoint after successful application', () => {
+  const result = replaySyncEvents(baseSnapshot, [event()]);
+  assert.deepEqual(result.snapshot.deviceCheckpoints, [{
+    deviceId: 'device-A',
+    sequence: 1,
+    lastEventId: 'device-A:event-1'
+  }]);
+});
+
+test('replay never advances a device checkpoint past an unresolved event', () => {
+  const stale = event({
+    before: { ...original, target: 12 },
+    after: { ...original, target: 50 }
+  });
+  const independentCreate = event({
+    eventId: 'device-A:event-2',
+    sequence: 2,
+    previousEventId: 'device-A:event-1',
+    entitySyncId: 'zikr-new',
+    operation: 'create',
+    before: null,
+    after: { syncId: 'zikr-new', name: 'New', target: 5 }
+  });
+  const result = replaySyncEvents(baseSnapshot, [independentCreate, stale]);
+  assert.equal(result.conflicts.length, 1);
+  assert.equal(result.snapshot.entities.some(item => item.syncId === 'zikr-new'), true);
+  assert.deepEqual(result.snapshot.deviceCheckpoints, [{
+    deviceId: 'device-A',
+    sequence: 0,
+    lastEventId: null
+  }]);
+});
+
+test('snapshot validation rejects duplicate stable entity IDs', () => {
+  assert.throws(() => replaySyncEvents({
+    ...baseSnapshot,
+    entities: [original, { ...original }]
+  }, []), /duplicate entity syncId/);
+});
+
+test('snapshot validation rejects duplicate device checkpoints', () => {
+  const checkpoint = { deviceId: 'device-A', sequence: 3, lastEventId: 'e3' };
+  assert.throws(() => replaySyncEvents({
+    ...baseSnapshot,
+    deviceCheckpoints: [checkpoint, checkpoint]
+  }, []), /Duplicate device checkpoint/);
+});
+
+test('a tombstone blocks silent resurrection with the same syncId', () => {
+  const tombstoned = {
+    ...baseSnapshot,
+    entities: [],
+    tombstones: [{
+      syncId: 'zikr-1',
+      deletedByEventId: 'delete-event',
+      commitRevision: 7
+    }]
+  };
+  const creation = event({
+    eventId: 'device-A:create-again',
+    operation: 'create',
+    before: null,
+    after: { syncId: 'zikr-1', name: 'Resurrected', target: 10 }
+  });
+  const result = replaySyncEvents(tombstoned, [creation]);
+  assert.equal(result.conflicts[0].reason, 'resurrection_requires_new_sync_id');
+  assert.equal(result.snapshot.entities.length, 0);
+  assert.equal(result.snapshot.tombstones.length, 1);
+});
