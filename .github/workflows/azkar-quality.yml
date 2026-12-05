@@ -35,6 +35,8 @@ jobs:
         run: node --test tests/sync/two-device-scenarios.test.mjs
       - name: Test append-only event journal prototype
         run: node --test tests/sync/event-journal.test.mjs
+      - name: Test conservative counter event semantics
+        run: node --test tests/sync/counter-events.test.mjs
 
   protect-update-protocol:
     name: Require explicit approval for Service Worker changes
