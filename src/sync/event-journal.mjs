@@ -28,7 +28,7 @@ function assertJsonData(value, label, ancestors = new Set()) {
   }
   const keys = Object.keys(value);
   if (array && (ownKeys.length !== keys.length + 1 || keys.length !== value.length ||
-      keys.some(key => !/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= value.length))) {
+      keys.some(key => !/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= value.length))) {
     throw new TypeError(label + ' must not contain sparse arrays or extra array properties');
   }
   for (const key of array ? keys : Reflect.ownKeys(value)) {
