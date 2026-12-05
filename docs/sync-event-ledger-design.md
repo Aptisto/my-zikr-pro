@@ -101,8 +101,19 @@ increment and reset behavior is expected.
   from those events; it must not also be independently merged as another source of
   truth.
 
-No counter event format is production-approved. The current scalar-map merge remains
-conservative and treats conflicting absolute values as conflicts.
+An isolated pure prototype now exists in `src/sync/counter-events.mjs`. It models
+positive increments with unique operation IDs, reset/set events that start a new
+epoch, and a causal context vector on reset. Increments observed by the reset are
+already represented by its value and are not double-counted. Increments authored
+after observing the reset identify that reset and apply to the new epoch. An old-epoch
+increment outside the reset's causal context, a new-epoch increment that does not
+identify the active reset, or concurrent reset branches produce conflicts.
+
+This prototype is deliberately strict and incomplete: it does not persist a vector
+clock, authenticate device sequence claims, infer causality from wall-clock time,
+or define separate production semantics for built-in adhkar, custom zikr, tasks,
+and history. It has no integration with the existing app counters. The scalar-map
+merge remains unchanged and conservative.
 
 ## Crash and retry boundaries
 
@@ -130,7 +141,8 @@ Before production integration:
 1. Approve stable device identity and registration/revocation policy.
 2. Finalize entity identity migration for legacy records; unresolved records stay
    quarantined and are never guessed.
-3. Define counter epochs and product behavior for concurrent increment/reset.
+3. Review the isolated counter-event prototype, then define counter epochs and
+   product behavior for concurrent increment/reset separately for each counter domain.
 4. Implement checkpoint-aware validation/replay and canonical digest tests.
 5. Implement transactional server snapshot/checkpoint commits and RLS/RPC tests.
 6. Implement a client storage adapter with fault-injection tests and backup recovery.
