@@ -10,7 +10,7 @@ const base = {
       { syncId: 'zikr-b', id: 2, name: 'Evening', target: 99, counts: {} }
     ],
     tasks: [{ syncId: 'task-a', id: 1, title: 'Read', done: false }],
-    adhkarCounts: { '2026-12-04': { 'subhanallah': 5 } },
+    adhkarCounts: { '2026-12-04': { 'subhanallah': 5, 'alhamdulillah': 0 } },
     history: { '2026-12-04': 9 },
     nextId: 3
   }
