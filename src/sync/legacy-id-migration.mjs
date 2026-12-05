@@ -52,6 +52,7 @@ function stableJson(value) {
 function legacyKey(id) {
   if (id === null || id === undefined || !['string', 'number'].includes(typeof id)) return null;
   if (typeof id === 'number' && !Number.isFinite(id)) return null;
+  if (typeof id === 'string' && !id.trim()) return null;
   return typeof id + ':' + String(id);
 }
 
