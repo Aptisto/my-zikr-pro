@@ -9,6 +9,37 @@ function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+function assertJsonData(value, label, ancestors = new Set()) {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') return;
+  if (typeof value === 'number' && Number.isFinite(value)) return;
+  if (typeof value !== 'object') {
+    throw new TypeError(label + ' must contain only JSON-safe values');
+  }
+  if (ancestors.has(value)) throw new TypeError(label + ' must not contain circular references');
+  const array = Array.isArray(value);
+  const prototype = Object.getPrototypeOf(value);
+  if (array ? prototype !== Array.prototype : (prototype !== Object.prototype && prototype !== null)) {
+    throw new TypeError(label + ' must contain only plain objects and arrays');
+  }
+  if (Reflect.ownKeys(value).some(key => typeof key === 'symbol')) {
+    throw new TypeError(label + ' must not contain symbol keys');
+  }
+  const keys = Object.keys(value);
+  if (array && (keys.length !== value.length ||
+      keys.some(key => !/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= value.length))) {
+    throw new TypeError(label + ' must not contain sparse arrays or extra array properties');
+  }
+  for (const key of array ? keys : Reflect.ownKeys(value)) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+      throw new TypeError(label + ' must not contain accessors or non-enumerable properties');
+    }
+    ancestors.add(value);
+    assertJsonData(descriptor.value, label, ancestors);
+    ancestors.delete(value);
+  }
+}
+
 function clone(value) {
   return structuredClone(value);
 }
@@ -26,7 +57,9 @@ function requireId(value, label) {
 }
 
 function validateSnapshot(snapshot) {
-  if (!isObject(snapshot) || !Number.isSafeInteger(snapshot.revision) ||
+  if (!isObject(snapshot)) throw new TypeError('Invalid recovery snapshot');
+  assertJsonData(snapshot, 'Recovery snapshot');
+  if (!Number.isSafeInteger(snapshot.revision) ||
       snapshot.revision < 0 || !Array.isArray(snapshot.appliedEventIds) ||
       snapshot.appliedEventIds.some(id => typeof id !== 'string' || !id.trim()) ||
       new Set(snapshot.appliedEventIds).size !== snapshot.appliedEventIds.length) {
@@ -62,6 +95,7 @@ function validateSnapshot(snapshot) {
 
 function validateEvent(event) {
   if (!isObject(event)) throw new TypeError('Invalid pending event');
+  assertJsonData(event, 'Pending event');
   requireId(event.eventId, 'eventId');
   requireId(event.deviceId, 'deviceId');
   if (!Number.isSafeInteger(event.sequence) || event.sequence < 1) {
