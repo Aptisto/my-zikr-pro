@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  mergeObject,
+  mergeScalarMap,
+  mergeEntityArray,
+  mergePersonalSnapshots
+} from '../../src/sync/three-way-merge.mjs';
+
+test('independent object field changes merge', () => {
+  const result = mergeObject({ theme: 'light', sound: true }, { theme: 'dark', sound: true }, { theme: 'light', sound: false });
+  assert.deepEqual(result.merged, { theme: 'dark', sound: false });
+  assert.equal(result.conflicts.length, 0);
+});
+
+test('same field changed differently is a conflict, not last-write-wins', () => {
+  const result = mergeObject({ theme: 'light' }, { theme: 'dark' }, { theme: 'system' });
+  assert.equal(result.conflicts.length, 1);
+  assert.equal(result.merged.theme, 'light');
+});
+
+test('independent date counters merge; no addition is performed', () => {
+  const result = mergeScalarMap({ '2026-12-05': 10 }, { '2026-12-05': 12 }, { '2026-12-06': 4 });
+  assert.deepEqual(result.merged, { '2026-12-05': 12, '2026-12-06': 4 });
+  const concurrent = mergeScalarMap({ day: 10 }, { day: 12 }, { day: 13 });
+  assert.equal(concurrent.conflicts.length, 1);
+  assert.equal(concurrent.merged.day, 10);
+});
+
+test('entity records merge independent fields and per-day counts', () => {
+  const base = [{ syncId: 'a', name: 'A', target: 33, counts: { day1: 3 } }];
+  const local = [{ syncId: 'a', name: 'A local', target: 33, counts: { day1: 4 } }];
+  const remote = [{ syncId: 'a', name: 'A', target: 99, counts: { day1: 3, day2: 2 } }];
+  const result = mergeEntityArray(base, local, remote);
+  assert.deepEqual(result.merged, [{ syncId: 'a', name: 'A local', target: 99, counts: { day1: 4, day2: 2 } }]);
+  assert.equal(result.conflicts.length, 0);
+});
+
+test('delete versus edit is surfaced as a conflict', () => {
+  const base = [{ syncId: 'a', name: 'A', counts: {} }];
+  const result = mergeEntityArray(base, [], [{ syncId: 'a', name: 'A edited', counts: {} }]);
+  assert.equal(result.conflicts[0].reason, 'delete_vs_update');
+  assert.deepEqual(result.merged, []);
+});
+
+test('new records with same stable identity but different content conflict', () => {
+  const result = mergeEntityArray([], [{ syncId: 'same', name: 'local', counts: {} }], [{ syncId: 'same', name: 'remote', counts: {} }]);
+  assert.equal(result.conflicts[0].reason, 'identity_collision');
+});
+
+test('legacy records without syncId are rejected instead of guessed', () => {
+  assert.throws(() => mergeEntityArray([], [{ id: 1 }], []), /stable syncId/);
+});
+
+test('snapshot merge keeps conflict list and does not mutate inputs', () => {
+  const base = { schemaVersion: 1, db: { items: [], tasks: [], adhkarCounts: {}, theme: 'light', history: {} } };
+  const local = structuredClone(base);
+  const remote = structuredClone(base);
+  local.db.theme = 'dark';
+  remote.db.history = { day1: 4 };
+  const before = JSON.stringify(base);
+  const result = mergePersonalSnapshots(base, local, remote);
+  assert.equal(result.payload.db.theme, 'dark');
+  assert.deepEqual(result.payload.db.history, { day1: 4 });
+  assert.equal(result.conflicts.length, 0);
+  assert.equal(JSON.stringify(base), before);
+});
+
+test('simultaneous counter reset and increment conflict', () => {
+  const result = mergeScalarMap({ day: 20 }, { day: 0 }, { day: 21 });
+  assert.equal(result.conflicts.length, 1);
+  assert.equal(result.conflicts[0].path, 'map.day');
+});
