@@ -11,6 +11,34 @@ function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+function assertJsonData(value, label, ancestors = new Set()) {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') return;
+  if (typeof value === 'number' && Number.isFinite(value)) return;
+  if (typeof value !== 'object') throw new TypeError(label + ' must contain only JSON-safe values');
+  if (ancestors.has(value)) throw new TypeError(label + ' must not contain circular references');
+  const array = Array.isArray(value);
+  const prototype = Object.getPrototypeOf(value);
+  if (array ? prototype !== Array.prototype : (prototype !== Object.prototype && prototype !== null)) {
+    throw new TypeError(label + ' must contain only plain objects and arrays');
+  }
+  const ownKeys = Reflect.ownKeys(value);
+  if (ownKeys.some(key => typeof key === 'symbol')) throw new TypeError(label + ' must not contain symbol keys');
+  const keys = Object.keys(value);
+  if (array && (ownKeys.length !== keys.length + 1 || keys.length !== value.length ||
+      keys.some(key => !/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= value.length))) {
+    throw new TypeError(label + ' must not contain sparse arrays or extra array properties');
+  }
+  for (const key of array ? keys : ownKeys) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+      throw new TypeError(label + ' must not contain accessors or non-enumerable properties');
+    }
+    ancestors.add(value);
+    assertJsonData(descriptor.value, label, ancestors);
+    ancestors.delete(value);
+  }
+}
+
 function stableJson(value) {
   if (Array.isArray(value)) return '[' + value.map(stableJson).join(',') + ']';
   if (isRecord(value)) {
@@ -30,6 +58,7 @@ function legacyKey(id) {
 /** Fingerprint the full legacy record; no mutable field is silently ignored. */
 export function legacyRecordFingerprint(record) {
   if (!isRecord(record)) throw new TypeError('Legacy record must be an object');
+  assertJsonData(record, 'Legacy record');
   return stableJson(record);
 }
 
@@ -42,6 +71,8 @@ export function createLegacySyncManifest(records, allocateSyncId) {
   if (typeof allocateSyncId !== 'function') throw new TypeError('allocateSyncId callback is required');
   const entries = records.map((record, index) => {
     if (!isRecord(record)) throw new TypeError('Baseline record at index ' + index + ' is invalid');
+    assertJsonData(record, 'Baseline record at index ' + index);
+    if (legacyKey(record.id) === null) throw new TypeError('Baseline record at index ' + index + ' has no valid legacyId');
     const syncId = allocateSyncId(record, index);
     if (typeof syncId !== 'string' || !syncId.trim()) {
       throw new TypeError('allocateSyncId must return a non-empty string');
@@ -67,12 +98,14 @@ export function planLegacySyncIdMigration(records, manifest) {
   if (!isRecord(manifest) || manifest.schemaVersion !== 1 || !Array.isArray(manifest.entries)) {
     throw new TypeError('Expected schemaVersion 1 legacy sync manifest');
   }
+  assertJsonData(manifest, 'Legacy sync manifest');
+  assertJsonData(records, 'Device records');
 
   const manifestIds = new Set();
   const byIdentity = new Map();
   for (const entry of manifest.entries) {
     if (!isRecord(entry) || typeof entry.syncId !== 'string' || !entry.syncId.trim() ||
-        typeof entry.fingerprint !== 'string') {
+        typeof entry.fingerprint !== 'string' || !entry.fingerprint) {
       throw new TypeError('Manifest entry is invalid');
     }
     if (manifestIds.has(entry.syncId)) throw new TypeError('Manifest contains duplicate syncId values');
