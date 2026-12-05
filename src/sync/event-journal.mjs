@@ -156,7 +156,7 @@ function validateSnapshot(snapshot) {
     if (entityIds.has(entity.syncId)) throw new TypeError('Snapshot contains duplicate entity syncId');
     entityIds.add(entity.syncId);
   }
-  const tombstones = snapshot.tombstones || [];
+  const tombstones = snapshot.tombstones === undefined ? [] : snapshot.tombstones;
   if (!Array.isArray(tombstones)) throw new TypeError('Snapshot tombstones must be an array');
   const tombstoneIds = new Set();
   for (const item of tombstones) {
@@ -175,7 +175,8 @@ function validateSnapshot(snapshot) {
        new Set(snapshot.appliedEventIds).size !== snapshot.appliedEventIds.length)) {
     throw new TypeError('Invalid appliedEventIds');
   }
-  return normalizeCheckpoints(snapshot.deviceCheckpoints || []);
+  const checkpoints = snapshot.deviceCheckpoints === undefined ? [] : snapshot.deviceCheckpoints;
+  return normalizeCheckpoints(checkpoints);
 }
 
 /**
