@@ -87,3 +87,18 @@ Supabase Auth reports leaked-password protection disabled. Enable it after revie
 ## Change control
 
 This is an audit report only. No Supabase migration was applied, no Edge Function was deployed, no Auth setting was changed, and the GitHub Pages app was not published. The protected update/delivery system (`sw.js` and release mechanism) was not modified.
+
+
+## Additional administrative RPC review
+
+A deeper read of high-impact administrative routines confirmed server-side checks for:
+- confirmed, non-anonymous account identity;
+- active membership in `admin_members`;
+- role-specific allow-lists on member management, campaign management, content editing, settings, and support tickets;
+- protection of the primary owner and restrictions on co-owner assignment/revocation.
+
+Examples: `admin_set_member_role` permits owner/co-owner actors but only the primary owner can assign the co-owner role; `admin_revoke_member` protects the owner and restricts co-owner revocation to the primary owner. Content and runtime settings are limited to the intended editing/owner roles. This supports treating the advisor warnings on these reviewed routines as grant-surface warnings rather than confirmed unauthenticated access. This review is not a formal proof of every branch or every admin function.
+
+The older `admin_get_audit_log(p_limit integer)` overload has no execute grant to anon/authenticated (postgres only); the newer three-argument overload has an internal owner/co-owner check.
+
+Residual review needed: inspect the remaining admin RPCs and confirm role design matches the product's intended permission matrix. No grants were modified.
