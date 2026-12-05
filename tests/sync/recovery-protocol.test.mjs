@@ -54,7 +54,7 @@ test('reusing a committed event ID with changed content is rejected without muta
   assert.throws(() => commitRecoveryBatch(committed.server, [
     eventWith({ amount: 9 })
   ]), /reused with different content/);
-  assert.deepEqual(committed.server, before);
+  assert.equal(JSON.stringify(committed.server), JSON.stringify(before));
 });
 
 test('server batch validates fully before returning a new committed state', () => {
@@ -64,7 +64,7 @@ test('server batch validates fully before returning a new committed state', () =
     event(),
     eventWith({ eventId: '', sequence: 6 })
   ]), /eventId is required/);
-  assert.deepEqual(server0, before);
+  assert.equal(JSON.stringify(server0), JSON.stringify(before));
 });
 
 test('interrupted snapshot download leaves old snapshot and pending events intact', () => {
