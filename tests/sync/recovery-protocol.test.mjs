@@ -218,3 +218,24 @@ test('compacted event with a trusted digest can be retried idempotently', () => 
   const result = commitRecoveryBatch(server, [compactedEvent]);
   assert.equal(result.server.snapshot.revision, 9);
 });
+
+test('special event IDs are stored and retried safely without prototype collisions', () => {
+  const specialEvents = [
+    eventWith({ eventId: '__proto__', sequence: 5 }),
+    eventWith({ eventId: 'constructor', sequence: 6 }),
+    eventWith({ eventId: 'toString', sequence: 7 })
+  ];
+  const first = commitRecoveryBatch(createRecoveryServer(initialSnapshot()), specialEvents);
+  assert.equal(Object.getPrototypeOf(first.server.eventContentById), null);
+  for (const item of specialEvents) {
+    assert.equal(Object.hasOwn(first.server.eventContentById, item.eventId), true);
+  }
+
+  const retry = commitRecoveryBatch(first.server, specialEvents);
+  assert.equal(retry.server.snapshot.revision, first.server.snapshot.revision);
+  assert.deepEqual(retry.acknowledgement.acceptedEventIds, [
+    '__proto__',
+    'constructor',
+    'toString'
+  ]);
+});
