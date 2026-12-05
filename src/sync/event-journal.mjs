@@ -30,10 +30,6 @@ function validId(value) {
 
 const OPERATIONS = new Set(['create', 'update', 'delete']);
 
-/**
- * Validate a single immutable event envelope.
- * before/after are full entity snapshots, not partial patches.
- */
 export function validateSyncEvent(event) {
   if (!isObject(event)) throw new TypeError('Event must be an object');
   if (event.schemaVersion !== 1) throw new TypeError('Unsupported event schemaVersion');
@@ -70,13 +66,36 @@ export function validateSyncEvent(event) {
   return true;
 }
 
+function normalizeCheckpoints(checkpoints = []) {
+  if (!Array.isArray(checkpoints)) throw new TypeError('deviceCheckpoints must be an array');
+  const result = new Map();
+  for (const checkpoint of checkpoints) {
+    if (!isObject(checkpoint) || !validId(checkpoint.deviceId) ||
+        !Number.isSafeInteger(checkpoint.sequence) || checkpoint.sequence < 0 ||
+        (checkpoint.lastEventId !== null && !validId(checkpoint.lastEventId))) {
+      throw new TypeError('Invalid device checkpoint');
+    }
+    if ((checkpoint.sequence === 0) !== (checkpoint.lastEventId === null)) {
+      throw new TypeError('Checkpoint sequence 0 must have lastEventId=null; positive checkpoints require an event ID');
+    }
+    if (result.has(checkpoint.deviceId)) throw new TypeError('Duplicate device checkpoint');
+    result.set(checkpoint.deviceId, {
+      deviceId: checkpoint.deviceId,
+      sequence: checkpoint.sequence,
+      lastEventId: checkpoint.lastEventId
+    });
+  }
+  return result;
+}
+
 /**
- * Check per-device event ordering and immutable event-ID uniqueness.
- * Events from multiple devices may interleave; each device chain must remain
- * contiguous from sequence 1 in this first prototype.
+ * Validate a journal segment relative to trusted per-device checkpoints.
+ * A segment may start at any sequence only when its checkpoint anchors it.
+ * Without a checkpoint, the expected first event is sequence 1 / previous=null.
  */
-export function validateEventJournal(events) {
+export function validateEventJournal(events, checkpoints = []) {
   if (!Array.isArray(events)) throw new TypeError('Journal must be an array');
+  const checkpointMap = normalizeCheckpoints(checkpoints);
   const eventIds = new Map();
   const deviceEvents = new Map();
 
@@ -96,47 +115,87 @@ export function validateEventJournal(events) {
   }
 
   for (const [deviceId, list] of deviceEvents) {
+    const checkpoint = checkpointMap.get(deviceId) || {
+      sequence: 0,
+      lastEventId: null
+    };
     list.sort((a, b) => a.sequence - b.sequence);
-    for (let i = 0; i < list.length; i++) {
-      const expectedSequence = i + 1;
-      if (list[i].sequence !== expectedSequence) {
+    let expectedSequence = checkpoint.sequence + 1;
+    let expectedPrevious = checkpoint.lastEventId;
+
+    for (const event of list) {
+      // Events covered by a checkpoint are not replayed. They are accepted only
+      // as a whole prefix ending at the checkpoint boundary, never mixed into
+      // the post-checkpoint segment.
+      if (event.sequence <= checkpoint.sequence) {
+        throw new TypeError('Journal contains event at or before checkpoint for device ' + deviceId);
+      }
+      if (event.sequence !== expectedSequence) {
         throw new TypeError('Event sequence gap for device ' + deviceId);
       }
-      const expectedPrevious = i === 0 ? null : list[i - 1].eventId;
-      if (list[i].previousEventId !== expectedPrevious) {
+      if (event.previousEventId !== expectedPrevious) {
         throw new TypeError('Broken event chain for device ' + deviceId);
       }
+      expectedSequence += 1;
+      expectedPrevious = event.eventId;
     }
   }
   return true;
 }
 
-/**
- * Replay a journal over a snapshot. Repeated identical event delivery is
- * idempotent. A stale before-state is reported as a conflict; it is never
- * overwritten. Deletions are retained as tombstones in the returned state.
- */
-export function replaySyncEvents(snapshot, events) {
+function validateSnapshot(snapshot) {
   if (!isObject(snapshot) || !Array.isArray(snapshot.entities) ||
       !Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0) {
     throw new TypeError('Snapshot must contain revision and entities[]');
   }
+  const entityIds = new Set();
   for (const entity of snapshot.entities) {
     if (!isObject(entity) || !validId(entity.syncId)) {
       throw new TypeError('Snapshot entities require stable syncId values');
     }
+    if (entityIds.has(entity.syncId)) throw new TypeError('Snapshot contains duplicate entity syncId');
+    entityIds.add(entity.syncId);
   }
-  validateEventJournal(events);
+  const tombstones = snapshot.tombstones || [];
+  if (!Array.isArray(tombstones)) throw new TypeError('Snapshot tombstones must be an array');
+  const tombstoneIds = new Set();
+  for (const item of tombstones) {
+    if (!isObject(item) || !validId(item.syncId) || !validId(item.deletedByEventId) ||
+        !Number.isSafeInteger(item.commitRevision) || item.commitRevision < 0) {
+      throw new TypeError('Invalid snapshot tombstone');
+    }
+    if (tombstoneIds.has(item.syncId) || entityIds.has(item.syncId)) {
+      throw new TypeError('Duplicate or active entity tombstone');
+    }
+    tombstoneIds.add(item.syncId);
+  }
+  if (snapshot.appliedEventIds !== undefined &&
+      (!Array.isArray(snapshot.appliedEventIds) ||
+       snapshot.appliedEventIds.some(id => !validId(id)) ||
+       new Set(snapshot.appliedEventIds).size !== snapshot.appliedEventIds.length)) {
+    throw new TypeError('Invalid appliedEventIds');
+  }
+  return normalizeCheckpoints(snapshot.deviceCheckpoints || []);
+}
+
+/**
+ * Replay a post-checkpoint journal segment over a committed snapshot.
+ * Identical duplicate delivery is idempotent. Stale preconditions are conflicts.
+ */
+export function replaySyncEvents(snapshot, events) {
+  const checkpointMap = validateSnapshot(snapshot);
+  validateEventJournal(events, [...checkpointMap.values()]);
 
   const entities = new Map(snapshot.entities.map(entity => [entity.syncId, clone(entity)]));
   const appliedEventIds = new Set(snapshot.appliedEventIds || []);
   const conflicts = [];
   const tombstones = new Map((snapshot.tombstones || []).map(item => [item.syncId, clone(item)]));
-  const ordered = [...events].sort((a, b) =>
+  const ordered = [...new Map(events.map(event => [event.eventId, event])).values()].sort((a, b) =>
     a.baseRevision - b.baseRevision ||
     a.deviceId.localeCompare(b.deviceId) ||
     a.sequence - b.sequence
   );
+  const nextCheckpoints = new Map([...checkpointMap].map(([id, cp]) => [id, { ...cp }]));
 
   for (const event of ordered) {
     if (appliedEventIds.has(event.eventId)) continue;
@@ -146,6 +205,16 @@ export function replaySyncEvents(snapshot, events) {
     }
 
     const current = entities.has(event.entitySyncId) ? entities.get(event.entitySyncId) : null;
+    const existingTombstone = tombstones.get(event.entitySyncId);
+    if (existingTombstone && event.operation !== 'create') {
+      conflicts.push({
+        eventId: event.eventId,
+        reason: 'entity_tombstoned',
+        entitySyncId: event.entitySyncId,
+        tombstone: clone(existingTombstone)
+      });
+      continue;
+    }
     if (canonical(current) !== canonical(event.before)) {
       conflicts.push({
         eventId: event.eventId,
@@ -156,19 +225,33 @@ export function replaySyncEvents(snapshot, events) {
       });
       continue;
     }
+    if (event.operation === 'create' && existingTombstone) {
+      conflicts.push({ eventId: event.eventId, reason: 'resurrection_requires_new_sync_id', entitySyncId: event.entitySyncId });
+      continue;
+    }
 
     if (event.operation === 'delete') {
       entities.delete(event.entitySyncId);
       tombstones.set(event.entitySyncId, {
         syncId: event.entitySyncId,
         deletedByEventId: event.eventId,
-        baseRevision: event.baseRevision
+        commitRevision: snapshot.revision + 1
       });
     } else {
       entities.set(event.entitySyncId, clone(event.after));
       tombstones.delete(event.entitySyncId);
     }
     appliedEventIds.add(event.eventId);
+    const checkpoint = nextCheckpoints.get(event.deviceId) || {
+      deviceId: event.deviceId,
+      sequence: 0,
+      lastEventId: null
+    };
+    if (event.sequence > checkpoint.sequence) {
+      checkpoint.sequence = event.sequence;
+      checkpoint.lastEventId = event.eventId;
+      nextCheckpoints.set(event.deviceId, checkpoint);
+    }
   }
 
   return {
@@ -176,7 +259,8 @@ export function replaySyncEvents(snapshot, events) {
       revision: snapshot.revision,
       entities: [...entities.values()].sort((a, b) => a.syncId.localeCompare(b.syncId)),
       tombstones: [...tombstones.values()].sort((a, b) => a.syncId.localeCompare(b.syncId)),
-      appliedEventIds: [...appliedEventIds].sort()
+      appliedEventIds: [...appliedEventIds].sort(),
+      deviceCheckpoints: [...nextCheckpoints.values()].sort((a, b) => a.deviceId.localeCompare(b.deviceId))
     },
     conflicts
   };
