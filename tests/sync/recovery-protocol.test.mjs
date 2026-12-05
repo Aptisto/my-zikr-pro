@@ -318,3 +318,26 @@ test('duplicate local append cannot bypass snapshot verification for an existing
     /Applied pending event ID reused with different content/
   );
 });
+
+test('recovery rejects payloads that structured cloning or serialization could alter', () => {
+  assert.throws(
+    () => createRecoveryClient({
+      ...initialSnapshot(),
+      entities: [{ syncId: 'zikr-1', count: undefined }]
+    }),
+    /JSON-safe/
+  );
+  assert.throws(
+    () => appendPendingEvent(
+      createRecoveryClient(initialSnapshot()),
+      eventWith({ metadata: Number.POSITIVE_INFINITY })
+    ),
+    /JSON-safe/
+  );
+  const cyclic = event();
+  cyclic.metadata = cyclic;
+  assert.throws(
+    () => appendPendingEvent(createRecoveryClient(initialSnapshot()), cyclic),
+    /circular references/
+  );
+});
