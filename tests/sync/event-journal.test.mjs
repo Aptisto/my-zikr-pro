@@ -237,6 +237,20 @@ test('snapshot validation rejects duplicate device checkpoints', () => {
   }, []), /Duplicate device checkpoint/);
 });
 
+test('snapshot validation rejects null tombstones instead of treating them as empty', () => {
+  assert.throws(() => replaySyncEvents({
+    ...baseSnapshot,
+    tombstones: null
+  }, []), /tombstones must be an array/);
+});
+
+test('snapshot validation rejects null device checkpoints instead of treating them as empty', () => {
+  assert.throws(() => replaySyncEvents({
+    ...baseSnapshot,
+    deviceCheckpoints: null
+  }, []), /deviceCheckpoints must be an array/);
+});
+
 test('a tombstone blocks silent resurrection with the same syncId', () => {
   const tombstoned = {
     ...baseSnapshot,
