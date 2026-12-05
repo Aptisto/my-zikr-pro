@@ -3854,7 +3854,7 @@ let pendingAppRelease = null;
 let updateCheckInFlight = false;
 let updateModalInFlight = false;
 let verifiedWaitingWorker = null;
-<!-- =====================================================================
+/* =====================================================================
  🔒 PROTECTED CORE — UPDATE DELIVERY / CONSENT FLOW
  DO NOT EDIT these sections without explicit approval from the project owner.
  Protected functions/areas: workerRelease, installed-version tracking,
@@ -3868,7 +3868,7 @@ let verifiedWaitingWorker = null;
  by this flow. Keep APP_VERSION synchronized with sw.js and release.json.
  Past failure cases: active-worker queried instead of waiting worker; approval
  did not activate waiting worker; old cached clients had no update prompt.
- ===================================================================== -->
+ ===================================================================== */
 function workerRelease(worker){return new Promise(resolve=>{const channel=new MessageChannel();const timer=setTimeout(()=>{channel.port1.close();resolve(null)},3000);channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data?.version||null)};try{worker.postMessage({type:'MZP_GET_VERSION'},[channel.port2])}catch(_){clearTimeout(timer);channel.port1.close();resolve(null)}})}
 let appUpdateReloadApproved = false;
 let appUpdateReloadStarted = false;
