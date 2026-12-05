@@ -44,7 +44,8 @@ export function validateCounterEvent(event) {
     }
   } else if (event.type === 'reset') {
     if (!Number.isSafeInteger(event.value) || event.value < 0 ||
-        !validId(event.parentEpochId) || !validVector(event.causalContext)) {
+        !validId(event.parentEpochId) || event.parentEpochId === event.epochId ||
+        !validVector(event.causalContext)) {
       throw new TypeError('Reset requires a non-negative value, parent epoch and causal context');
     }
   } else {
@@ -166,9 +167,13 @@ export function reduceCounterEvents(base, events) {
   }
 
   for (const event of pending) {
-    if (event.type === 'increment' && event.epochId !== epochId) continue;
-    if (event.type === 'reset' && event.parentEpochId !== epochId) continue;
-    if (!conflicts.some(item => item.operationId === event.operationId)) {
+    const alreadyReported = conflicts.some(item =>
+      item.operationId === event.operationId ||
+      item.resetOperationId === event.operationId ||
+      (item.operationIds || []).includes(event.operationId) ||
+      (item.incrementOperationIds || []).includes(event.operationId)
+    );
+    if (!alreadyReported) {
       conflicts.push({
         reason: 'unresolved_counter_event',
         counterId: base.counterId,
