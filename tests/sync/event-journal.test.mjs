@@ -140,11 +140,45 @@ test('events based on a future snapshot revision are rejected as conflicts', () 
   assert.equal(result.snapshot.entities[0].target, 33);
 });
 
-test('already applied event IDs are not replayed after snapshot restoration', () => {
-  const restored = { ...baseSnapshot, appliedEventIds: ['device-A:event-1'] };
+function canonicalForTest(value) {
+  if (Array.isArray(value)) return '[' + value.map(canonicalForTest).join(',') + ']';
+  if (value && typeof value === 'object') {
+    return '{' + Object.keys(value).sort().map(key =>
+      JSON.stringify(key) + ':' + canonicalForTest(value[key])
+    ).join(',') + '}';
+  }
+  return JSON.stringify(value);
+}
+
+test('already applied event IDs are not replayed after snapshot restoration when digest matches', () => {
+  const restored = {
+    ...baseSnapshot,
+    appliedEventIds: ['device-A:event-1'],
+    appliedEventDigests: { 'device-A:event-1': canonicalForTest(event()) }
+  };
   const result = replaySyncEvents(restored, [event()]);
   assert.equal(result.conflicts.length, 0);
   assert.equal(result.snapshot.entities[0].target, 33);
+});
+
+test('already applied event without a retained digest is rejected as unverifiable', () => {
+  const restored = { ...baseSnapshot, appliedEventIds: ['device-A:event-1'] };
+  assert.throws(
+    () => replaySyncEvents(restored, [event()]),
+    /no retained digest/
+  );
+});
+
+test('already applied event ID with changed content is rejected', () => {
+  const restored = {
+    ...baseSnapshot,
+    appliedEventIds: ['device-A:event-1'],
+    appliedEventDigests: { 'device-A:event-1': canonicalForTest(event()) }
+  };
+  assert.throws(
+    () => replaySyncEvents(restored, [event({ after: { ...original, target: 99 } })]),
+    /reused with different content/
+  );
 });
 
 test('replay never mutates the supplied snapshot or event objects', () => {
