@@ -61,14 +61,17 @@ export function createRecoveryClient(snapshot, pendingEvents = []) {
 
 export function createRecoveryServer(snapshot) {
   validateSnapshot(snapshot);
-  const eventContentById = Object.fromEntries(snapshot.appliedEventIds.map(id => [
-    id,
-    snapshot.eventDigests?.[id] ?? null
-  ]));
+  const eventContentById = Object.create(null);
+  const suppliedDigests = isObject(snapshot.eventDigests) ? snapshot.eventDigests : {};
+  for (const id of snapshot.appliedEventIds) {
+    eventContentById[id] = Object.hasOwn(suppliedDigests, id)
+      ? suppliedDigests[id]
+      : null;
+  }
   return {
     snapshot: clone(snapshot),
     eventContentById,
-    eventSequenceByDevice: {}
+    eventSequenceByDevice: Object.create(null)
   };
 }
 
@@ -102,6 +105,10 @@ export function commitRecoveryBatch(server, events, expectedRevision = server.sn
     throw new Error('Stale server revision; fetch latest snapshot and retry');
   }
   const next = clone(server);
+  // Keep attacker-controlled IDs out of Object.prototype and distinguish
+  // absent keys from inherited names such as "constructor" and "toString".
+  next.eventContentById = Object.assign(Object.create(null), server.eventContentById);
+  next.eventSequenceByDevice = Object.assign(Object.create(null), server.eventSequenceByDevice);
   const seenInBatch = new Map();
   const newlyAccepted = [];
   for (const event of events) {
@@ -111,8 +118,9 @@ export function commitRecoveryBatch(server, events, expectedRevision = server.sn
       throw new TypeError('Batch reuses event ID with different content');
     }
     seenInBatch.set(event.eventId, encoded);
-    const existing = next.eventContentById[event.eventId];
-    if (existing !== undefined) {
+    const hasExisting = Object.hasOwn(next.eventContentById, event.eventId);
+    const existing = hasExisting ? next.eventContentById[event.eventId] : undefined;
+    if (hasExisting) {
       if (existing === null) {
         throw new TypeError('Compacted event has no retained digest; refusing unverifiable replay');
       }
@@ -122,8 +130,9 @@ export function commitRecoveryBatch(server, events, expectedRevision = server.sn
       continue;
     }
     const sequenceKey = event.deviceId + ':' + event.sequence;
-    const sequenceOwner = next.eventSequenceByDevice[sequenceKey];
-    if (sequenceOwner && sequenceOwner !== event.eventId) {
+    const hasSequenceOwner = Object.hasOwn(next.eventSequenceByDevice, sequenceKey);
+    const sequenceOwner = hasSequenceOwner ? next.eventSequenceByDevice[sequenceKey] : undefined;
+    if (hasSequenceOwner && sequenceOwner !== event.eventId) {
       throw new TypeError('Device sequence reused by another event');
     }
     next.eventContentById[event.eventId] = encoded;
