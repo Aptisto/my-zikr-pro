@@ -50,6 +50,12 @@ async function blockExternalRequests(context) {
   });
 }
 
+async function activateZikrPage(page) {
+  await page.locator('.bottomTabs [data-page="home"]').click();
+  await page.locator('#page-home.page.active').waitFor({ state: 'visible', timeout: 15000 });
+  await page.locator('#page-home .zikrCard').first().waitFor({ state: 'visible', timeout: 15000 });
+}
+
 async function openCleanProfile() {
   const context = await browser.newContext({ serviceWorkers: 'allow' });
   await blockExternalRequests(context);
@@ -61,11 +67,8 @@ async function openCleanProfile() {
     const loader = document.getElementById('startupLoader');
     return !loader || loader.classList.contains('is-hidden') || !loader.isConnected;
   }, { timeout: 20000 });
-  // The app intentionally opens on the Adhkar page. Zikr cards belong to
-  // the separate Home page, so activate that page before querying its cards.
-  await page.locator('.bottomTabs [data-page="home"]').click();
-  await page.locator('#page-home.page.active').waitFor({ state: 'visible', timeout: 15000 });
-  await page.locator('#page-home .zikrCard').first().waitFor({ state: 'visible', timeout: 15000 });
+  // The app intentionally opens on the Adhkar page; counters live on Home.
+  await activateZikrPage(page);
   return { context, page, pageErrors };
 }
 
@@ -115,6 +118,7 @@ try {
     const count = document.querySelector('.zikrCard .count');
     return count && count.textContent.trim() === '2';
   }, { timeout: 15000 });
+  await activateZikrPage(first.page);
   assert.equal((await readFirstCount(first.page)).trim(), '2', 'counter must survive offline restart');
 
   // Simulate a damaged primary storage record. Startup must recover the latest valid backup.
@@ -124,6 +128,7 @@ try {
     const count = document.querySelector('.zikrCard .count');
     return count && count.textContent.trim() === '1';
   }, { timeout: 15000 });
+  await activateZikrPage(first.page);
   assert.equal((await readFirstCount(first.page)).trim(), '1', 'corrupt primary record must recover from the previous valid snapshot');
 
   assert.deepEqual(first.pageErrors, [], 'first profile must not emit uncaught JavaScript errors');
