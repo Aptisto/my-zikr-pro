@@ -103,6 +103,14 @@ export function assessTombstonePruning(tombstone, registeredDevices, policy) {
   if (!Array.isArray(registeredDevices)) {
     throw new TypeError('Registered devices must be an array');
   }
+
+  const seen = new Set();
+  for (const device of registeredDevices) {
+    validateDevice(device);
+    if (seen.has(device.deviceId)) throw new TypeError('Duplicate registered device ID');
+    seen.add(device.deviceId);
+  }
+
   if (!policy || policy.explicitlyApproved !== true ||
       policy.revokedDevicesCannotWrite !== true ||
       policy.deviceIdsNeverReused !== true ||
@@ -110,11 +118,7 @@ export function assessTombstonePruning(tombstone, registeredDevices, policy) {
     return { allowed: false, reason: 'retention_policy_not_approved' };
   }
 
-  const seen = new Set();
   for (const device of registeredDevices) {
-    validateDevice(device);
-    if (seen.has(device.deviceId)) throw new TypeError('Duplicate registered device ID');
-    seen.add(device.deviceId);
     if (device.status === 'active' &&
         device.lastAcknowledgedRevision < tombstone.commitRevision) {
       return {
