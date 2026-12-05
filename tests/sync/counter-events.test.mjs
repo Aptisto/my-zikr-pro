@@ -137,6 +137,13 @@ test('invalid negative increment and reset values are rejected', () => {
   assert.throws(() => validateCounterEvent(reset({ value: -1 })), /non-negative value/);
 });
 
+test('counter reducer rejects safe-integer overflow instead of losing precision', () => {
+  assert.throws(() => reduceCounterEvents(
+    { ...base, value: Number.MAX_SAFE_INTEGER },
+    [increment()]
+  ), /maximum safe integer/);
+});
+
 test('counter reducer does not mutate base or events', () => {
   const events = [increment(), reset()];
   const beforeBase = structuredClone(base);
