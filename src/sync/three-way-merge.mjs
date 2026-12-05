@@ -170,6 +170,14 @@ export function mergeEntityArray(base = [], local = [], remote = [], path = 'ite
   return { merged, conflicts };
 }
 
+function collectionValue(db, key, expected, fallback) {
+  if (!Object.hasOwn(db, key)) return fallback;
+  const value = db[key];
+  const valid = expected === 'array' ? Array.isArray(value) : isPlainObject(value);
+  if (!valid) throw new TypeError('db.' + key + ' must be a ' + expected);
+  return value;
+}
+
 /**
  * Merge only the database payload. No timestamps, revision writes, storage
  * access, network calls, or production side effects occur here.
@@ -184,10 +192,18 @@ export function mergePersonalSnapshots(basePayload, localPayload, remotePayload)
   const collections = new Set(['items', 'tasks', 'adhkarCounts', 'history']);
   const stripCollections = db => Object.fromEntries(Object.entries(db).filter(([key]) => !collections.has(key)));
   const fields = mergeObject(stripCollections(base), stripCollections(local), stripCollections(remote), 'db');
-  const history = mergeScalarMap(base.history || {}, local.history || {}, remote.history || {}, 'db.history');
-  const items = mergeEntityArray(base.items || [], local.items || [], remote.items || [], 'db.items');
-  const tasks = mergeEntityArray(base.tasks || [], local.tasks || [], remote.tasks || [], 'db.tasks');
-  const adhkarCounts = mergeNestedScalarMap(base.adhkarCounts || {}, local.adhkarCounts || {}, remote.adhkarCounts || {}, 'db.adhkarCounts');
+  const history = mergeScalarMap(
+    collectionValue(base, 'history', 'object', {}), collectionValue(local, 'history', 'object', {}), collectionValue(remote, 'history', 'object', {}), 'db.history'
+  );
+  const items = mergeEntityArray(
+    collectionValue(base, 'items', 'array', []), collectionValue(local, 'items', 'array', []), collectionValue(remote, 'items', 'array', []), 'db.items'
+  );
+  const tasks = mergeEntityArray(
+    collectionValue(base, 'tasks', 'array', []), collectionValue(local, 'tasks', 'array', []), collectionValue(remote, 'tasks', 'array', []), 'db.tasks'
+  );
+  const adhkarCounts = mergeNestedScalarMap(
+    collectionValue(base, 'adhkarCounts', 'object', {}), collectionValue(local, 'adhkarCounts', 'object', {}), collectionValue(remote, 'adhkarCounts', 'object', {}), 'db.adhkarCounts'
+  );
   return {
     payload: {
       schemaVersion: 1,
