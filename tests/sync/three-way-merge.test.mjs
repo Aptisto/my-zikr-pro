@@ -72,6 +72,26 @@ test('snapshot merge keeps conflict list and does not mutate inputs', () => {
   assert.equal(JSON.stringify(base), before);
 });
 
+test('snapshot merge rejects explicit null collection containers', () => {
+  const valid = {
+    schemaVersion: 1,
+    db: { items: [], tasks: [], adhkarCounts: {}, history: {} }
+  };
+  for (const [field, invalid] of [
+    ['items', null],
+    ['tasks', null],
+    ['adhkarCounts', null],
+    ['history', null]
+  ]) {
+    const local = structuredClone(valid);
+    local.db[field] = invalid;
+    assert.throws(
+      () => mergePersonalSnapshots(valid, local, valid),
+      new RegExp('db\\\\.' + field)
+    );
+  }
+});
+
 test('simultaneous counter reset and increment conflict', () => {
   const result = mergeScalarMap({ day: 20 }, { day: 0 }, { day: 21 });
   assert.equal(result.conflicts.length, 1);
