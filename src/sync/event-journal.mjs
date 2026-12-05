@@ -248,7 +248,6 @@ export function replaySyncEvents(snapshot, events) {
   const nextCheckpoints = new Map([...checkpointMap].map(([id, cp]) => [id, { ...cp }]));
 
   for (const event of ordered) {
-    if (blockedDevices.has(event.deviceId)) continue;
     if (appliedEventIds.has(event.eventId)) {
       const retainedDigest = appliedEventDigests[event.eventId];
       if (typeof retainedDigest !== 'string') {
@@ -259,6 +258,7 @@ export function replaySyncEvents(snapshot, events) {
       }
       continue;
     }
+    if (blockedDevices.has(event.deviceId)) continue;
     if (event.baseRevision > snapshot.revision) {
       conflicts.push({ eventId: event.eventId, reason: 'future_base_revision', entitySyncId: event.entitySyncId });
       blockedDevices.add(event.deviceId);
