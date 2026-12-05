@@ -61,7 +61,11 @@ async function openCleanProfile() {
     const loader = document.getElementById('startupLoader');
     return !loader || loader.classList.contains('is-hidden') || !loader.isConnected;
   }, { timeout: 20000 });
-  await page.locator('.zikrCard').first().waitFor({ state: 'visible', timeout: 15000 });
+  // The app intentionally opens on the Adhkar page. Zikr cards belong to
+  // the separate Home page, so activate that page before querying its cards.
+  await page.locator('.bottomTabs [data-page="home"]').click();
+  await page.locator('#page-home.page.active').waitFor({ state: 'visible', timeout: 15000 });
+  await page.locator('#page-home .zikrCard').first().waitFor({ state: 'visible', timeout: 15000 });
   return { context, page, pageErrors };
 }
 
@@ -70,13 +74,13 @@ try {
   const first = await openCleanProfile();
   const second = await openCleanProfile();
 
-  const readFirstCount = page => page.locator('.zikrCard').first().locator('.count').innerText();
+  const readFirstCount = page => page.locator('#page-home .zikrCard:visible').first().locator('.count').innerText();
   assert.equal((await readFirstCount(first.page)).trim(), '0', 'fresh profile should start at zero');
   assert.equal((await readFirstCount(second.page)).trim(), '0', 'second profile must be independent');
 
   await first.page.locator('.zikrCard').first().locator('.zikrPlus').click();
   await first.page.waitForFunction(() => {
-    const count = document.querySelector('.zikrCard .count');
+    const count = document.querySelector('#page-home .zikrCard .count');
     return count && count.textContent.trim() === '1';
   });
   assert.equal((await readFirstCount(second.page)).trim(), '0', 'first profile changes must not leak into second profile');
