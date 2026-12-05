@@ -19,14 +19,13 @@
 
 This migration is staged in GitHub only. It has NOT been applied to production Supabase.
 
-## Required client rollout (not implemented yet)
+## Remaining client rollout work
 
 1. Persist the last cloud revision locally alongside the snapshot.
 2. On load, compare local base revision and cloud revision before applying or uploading.
 3. If the cloud revision advanced, preserve both copies and enter a conflict-resolution path; never upload the stale snapshot automatically.
 4. Merge only fields with well-defined semantics. Counters may use monotonic max only if reset semantics are represented separately. Tasks/history/settings need stable IDs and timestamps or explicit conflict choices.
-5. Keep an immutable pre-restore local snapshot before any cloud restore.
-6. Replace the settings-only backup with a versioned full-state backup and validate its schema/size before restore.
+5. Add a validated import/restore flow for downloaded full-state backups, with explicit confirmation and a pre-restore snapshot.
 
 ## Test matrix before production
 
@@ -50,8 +49,10 @@ The staged browser client now calls `save_my_data_sync_v2` and stores the last a
 
 - If the local copy is dirty and has a known base revision, it attempts a revision-checked save.
 - If the server revision changed, the client stores a local conflict snapshot and stops automatic uploads.
-- A download action is exposed in the cloud-sync status row so the user can export the preserved local snapshot.
-- The cloud copy is left untouched on conflict.
+- - Conflict UI provides downloads for both the preserved local snapshot and current cloud snapshot.
+- Cloud restore requires confirmation, saves a pre-restore local snapshot, and applies the selected cloud payload without merging local adhkar counters into it.
+- Ordinary cloud application retains the existing adhkar max-counter merge behavior.
+- A full local backup export is available from the data/storage settings panel. It includes the complete personal payload (`db` plus free tasbih count) and format/version metadata.
 - Legacy clients without a known base revision do not blindly upload over an existing cloud row; they enter the same conflict-preservation path.
 
-This deliberately favors preservation over automatic merging. A dedicated comparison/restore screen is still required before users can resolve a conflict inside the app. No production migration has been applied and no production data has been changed.
+Remaining: implement validated import of a downloaded full backup and test end-to-end on two devices. These changes are staged only. No production migration has been applied and no production data has been changed.
