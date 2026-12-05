@@ -70,6 +70,7 @@ export function legacyRecordFingerprint(record) {
 export function createLegacySyncManifest(records, allocateSyncId) {
   if (!Array.isArray(records)) throw new TypeError('Baseline records must be an array');
   if (typeof allocateSyncId !== 'function') throw new TypeError('allocateSyncId callback is required');
+  assertJsonData(records, 'Baseline records');
   const entries = records.map((record, index) => {
     if (!isRecord(record)) throw new TypeError('Baseline record at index ' + index + ' is invalid');
     assertJsonData(record, 'Baseline record at index ' + index);
