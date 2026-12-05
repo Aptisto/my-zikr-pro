@@ -2589,7 +2589,7 @@ function savePersonalCloudConflict(localPayload,cloudData,reason){
   status.parentElement?.appendChild(restoreButton);
  }
 }
-async function savePersonalCloudSnapshot(expectedRevision){
+async async function savePersonalCloudSnapshot(expectedRevision){
  const snapshot=JSON.stringify(buildPersonalCloudPayload());
  const {data,error}=await cloudClient.rpc('save_my_data_sync_v2',{p_payload:JSON.parse(snapshot),p_expected_revision:expectedRevision});
  if(error)throw error;
