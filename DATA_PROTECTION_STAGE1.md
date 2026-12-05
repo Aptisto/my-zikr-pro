@@ -58,3 +58,10 @@ The staged browser client now calls `save_my_data_sync_v2` and stores the last a
 Full backup import is now staged: it accepts only the versioned app backup format, enforces a 5 MB file limit, validates core structure and record types, blocks import while a sync conflict is unresolved, saves a pre-import snapshot, and clears the old base revision so the next sync must re-check the cloud revision. A stale cloud copy therefore enters conflict preservation rather than being overwritten blindly.
 
 Remaining: browser/device testing, including interruption during import, low local storage, offline import, and two-device revision conflicts. These changes are staged only. No production migration has been applied and no production data has been changed.
+
+
+## Additional static review
+
+A source review found that the staged CAS client save routine used `await` but was declared as a regular function. This would prevent the page script from parsing. The declaration is now `async function savePersonalCloudSnapshot(...)` (commit `363b572`). A follow-up scan found no other `await` usage in ordinary named function declarations; the remaining occurrence is inside an async IIFE.
+
+This is a static source check only. No browser runtime, real Supabase account, migration, or two-device test has been executed. Treat the branch as unverified until those tests pass.
