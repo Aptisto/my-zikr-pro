@@ -52,13 +52,15 @@ try {
   if (errors.length) throw new Error('Browser errors: ' + errors.slice(0, 10).join(' | '));
 
   await context.setOffline(true);
-  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
-  const offlineVersion = await page.evaluate(() => {
+  const offlinePage = await context.newPage();
+  await offlinePage.goto(base, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  const offlineVersion = await offlinePage.evaluate(() => {
     const match = document.documentElement.innerHTML.match(/const APP_VERSION='([^']+)'/);
     return match?.[1] || null;
   });
   if (offlineVersion !== expected) throw new Error('Offline shell did not serve expected version');
   await context.setOffline(false);
+  await offlinePage.close();
 
   console.log('PRODUCTION PWA SMOKE TEST PASSED');
   console.log(JSON.stringify({ url: base, version: actualVersion, serviceWorker: sw, offlineShell: offlineVersion }, null, 2));
