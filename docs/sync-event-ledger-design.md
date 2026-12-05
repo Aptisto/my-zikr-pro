@@ -247,3 +247,36 @@ merge. Regression tests cover both ordinary object fields and nested counter map
 
 These are audit findings and prototype safeguards only. No production tombstones,
 deletion policy, migration writes, or user-data transformations have been deployed.
+
+
+## Explicit deletion and restore semantics — isolated prototype
+
+The event journal now models deletion as a tombstone carrying the entity `syncId`,
+the immutable deleting `eventId`, and the proposed commit revision. Snapshot
+validation requires a positive tombstone commit revision that does not exceed the
+snapshot revision. A tombstone and an active entity with the same `syncId` cannot
+coexist in one snapshot.
+
+A stale device cannot revive a deleted entity by sending an ordinary update or
+create event with the same `syncId`. Updates against tombstones conflict. A create
+using a tombstoned ID is rejected as `resurrection_requires_new_sync_id`; ordinary
+recreation must use a new stable ID.
+
+An intentional restore is a distinct `restore` event. It requires
+`before=null`, a complete entity in `after`, and `restoreOfEventId` equal to the
+exact tombstone's `deletedByEventId`. A missing tombstone or mismatched deletion
+reference is a conflict. Only this explicit operation removes the tombstone.
+This is a deterministic state-machine rule, not an authorization system: a future
+server must independently authenticate the user/device and enforce whether that
+actor may restore the record.
+
+The prototype does not yet define tombstone garbage collection, registered-device
+expiry, account-level recovery, or a maximum offline interval. Therefore it
+intentionally retains tombstones indefinitely. A production system must either
+retain deletion evidence indefinitely or revoke/expire inactive device identities
+and reject their stale writes after a documented recovery flow. No age-based
+tombstone cleanup is safe without that policy.
+
+The current restore operation is still a pure replay rule. It does not expose a
+user-facing restore UI, persist restore approvals, or provide transactional server
+enforcement. It is not connected to production storage or the live sync RPC.
