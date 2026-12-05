@@ -1,0 +1,157 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  replaySyncEvents,
+  validateEventJournal,
+  validateSyncEvent
+} from '../../src/sync/event-journal.mjs';
+
+const original = { syncId: 'zikr-1', name: 'Morning', target: 33, counts: { day1: 4 } };
+const baseSnapshot = {
+  revision: 7,
+  entities: [original],
+  tombstones: [],
+  appliedEventIds: []
+};
+
+function event(overrides = {}) {
+  return {
+    schemaVersion: 1,
+    eventId: 'device-A:event-1',
+    deviceId: 'device-A',
+    sequence: 1,
+    previousEventId: null,
+    baseRevision: 7,
+    entitySyncId: 'zikr-1',
+    operation: 'update',
+    before: structuredClone(original),
+    after: { ...structuredClone(original), target: 50 },
+    ...overrides
+  };
+}
+
+test('validates a well-formed update event', () => {
+  assert.equal(validateSyncEvent(event()), true);
+});
+
+test('rejects event snapshots whose syncId differs from entitySyncId', () => {
+  assert.throws(() => validateSyncEvent(event({
+    after: { syncId: 'other-id', name: 'Bad', target: 1 }
+  })), /syncId/);
+});
+
+test('replays a valid event and records its event ID', () => {
+  const result = replaySyncEvents(baseSnapshot, [event()]);
+  assert.equal(result.conflicts.length, 0);
+  assert.equal(result.snapshot.entities[0].target, 50);
+  assert.deepEqual(result.snapshot.appliedEventIds, ['device-A:event-1']);
+});
+
+test('duplicate delivery of the same immutable event is idempotent', () => {
+  const e = event();
+  const result = replaySyncEvents(baseSnapshot, [e, structuredClone(e)]);
+  assert.equal(result.conflicts.length, 0);
+  assert.equal(result.snapshot.entities[0].target, 50);
+  assert.equal(result.snapshot.appliedEventIds.length, 1);
+});
+
+test('reusing an event ID with different content is rejected', () => {
+  assert.throws(() => validateEventJournal([
+    event(),
+    event({ after: { ...original, target: 60 } })
+  ]), /reused with different event content/);
+});
+
+test('rejects a missing sequence in a device event chain', () => {
+  assert.throws(() => validateEventJournal([
+    event({ sequence: 1 }),
+    event({ eventId: 'device-A:event-3', sequence: 3, previousEventId: 'device-A:event-1' })
+  ]), /sequence gap/);
+});
+
+test('rejects a broken previous-event link', () => {
+  assert.throws(() => validateEventJournal([
+    event({ sequence: 1 }),
+    event({
+      eventId: 'device-A:event-2',
+      sequence: 2,
+      previousEventId: 'not-the-previous-event',
+      before: { ...original, target: 50 },
+      after: { ...original, target: 70 }
+    })
+  ]), /Broken event chain/);
+});
+
+test('stale before-state is surfaced without overwriting current data', () => {
+  const result = replaySyncEvents(baseSnapshot, [event({
+    before: { ...original, target: 20 },
+    after: { ...original, target: 50 }
+  })]);
+  assert.equal(result.conflicts[0].reason, 'stale_before_state');
+  assert.equal(result.snapshot.entities[0].target, 33);
+  assert.equal(result.snapshot.appliedEventIds.length, 0);
+});
+
+test('delete event creates a tombstone instead of erasing deletion history', () => {
+  const deletion = event({
+    operation: 'delete',
+    after: null
+  });
+  const result = replaySyncEvents(baseSnapshot, [deletion]);
+  assert.equal(result.snapshot.entities.length, 0);
+  assert.equal(result.snapshot.tombstones[0].syncId, 'zikr-1');
+  assert.equal(result.snapshot.tombstones[0].deletedByEventId, deletion.eventId);
+});
+
+test('create event adds a new stable entity', () => {
+  const creation = event({
+    eventId: 'device-A:create-1',
+    entitySyncId: 'zikr-new',
+    operation: 'create',
+    before: null,
+    after: { syncId: 'zikr-new', name: 'New zikr', target: 10 }
+  });
+  const result = replaySyncEvents({ ...baseSnapshot, entities: [] }, [creation]);
+  assert.equal(result.conflicts.length, 0);
+  assert.equal(result.snapshot.entities[0].syncId, 'zikr-new');
+});
+
+test('two devices editing the same entity from one base do not silently overwrite', () => {
+  const local = event({
+    eventId: 'device-A:event-1',
+    deviceId: 'device-A',
+    after: { ...original, target: 50 }
+  });
+  const remote = event({
+    eventId: 'device-B:event-1',
+    deviceId: 'device-B',
+    after: { ...original, target: 70 }
+  });
+  const result = replaySyncEvents(baseSnapshot, [local, remote]);
+  assert.equal(result.conflicts.length, 1);
+  assert.equal(result.conflicts[0].reason, 'stale_before_state');
+  assert.ok([50, 70].includes(result.snapshot.entities[0].target));
+});
+
+test('events based on a future snapshot revision are rejected as conflicts', () => {
+  const result = replaySyncEvents(baseSnapshot, [event({ baseRevision: 8 })]);
+  assert.equal(result.conflicts[0].reason, 'future_base_revision');
+  assert.equal(result.snapshot.entities[0].target, 33);
+});
+
+test('already applied event IDs are not replayed after snapshot restoration', () => {
+  const restored = { ...baseSnapshot, appliedEventIds: ['device-A:event-1'] };
+  const result = replaySyncEvents(restored, [event()]);
+  assert.equal(result.conflicts.length, 0);
+  assert.equal(result.snapshot.entities[0].target, 33);
+});
+
+test('replay never mutates the supplied snapshot or event objects', () => {
+  const snapshot = structuredClone(baseSnapshot);
+  const e = event();
+  const beforeSnapshot = JSON.stringify(snapshot);
+  const beforeEvent = JSON.stringify(e);
+  replaySyncEvents(snapshot, [e]);
+  assert.equal(JSON.stringify(snapshot), beforeSnapshot);
+  assert.equal(JSON.stringify(e), beforeEvent);
+});
