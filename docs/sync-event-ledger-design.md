@@ -141,9 +141,11 @@ per-device sequence uniqueness persisted across server-model reconstruction, and
 refusal to replay a compacted event whose content digest is unavailable. Accepted
 canonical event digests and device/sequence ownership are copied into the proposed
 snapshot so a reconstructed server model can validate retries and reject sequence
-reuse. A snapshot that compacts events must retain trusted canonical event digests
-(or an equally strong verifiable checkpoint mechanism) if it expects the server to
-validate old event-ID retries.
+reuse. The local client model also verifies the retained event content before
+ignoring an already-applied pending ID during append, replay filtering, or cleanup;
+an ID match alone never authorizes silent discard. A snapshot that compacts events
+must retain trusted canonical event digests (or an equally strong verifiable
+checkpoint mechanism) if it expects the server to validate old event-ID retries.
 
 The model deliberately represents server and client states as immutable values. It
 does not provide real transaction isolation, browser storage atomicity, durable writes,
