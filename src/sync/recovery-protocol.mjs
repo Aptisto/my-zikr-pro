@@ -28,9 +28,35 @@ function requireId(value, label) {
 function validateSnapshot(snapshot) {
   if (!isObject(snapshot) || !Number.isSafeInteger(snapshot.revision) ||
       snapshot.revision < 0 || !Array.isArray(snapshot.appliedEventIds) ||
-      snapshot.appliedEventIds.some(id => typeof id !== 'string' || !id) ||
+      snapshot.appliedEventIds.some(id => typeof id !== 'string' || !id.trim()) ||
       new Set(snapshot.appliedEventIds).size !== snapshot.appliedEventIds.length) {
     throw new TypeError('Invalid recovery snapshot');
+  }
+  const appliedIds = new Set(snapshot.appliedEventIds);
+  if (snapshot.eventDigests !== undefined) {
+    if (!isObject(snapshot.eventDigests)) throw new TypeError('Invalid recovery event digests');
+    for (const [eventId, digest] of Object.entries(snapshot.eventDigests)) {
+      if (!appliedIds.has(eventId) || typeof digest !== 'string' || !digest) {
+        throw new TypeError('Invalid recovery event digest entry');
+      }
+    }
+  }
+  const owners = snapshot.deviceSequenceOwners === undefined ? [] : snapshot.deviceSequenceOwners;
+  if (!Array.isArray(owners)) throw new TypeError('Invalid device sequence owners');
+  const sequenceKeys = new Set();
+  const ownedEventIds = new Set();
+  for (const owner of owners) {
+    if (!isObject(owner) || typeof owner.deviceId !== 'string' || !owner.deviceId.trim() ||
+        !Number.isSafeInteger(owner.sequence) || owner.sequence < 1 ||
+        typeof owner.eventId !== 'string' || !appliedIds.has(owner.eventId)) {
+      throw new TypeError('Invalid device sequence owner');
+    }
+    const key = JSON.stringify([owner.deviceId, owner.sequence]);
+    if (sequenceKeys.has(key) || ownedEventIds.has(owner.eventId)) {
+      throw new TypeError('Duplicate device sequence owner');
+    }
+    sequenceKeys.add(key);
+    ownedEventIds.add(owner.eventId);
   }
 }
 
@@ -68,10 +94,14 @@ export function createRecoveryServer(snapshot) {
       ? suppliedDigests[id]
       : null;
   }
+  const eventSequenceByDevice = Object.create(null);
+  for (const owner of snapshot.deviceSequenceOwners || []) {
+    eventSequenceByDevice[JSON.stringify([owner.deviceId, owner.sequence])] = owner.eventId;
+  }
   return {
     snapshot: clone(snapshot),
     eventContentById,
-    eventSequenceByDevice: Object.create(null)
+    eventSequenceByDevice
   };
 }
 
@@ -129,7 +159,7 @@ export function commitRecoveryBatch(server, events, expectedRevision = server.sn
       }
       continue;
     }
-    const sequenceKey = event.deviceId + ':' + event.sequence;
+    const sequenceKey = JSON.stringify([event.deviceId, event.sequence]);
     const hasSequenceOwner = Object.hasOwn(next.eventSequenceByDevice, sequenceKey);
     const sequenceOwner = hasSequenceOwner ? next.eventSequenceByDevice[sequenceKey] : undefined;
     if (hasSequenceOwner && sequenceOwner !== event.eventId) {
@@ -137,6 +167,19 @@ export function commitRecoveryBatch(server, events, expectedRevision = server.sn
     }
     next.eventContentById[event.eventId] = encoded;
     next.eventSequenceByDevice[sequenceKey] = event.eventId;
+    next.snapshot.eventDigests = Object.assign(
+      Object.create(null),
+      next.snapshot.eventDigests || {}
+    );
+    next.snapshot.eventDigests[event.eventId] = encoded;
+    next.snapshot.deviceSequenceOwners = [
+      ...(next.snapshot.deviceSequenceOwners || []),
+      {
+        deviceId: event.deviceId,
+        sequence: event.sequence,
+        eventId: event.eventId
+      }
+    ];
     newlyAccepted.push(event.eventId);
   }
   if (newlyAccepted.length) {
