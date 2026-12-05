@@ -10,6 +10,36 @@ function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+function assertJsonData(value, label, ancestors = new Set()) {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') return;
+  if (typeof value === 'number' && Number.isFinite(value)) return;
+  if (typeof value !== 'object') {
+    throw new TypeError(label + ' must contain only JSON-safe values');
+  }
+  if (ancestors.has(value)) throw new TypeError(label + ' must not contain circular references');
+  const array = Array.isArray(value);
+  const prototype = Object.getPrototypeOf(value);
+  if (array ? prototype !== Array.prototype : (prototype !== Object.prototype && prototype !== null)) {
+    throw new TypeError(label + ' must contain only plain objects and arrays');
+  }
+  if (Reflect.ownKeys(value).some(key => typeof key === 'symbol')) {
+    throw new TypeError(label + ' must not contain symbol keys');
+  }
+  const keys = Object.keys(value);
+  if (array && keys.length !== value.length) {
+    throw new TypeError(label + ' must not contain sparse arrays or extra array properties');
+  }
+  for (const key of array ? keys : Reflect.ownKeys(value)) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+      throw new TypeError(label + ' must not contain accessors or non-enumerable properties');
+    }
+    ancestors.add(value);
+    assertJsonData(descriptor.value, label, ancestors);
+    ancestors.delete(value);
+  }
+}
+
 function canonical(value) {
   if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
   if (isObject(value)) {
@@ -32,6 +62,7 @@ const OPERATIONS = new Set(['create', 'update', 'delete']);
 
 export function validateSyncEvent(event) {
   if (!isObject(event)) throw new TypeError('Event must be an object');
+  assertJsonData(event, 'Event');
   if (event.schemaVersion !== 1) throw new TypeError('Unsupported event schemaVersion');
   if (!validId(event.eventId) || !validId(event.deviceId) || !validId(event.entitySyncId)) {
     throw new TypeError('eventId, deviceId and entitySyncId must be non-empty strings');
@@ -144,7 +175,9 @@ export function validateEventJournal(events, checkpoints = []) {
 }
 
 function validateSnapshot(snapshot) {
-  if (!isObject(snapshot) || !Array.isArray(snapshot.entities) ||
+  if (!isObject(snapshot)) throw new TypeError('Snapshot must be an object');
+  assertJsonData(snapshot, 'Snapshot');
+  if (!Array.isArray(snapshot.entities) ||
       !Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0) {
     throw new TypeError('Snapshot must contain revision and entities[]');
   }
