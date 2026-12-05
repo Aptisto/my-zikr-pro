@@ -96,3 +96,32 @@ test('planner does not mutate device records or the manifest', () => {
   assert.equal(JSON.stringify(device), beforeDevice);
   assert.equal(JSON.stringify(manifest), beforeManifest);
 });
+
+
+test('interrupted migration can be retried without changing source data', () => {
+  const source = structuredClone(baseline);
+  const original = JSON.stringify(source);
+  const manifest = manifestFor();
+
+  // Simulate a process interruption after planning but before the caller commits.
+  const interruptedPlan = planLegacySyncIdMigration(source, manifest);
+  assert.equal(interruptedPlan.canApply, true);
+  assert.equal(JSON.stringify(source), original);
+
+  // A retry from the unchanged source produces the same deterministic proposal.
+  const retryPlan = planLegacySyncIdMigration(source, manifest);
+  assert.deepEqual(retryPlan, interruptedPlan);
+  assert.equal(JSON.stringify(source), original);
+});
+
+test('a committed migration snapshot remains stable when retried after restart', () => {
+  const manifest = manifestFor();
+  const firstPlan = planLegacySyncIdMigration(baseline, manifest);
+  assert.equal(firstPlan.canApply, true);
+
+  // Simulate durable commit by reloading the exact committed snapshot.
+  const restoredAfterRestart = structuredClone(firstPlan.migrated);
+  const retryPlan = planLegacySyncIdMigration(restoredAfterRestart, manifest);
+  assert.equal(retryPlan.canApply, true);
+  assert.deepEqual(retryPlan.migrated, firstPlan.migrated);
+});
