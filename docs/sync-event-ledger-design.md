@@ -1,0 +1,142 @@
+# Sync event ledger and snapshot checkpoint design
+
+Status: design only. This document does not authorize production integration.
+
+## Goals and non-goals
+
+The event journal is intended to preserve user-authored changes across offline devices,
+retries, and interrupted synchronization. A replayable event log alone is not enough:
+it needs a trusted base snapshot, a defined checkpoint boundary, stable entity IDs,
+and explicit conflict handling.
+
+This design is not a CRDT and does not promise automatic resolution of concurrent
+edits. It must never guess which user's data is correct.
+
+## Proposed snapshot envelope
+
+A persisted snapshot should be an immutable envelope with these logical fields:
+
+- `schemaVersion`: format version, independent of the app release version.
+- `snapshotId`: globally unique ID allocated by the trusted writer.
+- `revision`: monotonically increasing server revision.
+- `parentRevision`: revision from which this snapshot was committed.
+- `createdByDeviceId`: authenticated device identity, not a user-editable label.
+- `deviceCheckpoints`: for each device, the highest contiguous accepted sequence and
+  its corresponding last event ID.
+- `entities`: canonical records keyed by stable `syncId`.
+- `tombstones`: deletion markers, including entity ID, deleting event ID and commit
+  revision. A tombstone is retained until every registered device has acknowledged a
+  checkpoint at or beyond its deletion revision, or an explicit account-recovery
+  policy handles inactive devices.
+- `integrity`: algorithm identifier and digest over a canonical serialization.
+
+The digest is an integrity check, not authentication. The server must authenticate
+the writer and enforce ownership; clients must not be trusted to advance another
+device's checkpoint or revision. The canonicalization and digest implementation
+must be specified and tested before persistence is implemented.
+
+A snapshot is accepted only if its schema, revision lineage, unique entity IDs,
+unique tombstones, checkpoint uniqueness, and integrity metadata validate. A client
+must reject a snapshot with a revision lower than the last accepted revision unless
+the user enters an explicit recovery flow. Revision gaps are not automatically errors:
+the server may return the newest complete snapshot, but its parent lineage must remain
+verifiable.
+
+## Event envelope and ordering
+
+Each immutable event needs:
+
+- `schemaVersion`, `eventId`, authenticated `deviceId`, per-device `sequence`;
+- `previousEventId` linking to the preceding event from that device;
+- `baseRevision` and the snapshot ID the event was authored against;
+- `entitySyncId`, operation type, and complete before/after state or a typed operation;
+- a stable operation payload whose meaning does not depend on wall-clock timestamps.
+
+The server enforces unique (deviceId, sequence) and eventId. Re-delivery of the same
+event is idempotent; reuse of an ID or sequence with different content is rejected.
+Wall-clock timestamps may aid diagnostics only. They must not decide conflict winners.
+
+A device chain is contiguous from its registered checkpoint + 1, not necessarily from
+sequence 1 forever. The checkpoint's lastEventId anchors the first retained event.
+Compaction may remove an event prefix only after a snapshot atomically commits the
+resulting state and checkpoint. The snapshot and checkpoint update must be one server
+transaction. The client must never delete its local pending events before receiving
+and validating that committed snapshot.
+
+## Replay and conflict rules
+
+1. Validate the snapshot envelope and all event envelopes before replay.
+2. Ignore an event only when its immutable eventId is already included in the trusted
+   snapshot's applied-event set or is covered by that device's accepted checkpoint.
+3. Reject gaps, broken previous-event links, duplicate IDs with changed content, and
+   events whose base snapshot is unknown or from a future revision.
+4. Apply an event only when its declared precondition matches the current canonical
+   entity state. Otherwise persist a conflict candidate; do not overwrite the entity.
+5. Keep deletes as tombstones. A later update cannot silently resurrect a tombstoned
+   entity; recreation must use a new syncId or an explicit restore operation.
+6. A conflict blocks automatic commit for the affected entity. The local and remote
+   candidates must remain recoverable until an explicit resolution is committed.
+7. A committed snapshot advances revision and per-device checkpoints atomically.
+
+The current pure journal prototype is stricter and simpler: it validates complete
+chains from sequence 1 and uses full before/after entity snapshots. It is not yet a
+checkpoint-aware implementation of this design.
+
+## Counter semantics — separate from entity CRUD
+
+Counters must not be represented as ordinary absolute entity edits if concurrent
+increment and reset behavior is expected.
+
+- An increment is a uniquely identified operation scoped to a counter and counter
+  epoch. Duplicate delivery of the same operation ID counts once.
+- A reset/set starts a new epoch and records the causal context (the per-device
+  checkpoints or vector context observed by the resetting device).
+- Increments causally after the reset belong to the new epoch.
+- An increment concurrent with a reset is ambiguous under the product's current
+  semantics. It must be surfaced for resolution or handled by a specifically approved
+  product rule; it must not be silently added to the new value or discarded.
+- Built-in adhkar counts, custom zikr counts, task completion, and derived daily
+  history are distinct domains. Their event semantics must be specified separately.
+- Daily history that is derivable from canonical counter events must be recomputed
+  from those events; it must not also be independently merged as another source of
+  truth.
+
+No counter event format is production-approved. The current scalar-map merge remains
+conservative and treats conflicting absolute values as conflicts.
+
+## Crash and retry boundaries
+
+The eventual client storage adapter must prove these boundaries with fault injection:
+
+- crash before local event append: no event is acknowledged as durable;
+- crash after append but before upload: event is retried with the same ID and sequence;
+- server commit succeeds but response is lost: retry is idempotent and fetches the
+  already committed revision;
+- snapshot download is interrupted: old snapshot and pending events remain usable;
+- new snapshot is validated but local atomic replacement fails: old state remains
+  recoverable and the new snapshot can be retried;
+- local snapshot replacement succeeds but cleanup fails: replay/cleanup is idempotent;
+- restore from backup preserves pending events and checkpoint lineage.
+
+These are requirements for a future storage adapter, not guarantees provided by the
+current pure tests. Browser storage atomicity must be tested in a real browser with
+quota and interruption scenarios. Server atomicity must be covered by database
+transaction tests.
+
+## Rollout gates
+
+Before production integration:
+
+1. Approve stable device identity and registration/revocation policy.
+2. Finalize entity identity migration for legacy records; unresolved records stay
+   quarantined and are never guessed.
+3. Define counter epochs and product behavior for concurrent increment/reset.
+4. Implement checkpoint-aware validation/replay and canonical digest tests.
+5. Implement transactional server snapshot/checkpoint commits and RLS/RPC tests.
+6. Implement a client storage adapter with fault-injection tests and backup recovery.
+7. Run two real browser profiles against a staging backend, including offline,
+   simultaneous edits, retries, deletion, reset, account sign-out and restore.
+8. Review privacy, retention, device revocation, and inactive-device tombstone policy.
+9. Obtain explicit approval before any production wiring or release.
+
+Until all gates pass, the event journal remains an isolated experiment.
