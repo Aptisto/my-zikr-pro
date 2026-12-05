@@ -92,7 +92,7 @@ try {
   });
   assert.equal((await readFirstCount(second.page)).trim(), '0', 'first profile changes must not leak into second profile');
 
-  // Persist a second change so the rotating recovery snapshot contains count=1.
+  // Persist a second change so the rotating recovery snapshot contains the latest count=2.
   await first.page.locator('#page-home .zikrCard:visible').first().locator('.zikrPlus').click();
   await first.page.waitForFunction(() => {
     const count = document.querySelector('#page-home .zikrCard .count');
@@ -143,7 +143,7 @@ try {
     origin,
     isolatedProfiles: true,
     offlineRestartCounter: 2,
-    corruptPrimaryRecoveredCounter: 1,
+    corruptPrimaryRecoveredCounter: 2,
     externalNetworkBlocked: true,
     productionAndSupabaseTouched: false
   }, null, 2));
