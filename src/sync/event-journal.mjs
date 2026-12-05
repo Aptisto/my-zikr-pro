@@ -201,7 +201,7 @@ export function replaySyncEvents(snapshot, events) {
 
   const entities = new Map(snapshot.entities.map(entity => [entity.syncId, clone(entity)]));
   const appliedEventIds = new Set(snapshot.appliedEventIds || []);
-  const appliedEventDigests = { ...(snapshot.appliedEventDigests || {}) };
+  const appliedEventDigests = Object.assign(Object.create(null), snapshot.appliedEventDigests || {});
   const initialAppliedEventIds = new Set(appliedEventIds);
   const conflicts = [];
   const tombstones = new Map((snapshot.tombstones || []).map(item => [item.syncId, clone(item)]));
