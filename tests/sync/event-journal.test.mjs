@@ -340,3 +340,31 @@ test('snapshot validation rejects values that JSON cloning would silently alter'
     entities: [{ ...original, optional: undefined }]
   }, []), /JSON-safe/);
 });
+
+test('validates already-applied event digests even after an earlier device conflict', () => {
+  const first = event({
+    eventId: 'device-A:event-1',
+    sequence: 1,
+    before: { ...original, target: 12 },
+    after: { ...original, target: 50 }
+  });
+  const second = event({
+    eventId: 'device-A:event-2',
+    sequence: 2,
+    previousEventId: 'device-A:event-1',
+    before: { ...original, target: 50 },
+    after: { ...original, target: 70 }
+  });
+  const restored = {
+    ...baseSnapshot,
+    appliedEventIds: [second.eventId],
+    appliedEventDigests: { [second.eventId]: canonicalForTest(second) }
+  };
+  assert.throws(
+    () => replaySyncEvents(restored, [
+      first,
+      { ...second, after: { ...original, target: 99 } }
+    ]),
+    /Applied event ID reused with different content/
+  );
+});
