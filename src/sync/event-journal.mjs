@@ -175,6 +175,18 @@ function validateSnapshot(snapshot) {
        new Set(snapshot.appliedEventIds).size !== snapshot.appliedEventIds.length)) {
     throw new TypeError('Invalid appliedEventIds');
   }
+  if (snapshot.appliedEventDigests !== undefined) {
+    if (!isObject(snapshot.appliedEventDigests)) {
+      throw new TypeError('Invalid appliedEventDigests');
+    }
+    const appliedIds = new Set(snapshot.appliedEventIds || []);
+    for (const [eventId, digest] of Object.entries(snapshot.appliedEventDigests)) {
+      if (!validId(eventId) || !appliedIds.has(eventId) ||
+          typeof digest !== 'string' || digest.length === 0) {
+        throw new TypeError('Invalid applied event digest');
+      }
+    }
+  }
   const checkpoints = snapshot.deviceCheckpoints === undefined ? [] : snapshot.deviceCheckpoints;
   return normalizeCheckpoints(checkpoints);
 }
@@ -189,6 +201,7 @@ export function replaySyncEvents(snapshot, events) {
 
   const entities = new Map(snapshot.entities.map(entity => [entity.syncId, clone(entity)]));
   const appliedEventIds = new Set(snapshot.appliedEventIds || []);
+  const appliedEventDigests = { ...(snapshot.appliedEventDigests || {}) };
   const initialAppliedEventIds = new Set(appliedEventIds);
   const conflicts = [];
   const tombstones = new Map((snapshot.tombstones || []).map(item => [item.syncId, clone(item)]));
@@ -200,7 +213,17 @@ export function replaySyncEvents(snapshot, events) {
   const nextCheckpoints = new Map([...checkpointMap].map(([id, cp]) => [id, { ...cp }]));
 
   for (const event of ordered) {
-    if (blockedDevices.has(event.deviceId) || appliedEventIds.has(event.eventId)) continue;
+    if (blockedDevices.has(event.deviceId)) continue;
+    if (appliedEventIds.has(event.eventId)) {
+      const retainedDigest = appliedEventDigests[event.eventId];
+      if (typeof retainedDigest !== 'string') {
+        throw new TypeError('Applied event has no retained digest; refusing unverifiable replay: ' + event.eventId);
+      }
+      if (retainedDigest !== canonical(event)) {
+        throw new TypeError('Applied event ID reused with different content: ' + event.eventId);
+      }
+      continue;
+    }
     if (event.baseRevision > snapshot.revision) {
       conflicts.push({ eventId: event.eventId, reason: 'future_base_revision', entitySyncId: event.entitySyncId });
       blockedDevices.add(event.deviceId);
@@ -248,6 +271,7 @@ export function replaySyncEvents(snapshot, events) {
       tombstones.delete(event.entitySyncId);
     }
     appliedEventIds.add(event.eventId);
+    appliedEventDigests[event.eventId] = canonical(event);
   }
 
   // Advance only through a contiguous prefix of successfully applied events.
@@ -283,6 +307,7 @@ export function replaySyncEvents(snapshot, events) {
       entities: [...entities.values()].sort((a, b) => a.syncId.localeCompare(b.syncId)),
       tombstones: [...tombstones.values()].sort((a, b) => a.syncId.localeCompare(b.syncId)),
       appliedEventIds: [...appliedEventIds].sort(),
+      appliedEventDigests,
       deviceCheckpoints: [...nextCheckpoints.values()].sort((a, b) => a.deviceId.localeCompare(b.deviceId))
     },
     conflicts
