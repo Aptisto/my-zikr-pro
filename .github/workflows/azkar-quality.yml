@@ -71,6 +71,23 @@ jobs:
               core.info('Explicit update-protocol approval label found.');
             }
 
+  browser-local-recovery:
+    name: Test isolated browser storage and offline recovery
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test dependency
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test two isolated profiles, offline restart and backup recovery
+        run: node .github/scripts/browser-local-recovery-test.mjs
+
   production-pwa-smoke:
     name: Test published PWA in Chromium
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
