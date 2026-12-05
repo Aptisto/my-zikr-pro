@@ -61,9 +61,14 @@ export function createRecoveryClient(snapshot, pendingEvents = []) {
 
 export function createRecoveryServer(snapshot) {
   validateSnapshot(snapshot);
+  const eventContentById = Object.fromEntries(snapshot.appliedEventIds.map(id => [
+    id,
+    snapshot.eventDigests?.[id] ?? null
+  ]));
   return {
     snapshot: clone(snapshot),
-    eventContentById: Object.fromEntries(snapshot.appliedEventIds.map(id => [id, null]))
+    eventContentById,
+    eventSequenceByDevice: {}
   };
 }
 
@@ -83,11 +88,19 @@ export function appendPendingEvent(client, event) {
 }
 
 /**
- * Atomic server-side batch model. A new accepted batch advances revision once.
- * Same event ID + same content is idempotent; changed content is rejected.
+ * Atomic server-side batch model with optimistic revision checking.
+ * A new accepted batch advances revision once. Same event ID + same content
+ * is idempotent; changed content or reused device sequence is rejected.
+ * Compacted IDs without retained digests cannot be safely replay-verified.
  */
-export function commitRecoveryBatch(server, events) {
+export function commitRecoveryBatch(server, events, expectedRevision = server.snapshot.revision) {
   if (!Array.isArray(events)) throw new TypeError('Events must be an array');
+  if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0) {
+    throw new TypeError('Invalid expected server revision');
+  }
+  if (expectedRevision !== server.snapshot.revision) {
+    throw new Error('Stale server revision; fetch latest snapshot and retry');
+  }
   const next = clone(server);
   const seenInBatch = new Map();
   const newlyAccepted = [];
@@ -100,12 +113,21 @@ export function commitRecoveryBatch(server, events) {
     seenInBatch.set(event.eventId, encoded);
     const existing = next.eventContentById[event.eventId];
     if (existing !== undefined) {
-      if (existing !== null && existing !== encoded) {
+      if (existing === null) {
+        throw new TypeError('Compacted event has no retained digest; refusing unverifiable replay');
+      }
+      if (existing !== encoded) {
         throw new TypeError('Server event ID reused with different content');
       }
       continue;
     }
+    const sequenceKey = event.deviceId + ':' + event.sequence;
+    const sequenceOwner = next.eventSequenceByDevice[sequenceKey];
+    if (sequenceOwner && sequenceOwner !== event.eventId) {
+      throw new TypeError('Device sequence reused by another event');
+    }
     next.eventContentById[event.eventId] = encoded;
+    next.eventSequenceByDevice[sequenceKey] = event.eventId;
     newlyAccepted.push(event.eventId);
   }
   if (newlyAccepted.length) {
