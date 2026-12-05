@@ -150,3 +150,71 @@ test('duplicate local append is idempotent and changed content is rejected', () 
 function eventWith(overrides) {
   return { ...event(), ...overrides };
 }
+
+
+test('stale concurrent writer must refetch before retrying', () => {
+  const baseServer = createRecoveryServer(initialSnapshot());
+  const writerA = commitRecoveryBatch(baseServer, [event()], 4);
+  const writerB = eventWith({
+    eventId: 'device-B-event-1',
+    deviceId: 'device-B',
+    sequence: 1
+  });
+  assert.throws(
+    () => commitRecoveryBatch(writerA.server, [writerB], 4),
+    /Stale server revision/
+  );
+  const retry = commitRecoveryBatch(writerA.server, [writerB], 5);
+  assert.equal(retry.server.snapshot.revision, 6);
+  assert.deepEqual(
+    retry.server.snapshot.appliedEventIds.slice(-2).sort(),
+    [event().eventId, writerB.eventId].sort()
+  );
+});
+
+test('device sequence cannot be reused by a different event', () => {
+  const first = commitRecoveryBatch(createRecoveryServer(initialSnapshot()), [event()]);
+  assert.throws(() => commitRecoveryBatch(first.server, [
+    eventWith({ eventId: 'different-event-id', amount: 2 })
+  ]), /Device sequence reused/);
+});
+
+test('compacted event without a retained digest is not replayed unverifiably', () => {
+  const compactedSnapshot = {
+    revision: 9,
+    appliedEventIds: ['old-event-id']
+  };
+  const server = createRecoveryServer(compactedSnapshot);
+  assert.throws(() => commitRecoveryBatch(server, [{
+    eventId: 'old-event-id',
+    deviceId: 'device-A',
+    sequence: 1,
+    operation: 'increment',
+    amount: 999
+  }]), /no retained digest/);
+});
+
+test('compacted event with a trusted digest can be retried idempotently', () => {
+  const compactedEvent = {
+    eventId: 'old-event-id',
+    deviceId: 'device-A',
+    sequence: 1,
+    operation: 'increment',
+    amount: 1
+  };
+  const canonical = (value) => {
+    if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
+    if (value && typeof value === 'object') return '{' + Object.keys(value).sort().map(
+      key => JSON.stringify(key) + ':' + canonical(value[key])
+    ).join(',') + '}';
+    return JSON.stringify(value);
+  };
+  const snapshot = {
+    revision: 9,
+    appliedEventIds: ['old-event-id'],
+    eventDigests: { 'old-event-id': canonical(compactedEvent) }
+  };
+  const server = createRecoveryServer(snapshot);
+  const result = commitRecoveryBatch(server, [compactedEvent]);
+  assert.equal(result.server.snapshot.revision, 9);
+});
