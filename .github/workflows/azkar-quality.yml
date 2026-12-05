@@ -29,6 +29,8 @@ jobs:
         run: node .github/scripts/validate-release.mjs
       - name: Test isolated three-way sync merge
         run: node --test tests/sync/three-way-merge.test.mjs
+      - name: Test conservative legacy sync ID migration
+        run: node --test tests/sync/legacy-id-migration.test.mjs
 
   protect-update-protocol:
     name: Require explicit approval for Service Worker changes
