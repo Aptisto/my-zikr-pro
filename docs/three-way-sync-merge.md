@@ -42,12 +42,19 @@ The production app currently stores user-created zikrs in `db.items` and tasks i
 counters live in `db.adhkarCounts`. Daily history is partly derived from zikr
 counters. These collections must not be treated as interchangeable events.
 
-## Tests
+## Automated tests
 
 ```sh
 node --test tests/sync/three-way-merge.test.mjs
 node --test tests/sync/legacy-id-migration.test.mjs
+node --test tests/sync/two-device-scenarios.test.mjs
 ```
+
+The two-device suite simulates offline changes on both sides and checks independent
+edits, conflicting edits, delete-vs-update, colliding legacy numeric IDs, stable-ID
+collisions, independent counters, reset-versus-increment, and derived-history
+conflicts. These are deterministic snapshot simulations, not live Supabase or
+browser/device integration tests.
 
 ## Not implemented
 
