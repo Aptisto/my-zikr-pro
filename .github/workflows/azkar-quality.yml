@@ -39,6 +39,8 @@ jobs:
         run: node --test tests/sync/counter-events.test.mjs
       - name: Test crash, retry and backup recovery protocol
         run: node --test tests/sync/recovery-protocol.test.mjs
+      - name: Test offline device lifecycle and tombstone retention policy
+        run: node --test tests/sync/device-lifecycle.test.mjs
 
   protect-update-protocol:
     name: Require explicit approval for Service Worker changes
