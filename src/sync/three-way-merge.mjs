@@ -93,10 +93,10 @@ export function mergeNestedScalarMap(base = {}, local = {}, remote = {}, path = 
     if (Object.keys(result.merged).length || (l === MISSING && r === MISSING)) merged[date] = result.merged;
     conflicts.push(...result.conflicts);
     // Concurrent deletion of an entire date versus edits is not silently accepted.
-    if (l === MISSING && r !== MISSING && !equal(r, b)) {
+    if (b !== MISSING && l === MISSING && r !== MISSING && !equal(r, b)) {
       conflicts.push(conflict(path + '.' + date, b, l, r, 'delete_vs_update'));
       delete merged[date];
-    } else if (r === MISSING && l !== MISSING && !equal(l, b)) {
+    } else if (b !== MISSING && r === MISSING && l !== MISSING && !equal(l, b)) {
       conflicts.push(conflict(path + '.' + date, b, l, r, 'delete_vs_update'));
       delete merged[date];
     }
