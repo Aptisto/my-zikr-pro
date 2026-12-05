@@ -53,8 +53,8 @@ Checkpoint-aware prototype behavior:
   lastEventId). A compacted segment must begin at checkpoint.sequence + 1 and link
   to checkpoint.lastEventId; without a checkpoint, the chain begins at sequence 1.
 - Replay advances a checkpoint only through the contiguous prefix of successfully
-  applied events. A conflict blocks checkpoint advancement past that event, even if
-  later independent events in the same batch were applied in the candidate.
+  applied events. At the first unresolved event, replay halts that device's chain;
+  later events from that device remain pending. Other devices can still be replayed.
 - Replay returns a proposed next snapshot revision when at least one new event is
   applied. This is a pure candidate only; it is not a database commit.
 - Duplicate entity IDs, malformed checkpoints, and tombstone/active-entity overlap
