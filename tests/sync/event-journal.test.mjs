@@ -44,6 +44,7 @@ test('replays a valid event and records its event ID', () => {
   const result = replaySyncEvents(baseSnapshot, [event()]);
   assert.equal(result.conflicts.length, 0);
   assert.equal(result.snapshot.entities[0].target, 50);
+  assert.equal(result.snapshot.revision, 8);
   assert.deepEqual(result.snapshot.appliedEventIds, ['device-A:event-1']);
 });
 
