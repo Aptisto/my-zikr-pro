@@ -69,6 +69,16 @@ function validateEvent(event) {
   }
 }
 
+function assertAppliedEventMatches(snapshot, event) {
+  const digest = snapshot.eventDigests?.[event.eventId];
+  if (typeof digest !== 'string' || !digest) {
+    throw new TypeError('Applied pending event has no retained digest; refusing unverifiable replay');
+  }
+  if (digest !== stable(event)) {
+    throw new TypeError('Applied pending event ID reused with different content');
+  }
+}
+
 export function createRecoveryClient(snapshot, pendingEvents = []) {
   validateSnapshot(snapshot);
   const ids = new Set();
@@ -113,7 +123,10 @@ export function appendPendingEvent(client, event) {
     if (stable(existing) !== stable(event)) throw new TypeError('Pending event ID reused with different content');
     return clone(client);
   }
-  if (client.snapshot.appliedEventIds.includes(event.eventId)) return clone(client);
+  if (client.snapshot.appliedEventIds.includes(event.eventId)) {
+    assertAppliedEventMatches(client.snapshot, event);
+    return clone(client);
+  }
   return {
     ...clone(client),
     pendingEvents: [...clone(client.pendingEvents), clone(event)]
@@ -241,9 +254,18 @@ export function installStagedRecoverySnapshot(client) {
 /** Idempotent cleanup after installation; safe to retry after interruption. */
 export function cleanupRecoveredPendingEvents(client) {
   const applied = new Set(client.snapshot.appliedEventIds);
+  const pendingEvents = [];
+  for (const event of client.pendingEvents) {
+    if (applied.has(event.eventId)) {
+      validateEvent(event);
+      assertAppliedEventMatches(client.snapshot, event);
+    } else {
+      pendingEvents.push(event);
+    }
+  }
   return {
     ...clone(client),
-    pendingEvents: client.pendingEvents.filter(event => !applied.has(event.eventId)),
+    pendingEvents: clone(pendingEvents),
     stagedSnapshot: null,
     lastServerAck: null
   };
@@ -252,7 +274,16 @@ export function cleanupRecoveredPendingEvents(client) {
 /** Only pending events not already covered by the trusted snapshot may replay. */
 export function getReplayablePendingEvents(client) {
   const applied = new Set(client.snapshot.appliedEventIds);
-  return client.pendingEvents.filter(event => !applied.has(event.eventId)).map(clone);
+  const replayable = [];
+  for (const event of client.pendingEvents) {
+    if (applied.has(event.eventId)) {
+      validateEvent(event);
+      assertAppliedEventMatches(client.snapshot, event);
+    } else {
+      replayable.push(event);
+    }
+  }
+  return replayable.map(clone);
 }
 
 /** Restore requires a complete snapshot plus its original pending event set. */
