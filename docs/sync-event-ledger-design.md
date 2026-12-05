@@ -136,10 +136,18 @@ recording, snapshot staging and validation, snapshot installation, replay filter
 idempotent cleanup, and backup restoration. The model rejects revision rollback and
 snapshots that omit events already acknowledged by the server.
 
+The model also includes optimistic revision checks for concurrent writers, per-device
+sequence uniqueness within the modeled accepted batches, and refusal to replay a
+compacted event whose content digest is unavailable. A snapshot that compacts events
+must retain trusted canonical event digests (or an equally strong verifiable
+checkpoint mechanism) if it expects the server to validate old event-ID retries.
+
 The model deliberately represents server and client states as immutable values. It
 does not provide real transaction isolation, browser storage atomicity, durable writes,
-network retry, authenticated device identity, snapshot cryptographic integrity, or
-quota/interruption guarantees. Browser storage atomicity must be tested in real
+network retry, authenticated device identity, cryptographic digest generation or
+verification, snapshot authenticity, or quota/interruption guarantees. Its revision
+check specifies the compare-and-swap behavior a real server transaction must enforce;
+the pure model cannot prove that the database enforces it under concurrent requests. Browser storage atomicity must be tested in real
 browsers with quota and interruption scenarios. Server atomicity must be covered by
 database transaction tests and concurrent-request tests.
 
