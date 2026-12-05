@@ -20,7 +20,7 @@ test('same field changed differently is a conflict, not last-write-wins', () => 
 });
 
 test('independent date counters merge; no addition is performed', () => {
-  const result = mergeScalarMap({ '2026-12-05': 10 }, { '2026-12-05': 12 }, { '2026-12-06': 4 });
+  const result = mergeScalarMap({ '2026-12-05': 10 }, { '2026-12-05': 12 }, { '2026-12-05': 10, '2026-12-06': 4 });
   assert.deepEqual(result.merged, { '2026-12-05': 12, '2026-12-06': 4 });
   const concurrent = mergeScalarMap({ day: 10 }, { day: 12 }, { day: 13 });
   assert.equal(concurrent.conflicts.length, 1);
