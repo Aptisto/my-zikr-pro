@@ -109,6 +109,8 @@ function mergeRecord(base, local, remote, path, keyField) {
     return { merged: clone(base), conflicts: [conflict(path, base, local, remote, 'invalid_record')] };
   }
   const hasCounts = ['counts'].some(key => Object.hasOwn(base, key) || Object.hasOwn(local, key) || Object.hasOwn(remote, key));
+  const invalidCounts = [base, local, remote]
+    .filter(record => Object.hasOwn(record, 'counts') && !isPlainObject(record.counts));
   const baseCounts = isPlainObject(base.counts) ? base.counts : {};
   const localCounts = isPlainObject(local.counts) ? local.counts : {};
   const remoteCounts = isPlainObject(remote.counts) ? remote.counts : {};
@@ -116,9 +118,12 @@ function mergeRecord(base, local, remote, path, keyField) {
   delete b.counts; delete l.counts; delete r.counts;
   const fields = mergeObject(b, l, r, path);
   const counts = hasCounts ? mergeScalarMap(baseCounts, localCounts, remoteCounts, path + '.counts') : { merged: null, conflicts: [] };
+  const invalidCountConflicts = invalidCounts.map(record =>
+    conflict(path + '.counts', base.counts ?? MISSING, local.counts ?? MISSING, remote.counts ?? MISSING, 'invalid_counts_map')
+  );
   const merged = { ...fields.merged, [keyField]: local[keyField] ?? remote[keyField] ?? base[keyField] };
   if (hasCounts) merged.counts = counts.merged;
-  return { merged, conflicts: [...fields.conflicts, ...counts.conflicts] };
+  return { merged, conflicts: [...fields.conflicts, ...counts.conflicts, ...invalidCountConflicts] };
 }
 
 /**
