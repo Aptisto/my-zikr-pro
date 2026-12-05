@@ -242,16 +242,30 @@ export function replaySyncEvents(snapshot, events) {
       tombstones.delete(event.entitySyncId);
     }
     appliedEventIds.add(event.eventId);
-    const checkpoint = nextCheckpoints.get(event.deviceId) || {
-      deviceId: event.deviceId,
+  }
+
+  // Advance only through a contiguous prefix of successfully applied events.
+  // A conflict must remain pending; later events cannot checkpoint past it.
+  const eventsByDevice = new Map();
+  for (const event of events) {
+    const list = eventsByDevice.get(event.deviceId) || [];
+    if (!list.some(item => item.eventId === event.eventId)) list.push(event);
+    eventsByDevice.set(event.deviceId, list);
+  }
+  for (const [deviceId, list] of eventsByDevice) {
+    const checkpoint = nextCheckpoints.get(deviceId) || {
+      deviceId,
       sequence: 0,
       lastEventId: null
     };
-    if (event.sequence > checkpoint.sequence) {
+    list.sort((a, b) => a.sequence - b.sequence);
+    for (const event of list) {
+      if (event.sequence <= checkpoint.sequence) continue;
+      if (event.sequence !== checkpoint.sequence + 1 || !appliedEventIds.has(event.eventId)) break;
       checkpoint.sequence = event.sequence;
       checkpoint.lastEventId = event.eventId;
-      nextCheckpoints.set(event.deviceId, checkpoint);
     }
+    nextCheckpoints.set(deviceId, checkpoint);
   }
 
   return {
