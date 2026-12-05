@@ -129,10 +129,19 @@ The eventual client storage adapter must prove these boundaries with fault injec
 - local snapshot replacement succeeds but cleanup fails: replay/cleanup is idempotent;
 - restore from backup preserves pending events and checkpoint lineage.
 
-These are requirements for a future storage adapter, not guarantees provided by the
-current pure tests. Browser storage atomicity must be tested in a real browser with
-quota and interruption scenarios. Server atomicity must be covered by database
-transaction tests.
+A pure transition model now exists in `src/sync/recovery-protocol.mjs`,
+with tests in `tests/sync/recovery-protocol.test.mjs`. It models local pending-event
+append, idempotent server batch acceptance, lost-response retry, acknowledgement
+recording, snapshot staging and validation, snapshot installation, replay filtering,
+idempotent cleanup, and backup restoration. The model rejects revision rollback and
+snapshots that omit events already acknowledged by the server.
+
+The model deliberately represents server and client states as immutable values. It
+does not provide real transaction isolation, browser storage atomicity, durable writes,
+network retry, authenticated device identity, snapshot cryptographic integrity, or
+quota/interruption guarantees. Browser storage atomicity must be tested in real
+browsers with quota and interruption scenarios. Server atomicity must be covered by
+database transaction tests and concurrent-request tests.
 
 ## Rollout gates
 
@@ -145,7 +154,8 @@ Before production integration:
    product behavior for concurrent increment/reset separately for each counter domain.
 4. Implement checkpoint-aware validation/replay and canonical digest tests.
 5. Implement transactional server snapshot/checkpoint commits and RLS/RPC tests.
-6. Implement a client storage adapter with fault-injection tests and backup recovery.
+6. Implement a client storage adapter with fault-injection tests and backup recovery;
+   treat the pure recovery model as a specification aid, not evidence of browser durability.
 7. Run two real browser profiles against a staging backend, including offline,
    simultaneous edits, retries, deletion, reset, account sign-out and restore.
 8. Review privacy, retention, device revocation, and inactive-device tombstone policy.
