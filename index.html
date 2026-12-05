@@ -2596,7 +2596,7 @@ async function resolvePersonalCloudConflict(choice){
   const {data:conflictData,error:conflictError}=await cloudClient.rpc('get_my_latest_sync_conflict');
   if(conflictError)throw conflictError;
   const localRaw=localStorage.getItem('mzp_cloud_conflict_payload_v1');
-  const localPayload=localRaw?JSON.parse(localRaw):conflictData?.local_payload;
+  const localPayload=buildPersonalCloudPayload()|| (localRaw?JSON.parse(localRaw):conflictData?.local_payload);
   if(!localPayload||localPayload.schemaVersion!==1||!localPayload.db||!Array.isArray(localPayload.db.items)||!Array.isArray(localPayload.db.tasks))throw new Error('Локальная конфликтующая копия не найдена или повреждена.');
   const {data:cloudData,error:readError}=await cloudClient.rpc('get_my_data_sync');
   if(readError)throw readError;
