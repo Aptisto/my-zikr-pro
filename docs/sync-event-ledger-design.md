@@ -151,6 +151,42 @@ the pure model cannot prove that the database enforces it under concurrent reque
 browsers with quota and interruption scenarios. Server atomicity must be covered by
 database transaction tests and concurrent-request tests.
 
+
+## Retention, compaction, and resource bounds
+
+The current pure prototypes intentionally do not prune applied event IDs, retained
+event-content digests, device checkpoints, tombstones, or client pending events.
+Their metadata therefore grows with accepted activity. This is a known scalability
+limitation, not a production retention policy. No arbitrary count or byte limit is
+safe to add before the product defines what happens to an offline device that returns
+after the limit has been reached.
+
+A checkpoint can make the event *bodies* before its contiguous boundary unnecessary
+for state reconstruction, but it does not by itself prove that an old event ID can
+never be replayed with altered content. If the server promises indefinite idempotent
+retry validation, it must retain sufficient identity evidence indefinitely (for
+example, canonical event digests or a formally specified compact commitment). Simply
+deleting old IDs or digests weakens that guarantee. A checkpoint-only policy may
+instead reject every event at or below the trusted device sequence boundary, but
+that requires authenticated device identity, immutable device sequence allocation,
+global event-ID uniqueness rules, and a defined response to device restoration or
+sequence rollback. Those conditions are not yet implemented by the prototype.
+
+Before production integration, specify and test:
+- maximum serialized event size and maximum batch size, with deterministic splitting
+  and retry behavior for oversized uploads;
+- maximum pending-event storage and the user-visible recovery path when browser quota
+  is exhausted (never silently discard an event);
+- retention and revocation rules for inactive devices and tombstones;
+- whether old event-ID retries remain verifiable forever or become explicitly stale
+  after a trusted checkpoint, including the exact server rejection behavior;
+- bounded diagnostic/error metadata that cannot grow with every retry.
+
+Until these policies and their failure behavior are approved, preserve correctness
+metadata rather than pruning it. The prototypes have no production storage adapter
+and currently impose no resource quotas; their test success does not establish
+long-running memory, browser-quota, or server-storage safety.
+
 ## Rollout gates
 
 Before production integration:
