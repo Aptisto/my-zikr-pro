@@ -125,3 +125,30 @@ test('a committed migration snapshot remains stable when retried after restart',
   assert.equal(retryPlan.canApply, true);
   assert.deepEqual(retryPlan.migrated, firstPlan.migrated);
 });
+
+test('fingerprinting rejects undefined, non-finite, exotic and circular data', () => {
+  assert.throws(() => legacyRecordFingerprint({ id: 1, value: undefined }), /JSON-safe/);
+  assert.throws(() => legacyRecordFingerprint({ id: 1, value: Number.NaN }), /JSON-safe/);
+  assert.throws(() => legacyRecordFingerprint({ id: 1, value: new Date() }), /plain objects and arrays/);
+  const cyclic = { id: 1 };
+  cyclic.self = cyclic;
+  assert.throws(() => legacyRecordFingerprint(cyclic), /circular references/);
+});
+
+test('manifest creation rejects records without stable legacy IDs', () => {
+  assert.throws(
+    () => createLegacySyncManifest([{ name: 'No ID' }], () => 'sync-1'),
+    /valid legacyId/
+  );
+});
+
+test('manifest and device records reject sparse or decorated arrays', () => {
+  const sparse = [];
+  sparse.length = 2;
+  sparse[1] = baseline[0];
+  assert.throws(() => createLegacySyncManifest(sparse, () => 'sync-1'), /sparse arrays/);
+
+  const decorated = [baseline[0]];
+  decorated.extra = 'not serializable as an array';
+  assert.throws(() => planLegacySyncIdMigration(decorated, manifestFor()), /extra array properties/);
+});
