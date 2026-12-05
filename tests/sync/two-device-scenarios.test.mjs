@@ -103,7 +103,7 @@ test('same new stable ID created differently on both devices is not silently mer
 
 test('independent counter changes merge, but competing reset and increment conflict', () => {
   const local = snapshot({ adhkarCounts: {
-    '2026-12-04': { subhanallah: 8, alhamdulillah: 5 }
+    '2026-12-04': { subhanallah: 8, alhamdulillah: 0 }
   } });
   const remote = snapshot({ adhkarCounts: {
     '2026-12-04': { subhanallah: 5, alhamdulillah: 7 }
