@@ -2097,15 +2097,15 @@ body.adminFullscreenOpen .bottom{display:none!important}
     if(loader&&!loader.classList.contains('is-hidden')){
       loader.classList.add('is-hidden');
       setTimeout(function(){if(loader.parentNode)loader.remove()},500);
-      report('основной интерфейс не завершил запуск за 15 секунд. Пришли этот экран.');
+      report('основной интерфейс не завершил запуск за 5 секунд. Пришли этот экран.');
     }
-  },15000);
+  },5000);
 })();
 </script>
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.73';
+const APP_VERSION='1.2.74';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
