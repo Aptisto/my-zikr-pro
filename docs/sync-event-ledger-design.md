@@ -211,3 +211,39 @@ Before production integration:
 9. Obtain explicit approval before any production wiring or release.
 
 Until all gates pass, the event journal remains an isolated experiment.
+
+
+## Legacy migration and long-offline deletion audit
+
+The legacy-ID planner now rejects non-JSON inputs before fingerprinting. Undefined
+values, non-finite numbers, accessors, symbol keys, sparse/decorated arrays, exotic
+objects, and circular references cannot be normalized into a misleading identity.
+Authoritative baseline records must have a nonblank legacy ID, and blank device IDs
+remain unresolved. Fingerprints still include the complete record; therefore an
+edited legacy record is intentionally quarantined rather than guessed into a cloud
+identity. These checks are isolated planner behavior and do not migrate production
+records.
+
+A separate deletion limitation remains in the current three-way merge prototype:
+entity arrays represent absence as deletion but do not carry a durable tombstone
+collection or a trusted deletion checkpoint. If a stale device reconnects after a
+deletion and presents an old record against a base snapshot in which that record is
+already absent, the merge cannot distinguish an old copy from a legitimate new
+creation with the same syncId. It may therefore treat the old record as a new
+addition. This is a resurrection risk for long-offline devices.
+
+Do not integrate deletion/merge behavior into production until a tombstone protocol
+is specified. At minimum it must define immutable deletion identity, authenticated
+deletion revision/event, tombstone propagation to every registered device, inactive
+device expiry/revocation, explicit restore semantics, and the behavior of a device
+returning after tombstone retention has ended. A tombstone must not be pruned merely
+because currently active devices acknowledged it unless the inactive-device policy
+makes later stale writes impossible or explicitly rejects them.
+
+The three-way merge prototype also now preserves prototype-sensitive keys such as
+`__proto__`, `constructor`, and `toString` as ordinary own data properties. This
+prevents JavaScript object prototype setters from silently dropping user keys during
+merge. Regression tests cover both ordinary object fields and nested counter maps.
+
+These are audit findings and prototype safeguards only. No production tombstones,
+deletion policy, migration writes, or user-data transformations have been deployed.
