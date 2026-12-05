@@ -60,7 +60,7 @@ function validId(value) {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
-const OPERATIONS = new Set(['create', 'update', 'delete']);
+const OPERATIONS = new Set(['create', 'update', 'delete', 'restore']);
 
 export function validateSyncEvent(event) {
   if (!isObject(event)) throw new TypeError('Event must be an object');
@@ -90,6 +90,13 @@ export function validateSyncEvent(event) {
   }
   if (event.operation === 'delete' && (!isObject(before) || after !== null)) {
     throw new TypeError('delete requires an object before snapshot and after=null');
+  }
+  if (event.operation === 'restore' &&
+      (before !== null || !isObject(after) || !validId(event.restoreOfEventId))) {
+    throw new TypeError('restore requires before=null, an object after snapshot, and restoreOfEventId');
+  }
+  if (event.operation !== 'restore' && event.restoreOfEventId !== undefined) {
+    throw new TypeError('restoreOfEventId is only valid for restore events');
   }
   for (const snapshot of [before, after]) {
     if (snapshot !== null && snapshot.syncId !== event.entitySyncId) {
@@ -267,12 +274,23 @@ export function replaySyncEvents(snapshot, events) {
 
     const current = entities.has(event.entitySyncId) ? entities.get(event.entitySyncId) : null;
     const existingTombstone = tombstones.get(event.entitySyncId);
-    if (existingTombstone && event.operation !== 'create') {
+    if (existingTombstone && event.operation !== 'restore' && event.operation !== 'create') {
       conflicts.push({
         eventId: event.eventId,
         reason: 'entity_tombstoned',
         entitySyncId: event.entitySyncId,
         tombstone: clone(existingTombstone)
+      });
+      blockedDevices.add(event.deviceId);
+      continue;
+    }
+    if (event.operation === 'restore' &&
+        (!existingTombstone || existingTombstone.deletedByEventId !== event.restoreOfEventId)) {
+      conflicts.push({
+        eventId: event.eventId,
+        reason: existingTombstone ? 'restore_reference_mismatch' : 'restore_without_tombstone',
+        entitySyncId: event.entitySyncId,
+        tombstone: existingTombstone ? clone(existingTombstone) : null
       });
       blockedDevices.add(event.deviceId);
       continue;
@@ -301,9 +319,11 @@ export function replaySyncEvents(snapshot, events) {
         deletedByEventId: event.eventId,
         commitRevision: snapshot.revision + 1
       });
-    } else {
+    } else if (event.operation === 'restore') {
       entities.set(event.entitySyncId, clone(event.after));
       tombstones.delete(event.entitySyncId);
+    } else {
+      entities.set(event.entitySyncId, clone(event.after));
     }
     appliedEventIds.add(event.eventId);
     appliedEventDigests[event.eventId] = canonical(event);
