@@ -118,15 +118,14 @@ export function createRecoveryServer(snapshot) {
 /** Append durably in the model; repeated identical append is idempotent. */
 export function appendPendingEvent(client, event) {
   validateEvent(event);
+  const isAlreadyApplied = client.snapshot.appliedEventIds.includes(event.eventId);
+  if (isAlreadyApplied) assertAppliedEventMatches(client.snapshot, event);
   const existing = client.pendingEvents.find(item => item.eventId === event.eventId);
   if (existing) {
     if (stable(existing) !== stable(event)) throw new TypeError('Pending event ID reused with different content');
     return clone(client);
   }
-  if (client.snapshot.appliedEventIds.includes(event.eventId)) {
-    assertAppliedEventMatches(client.snapshot, event);
-    return clone(client);
-  }
+  if (isAlreadyApplied) return clone(client);
   return {
     ...clone(client),
     pendingEvents: [...clone(client.pendingEvents), clone(event)]
