@@ -198,7 +198,7 @@ test('replay advances the device checkpoint after successful application', () =>
   }]);
 });
 
-test('replay never advances a device checkpoint past an unresolved event', () => {
+test('replay halts that device chain at its first unresolved event', () => {
   const stale = event({
     before: { ...original, target: 12 },
     after: { ...original, target: 50 }
@@ -214,7 +214,7 @@ test('replay never advances a device checkpoint past an unresolved event', () =>
   });
   const result = replaySyncEvents(baseSnapshot, [independentCreate, stale]);
   assert.equal(result.conflicts.length, 1);
-  assert.equal(result.snapshot.entities.some(item => item.syncId === 'zikr-new'), true);
+  assert.equal(result.snapshot.entities.some(item => item.syncId === 'zikr-new'), false);
   assert.deepEqual(result.snapshot.deviceCheckpoints, [{
     deviceId: 'device-A',
     sequence: 0,
