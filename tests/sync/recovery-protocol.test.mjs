@@ -306,3 +306,15 @@ test('pending cleanup refuses to discard an applied ID with changed content', ()
     /Applied pending event ID reused with different content/
   );
 });
+
+test('duplicate local append cannot bypass snapshot verification for an existing pending ID', () => {
+  const committed = commitRecoveryBatch(createRecoveryServer(initialSnapshot()), [event()]);
+  const client = createRecoveryClient(
+    committed.server.snapshot,
+    [eventWith({ amount: 12 })]
+  );
+  assert.throws(
+    () => appendPendingEvent(client, eventWith({ amount: 12 })),
+    /Applied pending event ID reused with different content/
+  );
+});
