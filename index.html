@@ -2105,7 +2105,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.74';
+const APP_VERSION='1.2.75';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2524,6 +2524,8 @@ function persist(renderNow=true){
  if(renderNow)render();
 }
 let personalCloudTimer=null,personalCloudBusy=false,personalCloudReady=false,personalCloudApplying=false;
+let personalCloudRevision=Math.max(0,Number(localStorage.getItem('mzp_cloud_revision_v1'))||0);
+let personalCloudConflict=localStorage.getItem('mzp_cloud_conflict_v1')==='1';
 function setPersonalCloudStatus(message){const node=$('cloudSyncStatus'),mode=$('storageModeLabel');if(node)node.textContent=message;if(mode)mode.textContent=/облаком|облака|из облака/i.test(message)?'На устройстве + облако':'На этом устройстве'}
 function buildPersonalCloudPayload(){
  const cloudDb=JSON.parse(JSON.stringify(db));
@@ -2538,9 +2540,27 @@ function queuePersonalCloudSync(){
  personalCloudTimer=setTimeout(()=>syncPersonalCloud(),850);
 }
 async function savePersonalCloudSnapshot(){
+ if(personalCloudConflict)throw new Error('Обнаружен конфликт облачной версии. Локальная копия сохранена; требуется разрешение конфликта.');
  const snapshot=JSON.stringify(buildPersonalCloudPayload());
- const {error}=await cloudClient.rpc('save_my_data_sync',{p_payload:JSON.parse(snapshot)});
+ const {data,error}=await cloudClient.rpc('save_my_data_sync',{
+  p_payload:JSON.parse(snapshot),
+  p_expected_revision:personalCloudRevision
+ });
  if(error)throw error;
+ if(data?.conflict){
+  try{
+   localStorage.setItem('mzp_cloud_conflict_payload_v1',snapshot);
+   localStorage.setItem('mzp_cloud_conflict_revision_v1',String(data.revision||0));
+   localStorage.setItem('mzp_cloud_conflict_v1','1');
+  }catch(storageError){console.error('Conflict copy could not be saved locally',storageError)}
+  personalCloudConflict=true;
+  localStorage.setItem('mzp_cloud_dirty','1');
+  setPersonalCloudStatus('Конфликт синхронизации: локальные данные сохранены на устройстве');
+  return;
+ }
+ if(!data?.ok||!Number.isFinite(Number(data.revision)))throw new Error('Облако не подтвердило новую ревизию');
+ personalCloudRevision=Number(data.revision);
+ localStorage.setItem('mzp_cloud_revision_v1',String(personalCloudRevision));
  if(JSON.stringify(buildPersonalCloudPayload())===snapshot){
   localStorage.setItem('mzp_cloud_dirty','0');
   setPersonalCloudStatus('Синхронизировано с облаком');
@@ -3166,6 +3186,11 @@ $('accountSecuritySend')?.addEventListener('click',async()=>{
 
 async function syncPersonalCloud(){
  if(personalCloudBusy||!cloudClient||!navigator.onLine)return;
+ if(personalCloudConflict||localStorage.getItem('mzp_cloud_conflict_v1')==='1'){
+  personalCloudConflict=true;
+  setPersonalCloudStatus('Конфликт синхронизации: локальные данные сохранены на устройстве');
+  return;
+ }
  personalCloudBusy=true;
  try{
   setPersonalCloudStatus('Синхронизация…');
@@ -3179,6 +3204,8 @@ async function syncPersonalCloud(){
   await processIncomingReferral();
   const {data:cloudData,error:readError}=await cloudClient.rpc('get_my_data_sync');
   if(readError)throw readError;
+  personalCloudRevision=Math.max(0,Number(cloudData?.revision)||0);
+  localStorage.setItem('mzp_cloud_revision_v1',String(personalCloudRevision));
   if(localStorage.getItem('mzp_cloud_dirty')==='1'||!cloudData)await savePersonalCloudSnapshot();
   else{
    personalCloudApplying=true;
@@ -3187,6 +3214,7 @@ async function syncPersonalCloud(){
    setPersonalCloudStatus(localStorage.getItem('mzp_cloud_dirty')==='1'?'Сохраняем локальный прогресс азкаров в облако':'Данные восстановлены из облака');
   }
   personalCloudReady=true;
+  if(personalCloudConflict)return;
   if(localStorage.getItem('mzp_cloud_dirty')==='1')queuePersonalCloudSync();
  }catch(error){
   console.warn('Personal cloud sync unavailable:',error);personalCloudReady=false;
