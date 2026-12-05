@@ -108,17 +108,17 @@ function mergeRecord(base, local, remote, path, keyField) {
   if (![base, local, remote].every(isPlainObject)) {
     return { merged: clone(base), conflicts: [conflict(path, base, local, remote, 'invalid_record')] };
   }
+  const hasCounts = ['counts'].some(key => Object.hasOwn(base, key) || Object.hasOwn(local, key) || Object.hasOwn(remote, key));
   const baseCounts = isPlainObject(base.counts) ? base.counts : {};
   const localCounts = isPlainObject(local.counts) ? local.counts : {};
   const remoteCounts = isPlainObject(remote.counts) ? remote.counts : {};
   const b = { ...base }, l = { ...local }, r = { ...remote };
   delete b.counts; delete l.counts; delete r.counts;
   const fields = mergeObject(b, l, r, path);
-  const counts = mergeScalarMap(baseCounts, localCounts, remoteCounts, path + '.counts');
-  return {
-    merged: { ...fields.merged, [keyField]: local[keyField] ?? remote[keyField] ?? base[keyField], counts: counts.merged },
-    conflicts: [...fields.conflicts, ...counts.conflicts]
-  };
+  const counts = hasCounts ? mergeScalarMap(baseCounts, localCounts, remoteCounts, path + '.counts') : { merged: null, conflicts: [] };
+  const merged = { ...fields.merged, [keyField]: local[keyField] ?? remote[keyField] ?? base[keyField] };
+  if (hasCounts) merged.counts = counts.merged;
+  return { merged, conflicts: [...fields.conflicts, ...counts.conflicts] };
 }
 
 /**
@@ -130,6 +130,8 @@ export function mergeEntityArray(base = [], local = [], remote = [], path = 'ite
     if (!Array.isArray(list) || list.some(item => !isPlainObject(item) || typeof item[keyField] !== 'string' || !item[keyField])) {
       throw new TypeError(path + ' requires records with stable ' + keyField);
     }
+    const ids = list.map(item => item[keyField]);
+    if (new Set(ids).size !== ids.length) throw new TypeError(path + ' contains duplicate ' + keyField + ' values');
   }
   const index = list => new Map(list.map(item => [item[keyField], item]));
   const bMap = index(base), lMap = index(local), rMap = index(remote);
@@ -170,17 +172,18 @@ export function mergePersonalSnapshots(basePayload, localPayload, remotePayload)
     }
   }
   const base = basePayload.db, local = localPayload.db, remote = remotePayload.db;
-  const collections = new Set(['items', 'tasks', 'adhkarCounts']);
+  const collections = new Set(['items', 'tasks', 'adhkarCounts', 'history']);
   const stripCollections = db => Object.fromEntries(Object.entries(db).filter(([key]) => !collections.has(key)));
   const fields = mergeObject(stripCollections(base), stripCollections(local), stripCollections(remote), 'db');
+  const history = mergeScalarMap(base.history || {}, local.history || {}, remote.history || {}, 'db.history');
   const items = mergeEntityArray(base.items || [], local.items || [], remote.items || [], 'db.items');
   const tasks = mergeEntityArray(base.tasks || [], local.tasks || [], remote.tasks || [], 'db.tasks');
   const adhkarCounts = mergeNestedScalarMap(base.adhkarCounts || {}, local.adhkarCounts || {}, remote.adhkarCounts || {}, 'db.adhkarCounts');
   return {
     payload: {
       schemaVersion: 1,
-      db: { ...fields.merged, items: items.merged, tasks: tasks.merged, adhkarCounts: adhkarCounts.merged }
+      db: { ...fields.merged, history: history.merged, items: items.merged, tasks: tasks.merged, adhkarCounts: adhkarCounts.merged }
     },
-    conflicts: [...fields.conflicts, ...items.conflicts, ...tasks.conflicts, ...adhkarCounts.conflicts]
+    conflicts: [...fields.conflicts, ...history.conflicts, ...items.conflicts, ...tasks.conflicts, ...adhkarCounts.conflicts]
   };
 }
