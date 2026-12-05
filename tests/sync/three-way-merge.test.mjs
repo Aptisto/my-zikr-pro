@@ -77,3 +77,13 @@ test('simultaneous counter reset and increment conflict', () => {
   assert.equal(result.conflicts.length, 1);
   assert.equal(result.conflicts[0].path, 'map.day');
 });
+
+test('malformed counter maps are explicit conflicts instead of being silently treated as empty', () => {
+  const base = [{ syncId: 'a', name: 'A', counts: { day1: 4 } }];
+  const local = [{ syncId: 'a', name: 'A', counts: null }];
+  const remote = [{ syncId: 'a', name: 'A', counts: { day1: 5 } }];
+  const result = mergeEntityArray(base, local, remote);
+  assert.equal(result.conflicts.length, 1);
+  assert.equal(result.conflicts[0].reason, 'invalid_counts_map');
+  assert.equal(result.conflicts[0].path, 'items[a].counts');
+});
