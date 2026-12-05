@@ -27,6 +27,18 @@ jobs:
           node-version: 22
       - name: Validate JavaScript, versions, release metadata and cached assets
         run: node .github/scripts/validate-release.mjs
+      - name: Test isolated three-way sync merge
+        run: node --test tests/sync/three-way-merge.test.mjs
+      - name: Test conservative legacy sync ID migration
+        run: node --test tests/sync/legacy-id-migration.test.mjs
+      - name: Test two-device offline sync scenarios
+        run: node --test tests/sync/two-device-scenarios.test.mjs
+      - name: Test append-only event journal prototype
+        run: node --test tests/sync/event-journal.test.mjs
+      - name: Test conservative counter event semantics
+        run: node --test tests/sync/counter-events.test.mjs
+      - name: Test crash, retry and backup recovery protocol
+        run: node --test tests/sync/recovery-protocol.test.mjs
 
   protect-update-protocol:
     name: Require explicit approval for Service Worker changes
@@ -58,6 +70,23 @@ jobs:
             } else {
               core.info('Explicit update-protocol approval label found.');
             }
+
+  browser-local-recovery:
+    name: Test isolated browser storage and offline recovery
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test dependency
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Test two isolated profiles, offline restart and backup recovery
+        run: node .github/scripts/browser-local-recovery-test.mjs
 
   production-pwa-smoke:
     name: Test published PWA in Chromium

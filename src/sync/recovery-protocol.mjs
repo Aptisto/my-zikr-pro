@@ -1,0 +1,212 @@
+/**
+ * Pure crash/retry model for sync recovery.
+ *
+ * This is a deterministic protocol model for tests, not a storage adapter.
+ * It performs no I/O and does not claim browser or database atomicity.
+ */
+
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function clone(value) {
+  return structuredClone(value);
+}
+
+function stable(value) {
+  if (Array.isArray(value)) return '[' + value.map(stable).join(',') + ']';
+  if (isObject(value)) return '{' + Object.keys(value).sort().map(key =>
+    JSON.stringify(key) + ':' + stable(value[key])
+  ).join(',') + '}';
+  return JSON.stringify(value);
+}
+
+function requireId(value, label) {
+  if (typeof value !== 'string' || !value.trim()) throw new TypeError(label + ' is required');
+}
+
+function validateSnapshot(snapshot) {
+  if (!isObject(snapshot) || !Number.isSafeInteger(snapshot.revision) ||
+      snapshot.revision < 0 || !Array.isArray(snapshot.appliedEventIds) ||
+      snapshot.appliedEventIds.some(id => typeof id !== 'string' || !id) ||
+      new Set(snapshot.appliedEventIds).size !== snapshot.appliedEventIds.length) {
+    throw new TypeError('Invalid recovery snapshot');
+  }
+}
+
+function validateEvent(event) {
+  if (!isObject(event)) throw new TypeError('Invalid pending event');
+  requireId(event.eventId, 'eventId');
+  requireId(event.deviceId, 'deviceId');
+  if (!Number.isSafeInteger(event.sequence) || event.sequence < 1) {
+    throw new TypeError('Invalid pending event sequence');
+  }
+}
+
+export function createRecoveryClient(snapshot, pendingEvents = []) {
+  validateSnapshot(snapshot);
+  const ids = new Set();
+  for (const event of pendingEvents) {
+    validateEvent(event);
+    if (ids.has(event.eventId)) throw new TypeError('Duplicate pending event ID');
+    ids.add(event.eventId);
+  }
+  return {
+    snapshot: clone(snapshot),
+    pendingEvents: clone(pendingEvents),
+    stagedSnapshot: null,
+    lastServerAck: null
+  };
+}
+
+export function createRecoveryServer(snapshot) {
+  validateSnapshot(snapshot);
+  const eventContentById = Object.fromEntries(snapshot.appliedEventIds.map(id => [
+    id,
+    snapshot.eventDigests?.[id] ?? null
+  ]));
+  return {
+    snapshot: clone(snapshot),
+    eventContentById,
+    eventSequenceByDevice: {}
+  };
+}
+
+/** Append durably in the model; repeated identical append is idempotent. */
+export function appendPendingEvent(client, event) {
+  validateEvent(event);
+  const existing = client.pendingEvents.find(item => item.eventId === event.eventId);
+  if (existing) {
+    if (stable(existing) !== stable(event)) throw new TypeError('Pending event ID reused with different content');
+    return clone(client);
+  }
+  if (client.snapshot.appliedEventIds.includes(event.eventId)) return clone(client);
+  return {
+    ...clone(client),
+    pendingEvents: [...clone(client.pendingEvents), clone(event)]
+  };
+}
+
+/**
+ * Atomic server-side batch model with optimistic revision checking.
+ * A new accepted batch advances revision once. Same event ID + same content
+ * is idempotent; changed content or reused device sequence is rejected.
+ * Compacted IDs without retained digests cannot be safely replay-verified.
+ */
+export function commitRecoveryBatch(server, events, expectedRevision = server.snapshot.revision) {
+  if (!Array.isArray(events)) throw new TypeError('Events must be an array');
+  if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0) {
+    throw new TypeError('Invalid expected server revision');
+  }
+  if (expectedRevision !== server.snapshot.revision) {
+    throw new Error('Stale server revision; fetch latest snapshot and retry');
+  }
+  const next = clone(server);
+  const seenInBatch = new Map();
+  const newlyAccepted = [];
+  for (const event of events) {
+    validateEvent(event);
+    const encoded = stable(event);
+    if (seenInBatch.has(event.eventId) && seenInBatch.get(event.eventId) !== encoded) {
+      throw new TypeError('Batch reuses event ID with different content');
+    }
+    seenInBatch.set(event.eventId, encoded);
+    const existing = next.eventContentById[event.eventId];
+    if (existing !== undefined) {
+      if (existing === null) {
+        throw new TypeError('Compacted event has no retained digest; refusing unverifiable replay');
+      }
+      if (existing !== encoded) {
+        throw new TypeError('Server event ID reused with different content');
+      }
+      continue;
+    }
+    const sequenceKey = event.deviceId + ':' + event.sequence;
+    const sequenceOwner = next.eventSequenceByDevice[sequenceKey];
+    if (sequenceOwner && sequenceOwner !== event.eventId) {
+      throw new TypeError('Device sequence reused by another event');
+    }
+    next.eventContentById[event.eventId] = encoded;
+    next.eventSequenceByDevice[sequenceKey] = event.eventId;
+    newlyAccepted.push(event.eventId);
+  }
+  if (newlyAccepted.length) {
+    next.snapshot.revision += 1;
+    next.snapshot.appliedEventIds = [
+      ...next.snapshot.appliedEventIds,
+      ...newlyAccepted
+    ];
+  }
+  return {
+    server: next,
+    acknowledgement: {
+      revision: next.snapshot.revision,
+      acceptedEventIds: [...seenInBatch.keys()].filter(id =>
+        next.snapshot.appliedEventIds.includes(id)
+      ).sort()
+    }
+  };
+}
+
+/** Record a response without deleting local pending events. */
+export function recordRecoveryAck(client, acknowledgement) {
+  if (!isObject(acknowledgement) || !Number.isSafeInteger(acknowledgement.revision) ||
+      !Array.isArray(acknowledgement.acceptedEventIds)) {
+    throw new TypeError('Invalid server acknowledgement');
+  }
+  return { ...clone(client), lastServerAck: clone(acknowledgement) };
+}
+
+/** Download and validate a candidate snapshot before local installation. */
+export function stageRecoverySnapshot(client, snapshot) {
+  validateSnapshot(snapshot);
+  if (snapshot.revision < client.snapshot.revision) {
+    throw new TypeError('Refusing snapshot revision rollback');
+  }
+  const ackIds = new Set(client.lastServerAck?.acceptedEventIds || []);
+  const snapshotIds = new Set(snapshot.appliedEventIds);
+  for (const id of ackIds) {
+    if (!snapshotIds.has(id)) throw new TypeError('Snapshot does not include acknowledged event');
+  }
+  if (client.lastServerAck && snapshot.revision < client.lastServerAck.revision) {
+    throw new TypeError('Snapshot is older than acknowledged server revision');
+  }
+  return { ...clone(client), stagedSnapshot: clone(snapshot) };
+}
+
+/**
+ * Models one atomic local snapshot-pointer swap. Pending events are intentionally
+ * retained until cleanup; replay must filter events already in appliedEventIds.
+ */
+export function installStagedRecoverySnapshot(client) {
+  if (!client.stagedSnapshot) throw new TypeError('No validated snapshot is staged');
+  return {
+    ...clone(client),
+    snapshot: clone(client.stagedSnapshot)
+  };
+}
+
+/** Idempotent cleanup after installation; safe to retry after interruption. */
+export function cleanupRecoveredPendingEvents(client) {
+  const applied = new Set(client.snapshot.appliedEventIds);
+  return {
+    ...clone(client),
+    pendingEvents: client.pendingEvents.filter(event => !applied.has(event.eventId)),
+    stagedSnapshot: null,
+    lastServerAck: null
+  };
+}
+
+/** Only pending events not already covered by the trusted snapshot may replay. */
+export function getReplayablePendingEvents(client) {
+  const applied = new Set(client.snapshot.appliedEventIds);
+  return client.pendingEvents.filter(event => !applied.has(event.eventId)).map(clone);
+}
+
+/** Restore requires a complete snapshot plus its original pending event set. */
+export function restoreRecoveryBackup(backup) {
+  if (!isObject(backup) || !Array.isArray(backup.pendingEvents)) {
+    throw new TypeError('Backup must include snapshot and pending events');
+  }
+  return createRecoveryClient(backup.snapshot, backup.pendingEvents);
+}
