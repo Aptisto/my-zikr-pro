@@ -192,16 +192,17 @@ export function replaySyncEvents(snapshot, events) {
   const conflicts = [];
   const tombstones = new Map((snapshot.tombstones || []).map(item => [item.syncId, clone(item)]));
   const ordered = [...new Map(events.map(event => [event.eventId, event])).values()].sort((a, b) =>
-    a.baseRevision - b.baseRevision ||
     a.deviceId.localeCompare(b.deviceId) ||
     a.sequence - b.sequence
   );
+  const blockedDevices = new Set();
   const nextCheckpoints = new Map([...checkpointMap].map(([id, cp]) => [id, { ...cp }]));
 
   for (const event of ordered) {
-    if (appliedEventIds.has(event.eventId)) continue;
+    if (blockedDevices.has(event.deviceId) || appliedEventIds.has(event.eventId)) continue;
     if (event.baseRevision > snapshot.revision) {
       conflicts.push({ eventId: event.eventId, reason: 'future_base_revision', entitySyncId: event.entitySyncId });
+      blockedDevices.add(event.deviceId);
       continue;
     }
 
@@ -214,6 +215,7 @@ export function replaySyncEvents(snapshot, events) {
         entitySyncId: event.entitySyncId,
         tombstone: clone(existingTombstone)
       });
+      blockedDevices.add(event.deviceId);
       continue;
     }
     if (canonical(current) !== canonical(event.before)) {
@@ -224,10 +226,12 @@ export function replaySyncEvents(snapshot, events) {
         expected: clone(event.before),
         current: clone(current)
       });
+      blockedDevices.add(event.deviceId);
       continue;
     }
     if (event.operation === 'create' && existingTombstone) {
       conflicts.push({ eventId: event.eventId, reason: 'resurrection_requires_new_sync_id', entitySyncId: event.entitySyncId });
+      blockedDevices.add(event.deviceId);
       continue;
     }
 
