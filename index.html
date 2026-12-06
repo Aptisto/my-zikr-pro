@@ -1873,6 +1873,16 @@ body.adminFullscreenOpen .bottom{display:none!important}
       </div>
      </section>
      <section class="adminChartCard" style="margin-top:12px">
+      <div class="adminChartTitle"><strong>Использование функций</strong><small>За 7 и 30 дней</small></div>
+      <p id="adminFeatureEngagementStatus" class="small" role="status">Загрузка активности функций…</p>
+      <div style="overflow-x:auto">
+       <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:460px">
+        <thead><tr style="text-align:left;color:var(--muted)"><th style="padding:8px 5px">Функция</th><th style="padding:8px 5px">Пользователи · 7д</th><th style="padding:8px 5px">События · 7д</th><th style="padding:8px 5px">Пользователи · 30д</th><th style="padding:8px 5px">События · 30д</th></tr></thead>
+        <tbody id="adminFeatureEngagementRows"><tr><td colspan="5" class="small" style="padding:8px 5px">Загрузка…</td></tr></tbody>
+       </table>
+      </div>
+     </section>
+     <section class="adminChartCard" style="margin-top:12px">
       <div class="adminChartTitle"><strong>Источники привлечения</strong><small>Первый источник для каждой установки</small></div>
       <div id="adminAcquisitionSummary" class="grid3" style="margin:10px 0"></div>
       <p id="adminAcquisitionStatus" class="small" role="status">Загрузка источников…</p>
@@ -2197,7 +2207,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.86';
+const APP_VERSION='1.2.87';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2938,6 +2948,9 @@ async function refreshAdminPanelAccess(){
   const {data:retentionData,error:retentionError}=await cloudClient.rpc('admin_get_retention_cohorts');
   if(!retentionError&&retentionData)data.retention=retentionData;
   else if(retentionError)console.warn('Retention analytics unavailable:',retentionError);
+  const {data:engagementData,error:engagementError}=await cloudClient.rpc('admin_get_feature_engagement');
+  if(!engagementError&&engagementData)data.feature_engagement=engagementData;
+  else if(engagementError)console.warn('Feature engagement analytics unavailable:',engagementError);
   const {data:acquisitionData,error:acquisitionError}=await cloudClient.rpc('admin_get_acquisition_analytics');
   if(!acquisitionError&&acquisitionData)data.acquisition=acquisitionData;
   else if(acquisitionError)console.warn('Acquisition analytics unavailable:',acquisitionError);
@@ -3080,10 +3093,25 @@ async function saveAdminAcquisitionSpend(){
  }catch(error){console.error('Acquisition spend save failed',error);status.textContent='Не удалось сохранить расход: '+(error?.message||'ошибка запроса');}
  finally{button.disabled=false;button.textContent='Сохранить расход';}
 }
+function renderAdminFeatureEngagement(){
+ const data=adminDashboardData?.feature_engagement;
+ const status=$('adminFeatureEngagementStatus'),rows=$('adminFeatureEngagementRows');
+ if(!status||!rows)return;
+ if(!data){
+  status.textContent='Данные об использовании функций пока недоступны.';
+  rows.innerHTML='<tr><td colspan="5" class="small" style="padding:8px 5px">Нет данных.</td></tr>';
+  return;
+ }
+ const names={zikr_repeat:'Повторения зикра',azkar_repeat:'Повторения азкаров',azkar_complete:'Завершения наборов азкаров'};
+ const items=Array.isArray(data.events)?data.events:[];
+ rows.innerHTML=items.map(item=>'<tr style="border-top:1px solid var(--line)"><td style="padding:8px 5px">'+esc(names[item.event_type]||item.event_type||'Другое')+'</td><td style="padding:8px 5px">'+adminFormatCount(item.users_7d)+'</td><td style="padding:8px 5px">'+adminFormatCount(item.events_7d)+'</td><td style="padding:8px 5px">'+adminFormatCount(item.users_30d)+'</td><td style="padding:8px 5px">'+adminFormatCount(item.events_30d)+'</td></tr>').join('')||'<tr><td colspan="5" class="small" style="padding:8px 5px">За выбранный период событий пока нет.</td></tr>';
+ status.textContent='События активности · данные на '+(data.as_of?new Date(data.as_of).toLocaleString('ru-RU'):'текущий момент')+'. Один пользователь считается один раз в каждом периоде.';
+}
 function renderAdminAnalytics(){
  if(!adminDashboardData)return;
  renderAdminRetention();
  renderAdminAcquisition();
+ renderAdminFeatureEngagement();
  const days=adminAnalyticsPeriod;
  const signups=(Array.isArray(adminDashboardData.daily_signups)?adminDashboardData.daily_signups:[]).slice(-days);
  const activity=(Array.isArray(adminDashboardData.daily_activity)?adminDashboardData.daily_activity:[]).slice(-days);
