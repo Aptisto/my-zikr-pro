@@ -2753,7 +2753,7 @@ function captureAcquisitionTouchpoint(){
   const touchpoint={
    source,medium,
    campaign:(params.get('utm_campaign')||(validReferral?'personal_invite':'')).trim().toLowerCase().slice(0,120),
-   content:(params.get('utm_content')||'').slice(0,120),
+   content:(params.get('utm_content')||'').trim().toLowerCase().replace(/[^a-z0-9._-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,120),
    term:(params.get('utm_term')||'').slice(0,120),
    referrer_host:externalReferrer,
    landing_path:location.pathname.slice(0,240)
