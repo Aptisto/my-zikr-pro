@@ -1228,6 +1228,10 @@ body{
 .shareInviteCard{display:flex;align-items:center;gap:12px;padding:13px 14px;margin:12px 0 15px}
 .communityTodayLabel{margin:2px 2px 15px;text-align:left;color:var(--muted);font-size:9px;font-weight:400;letter-spacing:0;line-height:1.3}
 .dailyAyah{margin:0 0 12px;padding:10px 13px 9px;border:1px solid color-mix(in srgb,var(--green) 25%,var(--line));border-radius:16px;background:var(--greenSoft)}.dailyAyahLabel{display:inline-flex;margin:0 0 4px;padding:3px 7px;border-radius:20px;background:color-mix(in srgb,var(--green) 12%,transparent);color:var(--green);font-size:9px;font-weight:800;letter-spacing:.5px}.dailyAyahText{margin:0;color:var(--ink);font-size:14px;font-weight:600;line-height:1.42;letter-spacing:-.1px}.dailyAyahSource{display:block;margin-top:5px;color:var(--green);font-size:10px;font-weight:700;line-height:1.3}
+.shareProgressTrigger{width:100%;margin:12px 0 4px;min-height:44px}
+.azkarSharePreview{width:min(100%,260px);margin:14px auto 10px;overflow:hidden;border-radius:16px;background:#102234;box-shadow:0 10px 28px rgba(0,0,0,.2)}
+.azkarSharePreview canvas{display:block;width:100%;height:auto}
+.azkarShareCaption{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.45;text-align:center}
 .shareInviteCard .shareInviteCopy{flex:1;min-width:0}
 .shareInviteCard strong{display:block;font-size:14px}
 .shareInviteCard small{display:block;margin-top:3px;color:var(--muted);font-size:11px;line-height:1.4}
@@ -1766,7 +1770,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <div class="grid2"><div><label for="fTarget">Цель повторений</label><input id="fTarget" type="number" min="1" value="99"></div><div><label for="fGroup">Список</label><select id="fGroup"><option value="custom">Мои зикры</option><option value="morning">Утренний азкар</option><option value="evening">Вечерний азкар</option></select></div></div>
 <div class="actions"><button class="btn primary grow" id="saveZikr">Сохранить зикр</button><button class="btn" id="cancelZikr">Отмена</button></div></div>
 <div class="filters"><div class="filterControl" id="filterControl"><button class="filterTrigger" id="filterTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="filterMenu"><span id="filterCurrent">Все</span></button><div class="filterMenu" id="filterMenu" role="listbox" aria-label="Фильтр зикров"><button class="filterOption" type="button" role="option" data-filter="all" aria-selected="true">Все</button><button class="filterOption" type="button" role="option" data-filter="active" aria-selected="false">В процессе</button><button class="filterOption" type="button" role="option" data-filter="done" aria-selected="false">Цель достигнута</button></div></div><span class="small filterLabel">Без ограничений по количеству</span><select id="filter" class="filterNative" tabindex="-1" aria-hidden="true"><option value="all">Все</option><option value="active">В процессе</option><option value="done">Цель достигнута</option></select></div>
-<div class="list" id="zikrList"></div>
+<div class="list" id="zikrList"></div><button class="btn outline shareProgressTrigger" id="shareZikrProgress" type="button" hidden>Поделиться своим зикром</button>
 
 </section>
 <section id="page-adhkar" class="page active">
@@ -1789,7 +1793,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <div class="statsExpandNumbers statsExpandDays"><span>Дней с активностью</span><strong id="myDaysTotal">0</strong></div></div></section></div></div>
 <section class="dailyAyah zikrWisdom" aria-label="Слова Ибн аль-Кайима"><div class="dailyAyahLabel">НАСТАВЛЕНИЕ</div><p class="dailyAyahText">«Потребность человека в азкарах, оберегающих его от бед, больше, чем потребность в еде, в питье и одежде».</p><span class="dailyAyahSource">Ибн аль-Кайим</span></section>
 <div class="adhkarTabs"><button id="morningTab" class="active" onclick="setAdhkarTab('morning')">Утро</button><button id="eveningTab" onclick="setAdhkarTab('evening')">Вечер</button></div>
-<div class="card"><div class="row"><b id="adhkarHeading">Утренние азкары</b><span class="pill" id="adhkarProgress">0 / 0</span></div><div class="bar"><i id="adhkarBar" style="width:0%"></i></div><div class="small" id="adhkarHint">Отметь прочитанные азкары по мере выполнения.</div></div>
+<div class="card"><div class="row"><b id="adhkarHeading">Утренние азкары</b><span class="pill" id="adhkarProgress">0 / 0</span></div><div class="bar"><i id="adhkarBar" style="width:0%"></i></div><div class="small" id="adhkarHint">Отметь прочитанные азкары по мере выполнения.</div><button class="btn outline shareProgressTrigger" id="shareAdhkarProgress" type="button" hidden>Поделиться завершением</button></div>
 <div id="adhkarItems"></div>
 <div class="small" style="text-align:center;margin:15px 0">Источник текстов: <a href="https://azkar.ru/category/morning" target="_blank" rel="noopener">Azkar.ru — утро</a> · <a href="https://azkar.ru/category/evening" target="_blank" rel="noopener">вечер</a></div>
 </section>
@@ -2079,7 +2083,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 </section>
 <footer class="small">Azkar · Личные данные хранятся под твоим контролем</footer>
 </main>
-<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="adhkar" class="active"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 20 6v5.1c0 5-3.3 8.2-8 10.1V2.8Z" fill="#2879DB" fill-opacity=".95" stroke="none"/><path d="M12 2.8 20 6v5.1c0 5-3.3 8.2-8 10.1-4.7-1.9-8-5.1-8-10.1V6l8-3.2Z"/></svg></span><span>Азкары</span></button><button type="button" data-page="home"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><rect x="7" y="6.5" width="10" height="5" rx="1.2"/><path d="M9 9h6M8 15h2m4 0h2M8 18h2m4 0h2"/><path d="M12 1.8v1.7"/></svg></span><span>Зикры</span></button><button type="button" data-page="namaz"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-0.8 0) scale(0.8 1)"><path d="M5 21.5h22M7 21.5v-7.2h18v7.2"/><path d="M9 14.3c.4-3.2 2.1-5.5 7-7.2 4.9 1.7 6.6 4 7 7.2H9Z"/><path d="M2.8 21.5V5.8h2.4v15.7M2.2 5.8h3.6M2.3 11.1h3.4M2.8 5.8 4 3.4l1.2 2.4"/><path d="M26.8 21.5V5.8h2.4v15.7M26.2 5.8h3.6M26.3 11.1h3.4M26.8 5.8 28 3.4l1.2 2.4"/><path d="M14 21.5v-4.3a2 2 0 0 1 4 0v4.3M10 15.8v2.1m12-2.1v2.1"/></g></svg></span><span>Намаз</span></button><button type="button" data-page="settings"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5v2M12 18.5v2M3.5 12h2m13 0h2M6 6l1.5 1.5m9 9L18 18m0-12-1.5 1.5m-9 9L6 18"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.8"/></svg></span><span>Настройки</span></button></nav></div><div class="appModal" id="appUpdateModal" aria-hidden="true"><div class="appModalBackdrop"></div><section class="appModalPanel updateModalPanel" role="dialog" aria-modal="true" aria-labelledby="appUpdateTitle" aria-describedby="appUpdateDescription"><div class="appModalMark" aria-hidden="true"><span>↑</span></div><h3 id="appUpdateTitle">Доступно новое обновление</h3><div class="updateVersionLine"><span id="appUpdateFrom">1.0.0</span><span aria-hidden="true">→</span><strong id="appUpdateTo">1.0.1</strong></div><p id="appUpdateDescription">В новой версии:</p><ul class="updateReleaseList" id="appUpdateChanges"></ul><div class="appModalActions"><button class="btn" id="appUpdateLater" type="button">Позже</button><button class="btn primary" id="appUpdateNow" type="button">Обновить</button></div></section></div><div class="appModal" id="editZikrModal" aria-hidden="true"><div class="appModalBackdrop" id="editZikrBackdrop"></div><section class="appModalPanel zikrEditPanel" role="dialog" aria-modal="true" aria-labelledby="editZikrTitle"><div class="appModalMark" aria-hidden="true">✎</div><h3 id="editZikrTitle">Редактировать зикр</h3><label for="editZikrName">Название зикра</label><input id="editZikrName" type="text" maxlength="100" autocomplete="off" placeholder="Название зикра"><label for="editZikrTarget">Цель повторений</label><input id="editZikrTarget" type="number" min="1" step="1" inputmode="numeric"><div class="appModalActions"><button class="btn" id="cancelEditZikr" type="button">Отмена</button><button class="btn primary" id="saveEditZikr" type="button">Сохранить</button></div></section></div><div class="toast" id="toast"></div><div class="appModal azkarInstallModal" id="azkarInstallModal" aria-hidden="true"><div class="appModalBackdrop" id="azkarInstallBackdrop"></div><section class="appModalPanel" role="dialog" aria-modal="true" aria-labelledby="azkarInstallTitle"><div class="appModalMark" aria-hidden="true">↓</div><h3 id="azkarInstallTitle">Установить AZKAR</h3><p id="azkarInstallDescription">Добавь приложение на главный экран для быстрого доступа к азкарам.</p><div class="azkarInstallActions"><button class="btn primary" id="azkarInstallAction" type="button">Установить</button><button class="btn" id="azkarInstallGuide" type="button">Инструкция</button></div><p class="azkarInstallHint" id="azkarInstallHint">Установка выполняется с подтверждением на устройстве.</p></section></div><div class="appModal shareInviteModal" id="shareInviteModal" aria-hidden="true"><div class="appModalBackdrop" id="shareInviteBackdrop"></div><section class="appModalPanel" role="dialog" aria-modal="true" aria-labelledby="shareInviteTitle"><div class="appModalMark" aria-hidden="true">↗</div><h3 id="shareInviteTitle">Поделиться</h3><div class="shareInviteCount"><strong id="referralInviteTotal">—</strong><span>Всего приглашено</span></div><label class="shareLinkLabel" for="referralLinkInput">Твоя персональная ссылка</label><input class="shareLinkInput" id="referralLinkInput" type="text" readonly value="Создаём ссылку…" aria-label="Персональная ссылка для приглашения"><div class="shareInviteActions"><button class="btn primary" id="shareInviteAction" type="button" disabled>Поделиться</button><button class="btn" id="copyReferralLink" type="button" disabled>Копировать ссылку</button></div></section></div>
+<div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="adhkar" class="active"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 20 6v5.1c0 5-3.3 8.2-8 10.1V2.8Z" fill="#2879DB" fill-opacity=".95" stroke="none"/><path d="M12 2.8 20 6v5.1c0 5-3.3 8.2-8 10.1-4.7-1.9-8-5.1-8-10.1V6l8-3.2Z"/></svg></span><span>Азкары</span></button><button type="button" data-page="home"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><rect x="7" y="6.5" width="10" height="5" rx="1.2"/><path d="M9 9h6M8 15h2m4 0h2M8 18h2m4 0h2"/><path d="M12 1.8v1.7"/></svg></span><span>Зикры</span></button><button type="button" data-page="namaz"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-0.8 0) scale(0.8 1)"><path d="M5 21.5h22M7 21.5v-7.2h18v7.2"/><path d="M9 14.3c.4-3.2 2.1-5.5 7-7.2 4.9 1.7 6.6 4 7 7.2H9Z"/><path d="M2.8 21.5V5.8h2.4v15.7M2.2 5.8h3.6M2.3 11.1h3.4M2.8 5.8 4 3.4l1.2 2.4"/><path d="M26.8 21.5V5.8h2.4v15.7M26.2 5.8h3.6M26.3 11.1h3.4M26.8 5.8 28 3.4l1.2 2.4"/><path d="M14 21.5v-4.3a2 2 0 0 1 4 0v4.3M10 15.8v2.1m12-2.1v2.1"/></g></svg></span><span>Намаз</span></button><button type="button" data-page="settings"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5v2M12 18.5v2M3.5 12h2m13 0h2M6 6l1.5 1.5m9 9L18 18m0-12-1.5 1.5m-9 9L6 18"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.8"/></svg></span><span>Настройки</span></button></nav></div><div class="appModal" id="appUpdateModal" aria-hidden="true"><div class="appModalBackdrop"></div><section class="appModalPanel updateModalPanel" role="dialog" aria-modal="true" aria-labelledby="appUpdateTitle" aria-describedby="appUpdateDescription"><div class="appModalMark" aria-hidden="true"><span>↑</span></div><h3 id="appUpdateTitle">Доступно новое обновление</h3><div class="updateVersionLine"><span id="appUpdateFrom">1.0.0</span><span aria-hidden="true">→</span><strong id="appUpdateTo">1.0.1</strong></div><p id="appUpdateDescription">В новой версии:</p><ul class="updateReleaseList" id="appUpdateChanges"></ul><div class="appModalActions"><button class="btn" id="appUpdateLater" type="button">Позже</button><button class="btn primary" id="appUpdateNow" type="button">Обновить</button></div></section></div><div class="appModal" id="editZikrModal" aria-hidden="true"><div class="appModalBackdrop" id="editZikrBackdrop"></div><section class="appModalPanel zikrEditPanel" role="dialog" aria-modal="true" aria-labelledby="editZikrTitle"><div class="appModalMark" aria-hidden="true">✎</div><h3 id="editZikrTitle">Редактировать зикр</h3><label for="editZikrName">Название зикра</label><input id="editZikrName" type="text" maxlength="100" autocomplete="off" placeholder="Название зикра"><label for="editZikrTarget">Цель повторений</label><input id="editZikrTarget" type="number" min="1" step="1" inputmode="numeric"><div class="appModalActions"><button class="btn" id="cancelEditZikr" type="button">Отмена</button><button class="btn primary" id="saveEditZikr" type="button">Сохранить</button></div></section></div><div class="toast" id="toast"></div><div class="appModal azkarInstallModal" id="azkarInstallModal" aria-hidden="true"><div class="appModalBackdrop" id="azkarInstallBackdrop"></div><section class="appModalPanel" role="dialog" aria-modal="true" aria-labelledby="azkarInstallTitle"><div class="appModalMark" aria-hidden="true">↓</div><h3 id="azkarInstallTitle">Установить AZKAR</h3><p id="azkarInstallDescription">Добавь приложение на главный экран для быстрого доступа к азкарам.</p><div class="azkarInstallActions"><button class="btn primary" id="azkarInstallAction" type="button">Установить</button><button class="btn" id="azkarInstallGuide" type="button">Инструкция</button></div><p class="azkarInstallHint" id="azkarInstallHint">Установка выполняется с подтверждением на устройстве.</p></section></div><div class="appModal shareInviteModal" id="shareInviteModal" aria-hidden="true"><div class="appModalBackdrop" id="shareInviteBackdrop"></div><section class="appModalPanel" role="dialog" aria-modal="true" aria-labelledby="shareInviteTitle"><div class="appModalMark" aria-hidden="true">↗</div><h3 id="shareInviteTitle">Поделиться</h3><div class="azkarSharePreview"><canvas id="azkarShareCanvas" width="1080" height="1350" aria-label="Карточка AZKAR для публикации"></canvas></div><p class="azkarShareCaption" id="azkarShareCaption">Пусть поминание Аллаха станет частью каждого дня.</p><div class="shareInviteCount"><strong id="referralInviteTotal">—</strong><span>Всего приглашено</span></div><label class="shareLinkLabel" for="referralLinkInput">Твоя персональная ссылка</label><input class="shareLinkInput" id="referralLinkInput" type="text" readonly value="Создаём ссылку…" aria-label="Персональная ссылка для приглашения"><div class="shareInviteActions"><button class="btn primary" id="shareInviteAction" type="button" disabled>Поделиться</button><button class="btn" id="copyReferralLink" type="button" disabled>Копировать ссылку</button></div></section></div>
 <script>
 /* Temporary startup diagnostics: capture runtime errors and prevent an endless splash screen. */
 (function(){
@@ -2714,6 +2718,61 @@ function openShareInviteModal(){
   toast(error.message||'Не удалось загрузить приглашение');
  });
 }
+let azkarShareKind='invite';
+function drawAzkarShareCard(kind,link){
+ const canvas=$('azkarShareCanvas');if(!canvas)return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ const w=canvas.width,h=canvas.height;
+ const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#102234');bg.addColorStop(.55,'#17334b');bg.addColorStop(1,'#0b1927');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='rgba(218,184,111,.65)';ctx.lineWidth=3;ctx.strokeRect(42,42,w-84,h-84);
+ ctx.strokeStyle='rgba(218,184,111,.2)';ctx.lineWidth=1;ctx.strokeRect(58,58,w-116,h-116);
+ ctx.textAlign='center';ctx.fillStyle='#dfbd78';ctx.font='700 36px system-ui';ctx.fillText('✦  ПОМНИ АЛЛАХА  ✦',w/2,170);
+ ctx.fillStyle='#f7f1e4';ctx.font='800 92px system-ui';ctx.fillText('AZKAR',w/2,330);
+ ctx.fillStyle='#dfbd78';ctx.font='56px serif';ctx.fillText('☾',w/2,475);
+ const lines=kind==='morning'?['Я завершил утренние','азкары сегодня']:kind==='evening'?['Я завершил вечерние','азкары сегодня']:kind==='zikr'?['Сегодня я нашёл время','для поминания Аллаха']:['Пусть поминание Аллаха','станет частью каждого дня'];
+ ctx.fillStyle='#fff';ctx.font='600 54px system-ui';
+ lines.forEach((line,i)=>ctx.fillText(line,w/2,650+i*82));
+ ctx.fillStyle='#c9d4df';ctx.font='36px system-ui';ctx.fillText('Присоединяйся к AZKAR',w/2,900);
+ ctx.fillStyle='#dfbd78';ctx.font='600 30px system-ui';ctx.fillText('Бесплатное приложение для ежедневных азкаров',w/2,970);
+ ctx.fillStyle='#fff';ctx.font='28px system-ui';ctx.fillText('Открой ссылку и начни сегодня',w/2,1120);
+ ctx.fillStyle='#9fb4c7';ctx.font='22px system-ui';ctx.fillText('AZKAR · Помни об Аллахе',w/2,1200);
+}
+function openShareProgressModal(kind='invite'){
+ azkarShareKind=kind;
+ const title=kind==='morning'?'Утренние азкары завершены':kind==='evening'?'Вечерние азкары завершены':kind==='zikr'?'Поделись своим зикром':'Поделиться AZKAR';
+ $('shareInviteTitle').textContent=title;
+ $('azkarShareCaption').textContent=kind==='morning'?'Я завершил утренние азкары. Пусть Аллах примет наши благие дела.':kind==='evening'?'Я завершил вечерние азкары. Пусть Аллах примет наши благие дела.':kind==='zikr'?'Сегодня я нашёл время для зикра. Присоединяйся к ежедневному поминанию Аллаха.':'Пусть поминание Аллаха станет частью каждого дня.';
+ $('shareInviteModal').classList.add('visible');$('shareInviteModal').setAttribute('aria-hidden','false');
+ $('referralInviteTotal').textContent='—';$('referralLinkInput').value='Создаём ссылку…';
+ $('shareInviteAction').disabled=true;$('copyReferralLink').disabled=true;
+ drawAzkarShareCard(kind,'');
+ loadMyReferralInfo().then(link=>drawAzkarShareCard(kind,link)).catch(error=>{
+  $('referralLinkInput').value='Ссылка появится при подключении к интернету';
+  toast(error.message||'Не удалось загрузить приглашение');
+ });
+}
+async function shareAzkarProgress(){
+ const link=$('referralLinkInput').value;
+ if(!/^https?:\\/\\//.test(link)){toast('Сначала дождись создания ссылки');return}
+ const kind=azkarShareKind;
+ const text=kind==='morning'?'Я завершил утренние азкары. Пусть Аллах примет наши благие дела.':kind==='evening'?'Я завершил вечерние азкары. Пусть Аллах примет наши благие дела.':kind==='zikr'?'Сегодня я нашёл время для поминания Аллаха. Присоединяйся к AZKAR.':'Пусть поминание Аллаха станет частью каждого дня.';
+ try{
+  const canvas=$('azkarShareCanvas');
+  if(canvas&&canvas.toBlob&&navigator.share&&navigator.canShare){
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+   if(blob){
+    const file=new File([blob],'azkar-progress.png',{type:'image/png'});
+    if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'AZKAR',text,url:link});return}
+   }
+  }
+  if(navigator.share){await navigator.share({title:'AZKAR',text,url:link});return}
+  await navigator.clipboard.writeText(text+' '+link);toast('Текст и персональная ссылка скопированы');
+ }catch(error){if(error?.name!=='AbortError'){try{await navigator.clipboard.writeText(text+' '+link);toast('Ссылка скопирована. Прикрепи карточку из предпросмотра.')}catch(_){toast('Не удалось открыть меню отправки')}}}
+}
+$('shareInviteAction')?.addEventListener('click',shareAzkarProgress);
+$('shareZikrProgress')?.addEventListener('click',()=>openShareProgressModal('zikr'));
+$('shareAdhkarProgress')?.addEventListener('click',()=>openShareProgressModal(activeAdhkarTab));
 function closeShareInviteModal(){
  const modal=$('shareInviteModal');
  modal.classList.remove('visible');modal.setAttribute('aria-hidden','true');
@@ -3451,6 +3510,7 @@ function renderAdhkar(){
  renderingAdhkar=true;
  try{
   const items=BUILTIN_ADHKAR[activeAdhkarTab]||[],done=items.filter(x=>getAdhkarCount(x)>=x.target).length;
+  const shareDoneButton=$('shareAdhkarProgress');if(shareDoneButton){const complete=items.length>0&&done===items.length;shareDoneButton.hidden=!complete;shareDoneButton.textContent=activeAdhkarTab==='morning'?'Поделиться завершением утренних азкаров':'Поделиться завершением вечерних азкаров'}
   $('morningTab').classList.toggle('active',activeAdhkarTab==='morning');$('eveningTab').classList.toggle('active',activeAdhkarTab==='evening');
   $('adhkarHeading').textContent=activeAdhkarTab==='morning'?'Утренние азкары':'Вечерние азкары';
   $('adhkarProgress').textContent=`${done} / ${items.length} прочитано`;$('adhkarBar').style.width=(items.length?done/items.length*100:0)+'%';
@@ -3469,7 +3529,7 @@ function renderAdhkar(){
 }
 function render(){let k=periodKey();syncDailyHistory(k);let all=db.items,done=all.filter(x=>getRoundCount(x)>=x.target).length,avg=all.length?all.reduce((a,x)=>a+pct(x),0)/all.length:0,total=Number(db.history[k])||0;
 let f=$('filter').value,filtered=all.filter(x=>f==='all'||(f==='active'&&getRoundCount(x)<x.target)||(f==='done'&&getRoundCount(x)>=x.target));$('zikrList').innerHTML=filtered.length?filtered.map(zikrCard).join(''):'<div class="empty small">Здесь пока пусто. Добавь свой первый зикр.</div>';
-renderAdhkar();if($('statsExpandButton').getAttribute('aria-expanded')==='true')renderAllTime();
+renderAdhkar();const shareZikrButton=$('shareZikrProgress');if(shareZikrButton)shareZikrButton.hidden=!(Number(db.history?.[k])>0);if($('statsExpandButton').getAttribute('aria-expanded')==='true')renderAllTime();
 
 $('calcMethod').value=String(db.method||14);$('latitudeAdjustment').value=String(db.latitudeAdjustmentMethod||1);syncPrayerChoiceCards();syncThemeChoices();$('soundEnabled').checked=db.soundEnabled!==false;$('soundVolume').value=Math.round((Number.isFinite(Number(db.soundVolume))?Number(db.soundVolume):0.35)*100);syncSoundVolumeVisual();renderPrayer();$('offlineStatus').textContent=navigator.onLine?'Онлайн':'Офлайн'}
 
