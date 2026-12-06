@@ -1883,6 +1883,14 @@ body.adminFullscreenOpen .bottom{display:none!important}
        </table>
       </div>
       <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+       <strong>Эффективность личных приглашений</strong>
+       <p class="small">Переходы по персональным ссылкам, установки на устройстве и подтверждённые регистрации. Код приглашения используется вместо личных данных пригласившего.</p>
+       <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;min-width:560px">
+        <thead><tr style="text-align:left;color:var(--muted)"><th style="padding:8px 5px">Код приглашения</th><th style="padding:8px 5px">Переходы</th><th style="padding:8px 5px">Установки</th><th style="padding:8px 5px">Регистрации</th><th style="padding:8px 5px">Активны 7д</th><th style="padding:8px 5px">Конверсия</th></tr></thead>
+        <tbody id="adminReferrerRows"><tr><td colspan="6" class="small" style="padding:8px 5px">Загрузка…</td></tr></tbody>
+       </table></div>
+      </div>
+      <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
        <strong>Генератор рекламных ссылок</strong>
        <p class="small">Создавай отдельную ссылку для каждого блогера, канала или рекламного размещения. По ней AZKAR сохранит источник первого перехода.</p>
        <div class="grid2">
@@ -2189,7 +2197,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.85';
+const APP_VERSION='1.2.86';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2751,7 +2759,7 @@ function captureAcquisitionTouchpoint(){
   const source=(params.get('utm_source')|| (validReferral?'referral':externalReferrer||'direct')).trim().toLowerCase().slice(0,80);
   const medium=(params.get('utm_medium')|| (validReferral?'invite':externalReferrer?'referral':'none')).trim().toLowerCase().slice(0,80);
   const touchpoint={
-   source,medium,
+   source,medium,referral_code:validReferral?referralCode:'',
    campaign:(params.get('utm_campaign')||(validReferral?'personal_invite':'')).trim().toLowerCase().slice(0,120),
    content:(params.get('utm_content')||'').trim().toLowerCase().replace(/[^a-z0-9._-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,120),
    term:(params.get('utm_term')||'').slice(0,120),
@@ -2771,7 +2779,7 @@ function captureAcquisitionTouchpoint(){
      p_installation_id:getCommunityInstallationId(),
      p_source:pending.source,p_medium:pending.medium,p_campaign:pending.campaign,
      p_content:pending.content,p_term:pending.term,p_referrer_host:pending.referrer_host,
-     p_landing_path:pending.landing_path
+     p_landing_path:pending.landing_path,p_referral_code:pending.referral_code||null
     }),
     keepalive:true
    }).then(response=>{if(response.ok)localStorage.removeItem(ACQUISITION_PENDING_KEY)})
@@ -2991,6 +2999,7 @@ function renderAdminAcquisition(){
  const summary=$('adminAcquisitionSummary'),status=$('adminAcquisitionStatus'),rows=$('adminAcquisitionRows');
  if(!summary||!status||!rows)return;
  const campaignsRows=$('adminAcquisitionCampaignRows'),spendRows=$('adminAcquisitionSpendRows');
+ const referrerRows=$('adminReferrerRows');
  if(!data){
   summary.innerHTML='';status.textContent='Данные об источниках пока недоступны.';
   rows.innerHTML='<tr><td colspan="5" class="small" style="padding:8px 5px">Нет данных.</td></tr>';
@@ -3002,6 +3011,11 @@ function renderAdminAcquisition(){
  status.textContent='Первое касание на установку · '+(data.as_of||'')+' · конверсия в регистрацию: '+(totals.signup_rate===null||totals.signup_rate===undefined?'—':Number(totals.signup_rate).toLocaleString('ru-RU')+'%');
  const sources=Array.isArray(data.sources)?data.sources:[];
  rows.innerHTML=sources.map(item=>'<tr style="border-top:1px solid var(--line)"><td style="padding:8px 5px">'+esc(item.source||'—')+'</td><td style="padding:8px 5px">'+esc(item.medium||'—')+'</td><td style="padding:8px 5px">'+adminFormatCount(item.installs)+'</td><td style="padding:8px 5px">'+adminFormatCount(item.signups)+' '+(item.signup_rate===null||item.signup_rate===undefined?'':'· '+Number(item.signup_rate).toLocaleString('ru-RU')+'%')+'</td><td style="padding:8px 5px">'+adminFormatCount(item.active_7d)+'</td></tr>').join('')||'<tr><td colspan="5" class="small" style="padding:8px 5px">Источники появятся после новых переходов по ссылкам.</td></tr>';
+ const referrers=Array.isArray(adminDashboardData?.referral_funnel?.referrers)?adminDashboardData.referral_funnel.referrers:[];
+ if(referrerRows)referrerRows.innerHTML=referrers.map(item=>{
+  const rate=item.signup_rate===null||item.signup_rate===undefined?'—':Number(item.signup_rate).toLocaleString('ru-RU')+'%';
+  return '<tr style="border-top:1px solid var(--line)"><td style="padding:8px 5px;font-family:monospace">'+esc(item.referral_code||'—')+'</td><td style="padding:8px 5px">'+adminFormatCount(item.clicks)+'</td><td style="padding:8px 5px">'+adminFormatCount(item.installs)+'</td><td style="padding:8px 5px">'+adminFormatCount(item.signups)+'</td><td style="padding:8px 5px">'+adminFormatCount(item.active_7d)+'</td><td style="padding:8px 5px">'+rate+'</td></tr>';
+ }).join('')||'<tr><td colspan="6" class="small" style="padding:8px 5px">Данные появятся после новых переходов по личным ссылкам.</td></tr>';
  const money=(value,currency)=>Number(value).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+currency;
  const campaigns=Array.isArray(data.campaigns)?data.campaigns:[];
  if(campaignsRows)campaignsRows.innerHTML=campaigns.map(item=>{
