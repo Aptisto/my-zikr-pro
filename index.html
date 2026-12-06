@@ -1906,6 +1906,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
         <div><label for="adminSpendSource">Источник *</label><input id="adminSpendSource" maxlength="80" placeholder="instagram"></div>
         <div><label for="adminSpendMedium">Канал</label><input id="adminSpendMedium" maxlength="100" placeholder="social"></div>
         <div><label for="adminSpendCampaign">Кампания</label><input id="adminSpendCampaign" maxlength="160" placeholder="название размещения"></div>
+        <div><label for="adminSpendContent">Блогер / размещение</label><input id="adminSpendContent" maxlength="120" placeholder="blogger_name"></div>
         <div><label for="adminSpendDate">Дата расхода *</label><input id="adminSpendDate" type="date" required></div>
         <div><label for="adminSpendAmount">Сумма *</label><input id="adminSpendAmount" type="number" min="0" max="9999999999" step="0.01" inputmode="decimal" placeholder="0.00"></div>
         <div><label for="adminSpendCurrency">Валюта</label><select id="adminSpendCurrency"><option value="RUB">RUB · ₽</option><option value="USD">USD · $</option><option value="EUR">EUR · €</option><option value="KZT">KZT · ₸</option><option value="TRY">TRY · ₺</option></select></div>
@@ -1917,7 +1918,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
       <div style="margin-top:12px">
        <strong>Стоимость привлечения по кампаниям</strong>
        <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;min-width:700px">
-        <thead><tr style="text-align:left;color:var(--muted)"><th style="padding:8px 5px">Кампания</th><th style="padding:8px 5px">Установки</th><th style="padding:8px 5px">Регистрации</th><th style="padding:8px 5px">Активны 7д</th><th style="padding:8px 5px">Расход</th><th style="padding:8px 5px">Стоимость регистрации*</th><th style="padding:8px 5px">Стоимость активного*</th></tr></thead>
+        <thead><tr style="text-align:left;color:var(--muted)"><th style="padding:8px 5px">Кампания / блогер</th><th style="padding:8px 5px">Установки</th><th style="padding:8px 5px">Регистрации</th><th style="padding:8px 5px">Активны 7д</th><th style="padding:8px 5px">Расход</th><th style="padding:8px 5px">Стоимость регистрации*</th><th style="padding:8px 5px">Стоимость активного*</th></tr></thead>
         <tbody id="adminAcquisitionCampaignRows"><tr><td colspan="7" class="small" style="padding:8px 5px">Загрузка…</td></tr></tbody>
        </table></div>
        <p class="tiny">* Стоимость рассчитывается отдельно по каждой валюте. Если регистраций или активных установок нет, показатель не определяется.</p>
@@ -1925,7 +1926,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
       <div style="margin-top:12px">
        <strong>История расходов</strong>
        <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;min-width:520px">
-        <thead><tr style="text-align:left;color:var(--muted)"><th style="padding:8px 5px">Дата</th><th style="padding:8px 5px">Источник / кампания</th><th style="padding:8px 5px">Сумма</th><th style="padding:8px 5px">Комментарий</th></tr></thead>
+        <thead><tr style="text-align:left;color:var(--muted)"><th style="padding:8px 5px">Дата</th><th style="padding:8px 5px">Источник / кампания / блогер</th><th style="padding:8px 5px">Сумма</th><th style="padding:8px 5px">Комментарий</th></tr></thead>
         <tbody id="adminAcquisitionSpendRows"><tr><td colspan="4" class="small" style="padding:8px 5px">Пока нет записей.</td></tr></tbody>
        </table></div>
       </div>
@@ -3008,11 +3009,11 @@ function renderAdminAcquisition(){
   const spendText=spends.length?spends.map(s=>money(s.amount,s.currency)).join('<br>'):'нет данных';
   const signupCost=spends.length?spends.map(s=>s.cost_per_signup===null?'—':money(s.cost_per_signup,s.currency)).join('<br>'):'—';
   const activeCost=spends.length?spends.map(s=>s.cost_per_active===null?'—':money(s.cost_per_active,s.currency)).join('<br>'):'—';
-  return '<tr style="border-top:1px solid var(--line)"><td style="padding:8px 5px">'+esc(item.source)+' / '+esc(item.campaign)+'<div class="tiny">'+esc(item.medium)+'</div></td><td style="padding:8px 5px">'+adminFormatCount(item.installs)+'</td><td style="padding:8px 5px">'+adminFormatCount(item.signups)+'</td><td style="padding:8px 5px">'+adminFormatCount(item.active_7d)+'</td><td style="padding:8px 5px">'+spendText+'</td><td style="padding:8px 5px">'+signupCost+'</td><td style="padding:8px 5px">'+activeCost+'</td></tr>';
+  return '<tr style="border-top:1px solid var(--line)"><td style="padding:8px 5px">'+esc(item.source)+' / '+esc(item.campaign)+'<div class="tiny">'+esc(item.medium)+' · '+esc(item.content||'—')+'</div></td><td style="padding:8px 5px">'+adminFormatCount(item.installs)+'</td><td style="padding:8px 5px">'+adminFormatCount(item.signups)+'</td><td style="padding:8px 5px">'+adminFormatCount(item.active_7d)+'</td><td style="padding:8px 5px">'+spendText+'</td><td style="padding:8px 5px">'+signupCost+'</td><td style="padding:8px 5px">'+activeCost+'</td></tr>';
  }).join('')||'<tr><td colspan="7" class="small" style="padding:8px 5px">Кампании появятся после новых переходов с UTM-метками.</td></tr>';
  if(spendRows){
   const records=Array.isArray(data.spend_records)?data.spend_records:[];
-  spendRows.innerHTML=records.map(item=>'<tr style="border-top:1px solid var(--line)"><td style="padding:8px 5px;white-space:nowrap">'+esc(item.spent_on)+'</td><td style="padding:8px 5px">'+esc(item.source)+' / '+esc(item.campaign)+'<div class="tiny">'+esc(item.medium)+'</div></td><td style="padding:8px 5px;white-space:nowrap">'+money(item.amount,item.currency)+'</td><td style="padding:8px 5px">'+esc(item.notes||'—')+'</td></tr>').join('')||'<tr><td colspan="4" class="small" style="padding:8px 5px">Расходы ещё не внесены.</td></tr>';
+  spendRows.innerHTML=records.map(item=>'<tr style="border-top:1px solid var(--line)"><td style="padding:8px 5px;white-space:nowrap">'+esc(item.spent_on)+'</td><td style="padding:8px 5px">'+esc(item.source)+' / '+esc(item.campaign)+'<div class="tiny">'+esc(item.medium)+' · '+esc(item.content||'—')+'</div></td><td style="padding:8px 5px;white-space:nowrap">'+money(item.amount,item.currency)+'</td><td style="padding:8px 5px">'+esc(item.notes||'—')+'</td></tr>').join('')||'<tr><td colspan="4" class="small" style="padding:8px 5px">Расходы ещё не внесены.</td></tr>';
  }
  const dateInput=$('adminSpendDate');if(dateInput&&!dateInput.value)dateInput.value=new Date().toISOString().slice(0,10);
  const spendStatus=$('adminSpendStatus');
@@ -3049,13 +3050,13 @@ async function copyAdminAcquisitionLink(){
 async function saveAdminAcquisitionSpend(){
  const button=$('adminSpendSave'),status=$('adminSpendStatus');
  if(!button||!status||!cloudClient)return;
- const source=$('adminSpendSource').value.trim(),medium=$('adminSpendMedium').value.trim(),campaign=$('adminSpendCampaign').value.trim();
+ const source=$('adminSpendSource').value.trim(),medium=$('adminSpendMedium').value.trim(),campaign=$('adminSpendCampaign').value.trim(),content=$('adminSpendContent').value.trim();
  const spentOn=$('adminSpendDate').value,amountText=$('adminSpendAmount').value,currency=$('adminSpendCurrency').value,notes=$('adminSpendNotes').value.trim();
  const amount=Number(amountText);
  if(!source||!spentOn||amountText===''||!Number.isFinite(amount)||amount<0){status.textContent='Заполни источник, дату и корректную неотрицательную сумму.';return;}
  button.disabled=true;button.textContent='Сохраняем…';status.textContent='Записываем расход…';
  try{
-  const {data:result,error}=await cloudClient.rpc('admin_save_acquisition_spend',{p_source:source,p_medium:medium||null,p_campaign:campaign||null,p_spent_on:spentOn,p_amount:amount,p_currency:currency,p_notes:notes||null});
+  const {data:result,error}=await cloudClient.rpc('admin_save_acquisition_spend',{p_source:source,p_medium:medium||null,p_campaign:campaign||null,p_spent_on:spentOn,p_amount:amount,p_currency:currency,p_notes:notes||null,p_content:content||null});
   if(error)throw error;
   const {data:analytics,error:analyticsError}=await cloudClient.rpc('admin_get_acquisition_analytics');
   if(analyticsError)throw analyticsError;
