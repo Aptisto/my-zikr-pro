@@ -3258,6 +3258,11 @@ async function syncPersonalCloud(){
   let session=sessionData.session;
   if(!session){const {data,error}=await cloudClient.auth.signInAnonymously();if(error)throw error;session=data.session}
   cloudUser=session.user;
+  try{
+   const installationId=getCommunityInstallationId();
+   const {error:linkError}=await cloudClient.rpc('link_my_installation',{p_installation_id:installationId});
+   if(linkError)throw linkError;
+  }catch(linkError){console.warn('Installation retention link unavailable:',linkError)}
   refreshAccountSecurityPanel();
   refreshAdminPanelAccess();
   await processIncomingReferral();
