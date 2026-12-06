@@ -2707,17 +2707,7 @@ async function loadMyReferralInfo(){
  $('copyReferralLink').disabled=false;
  return url.toString();
 }
-function openShareInviteModal(){
- const modal=$('shareInviteModal');
- modal.classList.add('visible');modal.setAttribute('aria-hidden','false');
- $('referralInviteTotal').textContent='—';
- $('referralLinkInput').value='Создаём ссылку…';
- $('shareInviteAction').disabled=true;$('copyReferralLink').disabled=true;
- loadMyReferralInfo().catch(error=>{
-  $('referralLinkInput').value='Ссылка появится при подключении к интернету';
-  toast(error.message||'Не удалось загрузить приглашение');
- });
-}
+function openShareInviteModal(){openShareProgressModal('invite')}
 let azkarShareKind='invite';
 function drawAzkarShareCard(kind,link){
  const canvas=$('azkarShareCanvas');if(!canvas)return;
@@ -2754,7 +2744,7 @@ function openShareProgressModal(kind='invite'){
 }
 async function shareAzkarProgress(){
  const link=$('referralLinkInput').value;
- if(!/^https?:\\/\\//.test(link)){toast('Сначала дождись создания ссылки');return}
+ if(!(link.startsWith('https://')||link.startsWith('http://'))){toast('Сначала дождись создания ссылки');return}
  const kind=azkarShareKind;
  const text=kind==='morning'?'Я завершил утренние азкары. Пусть Аллах примет наши благие дела.':kind==='evening'?'Я завершил вечерние азкары. Пусть Аллах примет наши благие дела.':kind==='zikr'?'Сегодня я нашёл время для поминания Аллаха. Присоединяйся к AZKAR.':'Пусть поминание Аллаха станет частью каждого дня.';
  try{
