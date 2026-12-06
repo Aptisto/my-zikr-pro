@@ -1883,6 +1883,23 @@ body.adminFullscreenOpen .bottom{display:none!important}
        </table>
       </div>
       <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+       <strong>Генератор рекламных ссылок</strong>
+       <p class="small">Создавай отдельную ссылку для каждого блогера, канала или рекламного размещения. По ней AZKAR сохранит источник первого перехода.</p>
+       <div class="grid2">
+        <div><label for="adminLinkSource">Источник *</label><input id="adminLinkSource" maxlength="80" placeholder="instagram"></div>
+        <div><label for="adminLinkMedium">Канал *</label><input id="adminLinkMedium" maxlength="100" placeholder="social"></div>
+        <div><label for="adminLinkCampaign">Кампания *</label><input id="adminLinkCampaign" maxlength="120" placeholder="ramadan_2027"></div>
+        <div><label for="adminLinkContent">Блогер / размещение</label><input id="adminLinkContent" maxlength="120" placeholder="blogger_name"></div>
+       </div>
+       <button class="btn" type="button" onclick="generateAdminAcquisitionLink()">Создать ссылку</button>
+       <div id="adminGeneratedLinkWrap" hidden style="margin-top:10px">
+        <label for="adminGeneratedLink">Готовая ссылка</label>
+        <textarea id="adminGeneratedLink" rows="3" readonly style="width:100%;overflow-wrap:anywhere"></textarea>
+        <button class="btn primary" type="button" onclick="copyAdminAcquisitionLink()">Копировать ссылку</button>
+       </div>
+       <p id="adminLinkStatus" class="small" role="status">Используй одинаковые источник, канал и кампанию при внесении рекламных расходов.</p>
+      </div>
+      <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
        <strong>Добавить рекламные расходы</strong>
        <p class="small">Укажи фактическую сумму размещения. Для корректного расчёта источник, канал и кампания должны совпадать с UTM-метками ссылки.</p>
        <div class="grid2">
@@ -3000,6 +3017,34 @@ function renderAdminAcquisition(){
  const dateInput=$('adminSpendDate');if(dateInput&&!dateInput.value)dateInput.value=new Date().toISOString().slice(0,10);
  const spendStatus=$('adminSpendStatus');
  if(spendStatus&&!(Array.isArray(data.spend_records)&&data.spend_records.length))spendStatus.textContent='Расходы не заполнены — стоимость привлечения пока не рассчитывается.';
+}
+function normalizeAcquisitionTag(value){
+ return String(value||'').trim().toLowerCase().replace(/[^a-z0-9._-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,120);
+}
+function generateAdminAcquisitionLink(){
+ const source=normalizeAcquisitionTag($('adminLinkSource')?.value);
+ const medium=normalizeAcquisitionTag($('adminLinkMedium')?.value);
+ const campaign=normalizeAcquisitionTag($('adminLinkCampaign')?.value);
+ const content=normalizeAcquisitionTag($('adminLinkContent')?.value);
+ const status=$('adminLinkStatus'),wrap=$('adminGeneratedLinkWrap'),output=$('adminGeneratedLink');
+ if(!source||!medium||!campaign){if(status)status.textContent='Заполни источник, канал и кампанию.';return;}
+ const url=new URL(location.pathname,location.origin);
+ url.searchParams.set('utm_source',source);
+ url.searchParams.set('utm_medium',medium);
+ url.searchParams.set('utm_campaign',campaign);
+ if(content)url.searchParams.set('utm_content',content);
+ if(output)output.value=url.toString();
+ if(wrap)wrap.hidden=false;
+ if(status)status.textContent='Ссылка создана. Проверь её и скопируй перед отправкой.';
+}
+async function copyAdminAcquisitionLink(){
+ const output=$('adminGeneratedLink'),status=$('adminLinkStatus');
+ if(!output?.value)return;
+ try{
+  if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(output.value);
+  else{output.focus();output.select();if(!document.execCommand('copy'))throw new Error('copy_failed');}
+  if(status)status.textContent='Ссылка скопирована.';
+ }catch(error){if(status)status.textContent='Не удалось скопировать автоматически. Выдели ссылку и скопируй вручную.';}
 }
 async function saveAdminAcquisitionSpend(){
  const button=$('adminSpendSave'),status=$('adminSpendStatus');
