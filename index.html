@@ -1861,6 +1861,17 @@ body.adminFullscreenOpen .bottom{display:none!important}
       <section class="adminChartCard"><div class="adminChartTitle"><strong>Активность сообщества</strong><small id="adminActivityTotal">За 7 дней</small></div><div id="adminActivityChart" class="adminBarChart" aria-label="Повторения зикров и азкаров, завершения по дням"></div></section>
        <section class="adminChartCard"><div class="adminChartTitle"><strong>Активные участники</strong><small id="adminParticipantsTotal">По дням</small></div><div id="adminParticipantsChart" class="adminBarChart" aria-label="Число активных участников по дням"></div></section>
      </div>
+     <section class="adminChartCard" style="margin-top:12px">
+      <div class="adminChartTitle"><strong>Удержание пользователей</strong><small>Возврат после первого дня активности · 30 дней</small></div>
+      <div id="adminRetentionSummary" class="grid3" style="margin:10px 0"></div>
+      <p id="adminRetentionStatus" class="small" role="status">Загрузка когорт…</p>
+      <div style="overflow-x:auto">
+       <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:520px">
+        <thead><tr style="text-align:left;color:var(--muted)"><th style="padding:8px 5px">Когорта</th><th style="padding:8px 5px">Установки</th><th style="padding:8px 5px">D1</th><th style="padding:8px 5px">D7</th><th style="padding:8px 5px">D30</th></tr></thead>
+        <tbody id="adminRetentionRows"><tr><td colspan="5" class="small" style="padding:8px 5px">Загрузка…</td></tr></tbody>
+       </table>
+      </div>
+     </section>
 
     </div>
    </section>
@@ -2818,6 +2829,9 @@ async function refreshAdminPanelAccess(){
   if(error)throw error;
   const {data:funnelData,error:funnelError}=await cloudClient.rpc('admin_get_referral_funnel');
   if(!funnelError&&funnelData)data.referral_funnel=funnelData;
+  const {data:retentionData,error:retentionError}=await cloudClient.rpc('admin_get_retention_cohorts');
+  if(!retentionError&&retentionData)data.retention=retentionData;
+  else if(retentionError)console.warn('Retention analytics unavailable:',retentionError);
   const allowedRoles=['owner','co_owner','chief_admin','editor','support','analyst'];
   if(!data||!allowedRoles.includes(data.role)){adminDashboardData=null;card.hidden=true;return}
   adminDashboardData=data;
@@ -2846,8 +2860,34 @@ function renderAdminMiniChart(targetId,rows,valueKey,periodLabel,totalId){
  const total=values.reduce((sum,value)=>sum+value,0);
  if($(totalId))$(totalId).textContent=periodLabel+' · '+adminFormatCount(total);
 }
+function renderAdminRetention(){
+ const data=adminDashboardData?.retention;
+ const summary=$('adminRetentionSummary'),status=$('adminRetentionStatus'),rows=$('adminRetentionRows');
+ if(!summary||!status||!rows)return;
+ if(!data){
+  summary.innerHTML='';
+  status.textContent='Данные удержания пока недоступны.';
+  rows.innerHTML='<tr><td colspan="5" class="small" style="padding:8px 5px">Нет данных.</td></tr>';
+  return;
+ }
+ const metrics=[
+  ['D1',data.summary?.d1_rate,data.summary?.d1_returned,data.summary?.d1_users],
+  ['D7',data.summary?.d7_rate,data.summary?.d7_returned,data.summary?.d7_users],
+  ['D30',data.summary?.d30_rate,data.summary?.d30_returned,data.summary?.d30_users]
+ ];
+ summary.innerHTML=metrics.map(([label,rate,returned,total])=>'<div class="metric"><b>'+ (rate===null||rate===undefined?'—':Number(rate).toLocaleString('ru-RU')+'%') +'</b><span>'+label+' · '+(total?adminFormatCount(returned)+' / '+adminFormatCount(total):'недостаточно зрелых когорт')+'</span></div>').join('');
+ status.textContent='Когорты по первому зафиксированному дню активности · '+(data.as_of||'')+' · часовой пояс '+(data.timezone||'Europe/Moscow');
+ const cohorts=Array.isArray(data.cohorts)?data.cohorts:[];
+ rows.innerHTML=cohorts.slice().reverse().map(item=>{
+  const rate=value=>value===null||value===undefined?'—':Number(value).toLocaleString('ru-RU')+'%';
+  const date=item.day?new Date(item.day+'T12:00:00').toLocaleDateString('ru-RU'):'—';
+  const cell=(value,pct)=>value===null||value===undefined?'—':adminFormatCount(value)+' · '+rate(pct);
+  return '<tr style="border-top:1px solid var(--line)"><td style="padding:8px 5px;white-space:nowrap">'+esc(date)+'</td><td style="padding:8px 5px">'+adminFormatCount(item.users)+'</td><td style="padding:8px 5px">'+cell(item.d1_returned,item.d1_rate)+'</td><td style="padding:8px 5px">'+cell(item.d7_returned,item.d7_rate)+'</td><td style="padding:8px 5px">'+cell(item.d30_returned,item.d30_rate)+'</td></tr>';
+ }).join('')||'<tr><td colspan="5" class="small" style="padding:8px 5px">Пока нет когорт с активностью.</td></tr>';
+}
 function renderAdminAnalytics(){
  if(!adminDashboardData)return;
+ renderAdminRetention();
  const days=adminAnalyticsPeriod;
  const signups=(Array.isArray(adminDashboardData.daily_signups)?adminDashboardData.daily_signups:[]).slice(-days);
  const activity=(Array.isArray(adminDashboardData.daily_activity)?adminDashboardData.daily_activity:[]).slice(-days);
