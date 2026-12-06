@@ -2734,7 +2734,7 @@ function captureAcquisitionTouchpoint(){
   const medium=(params.get('utm_medium')|| (validReferral?'invite':externalReferrer?'referral':'none')).trim().toLowerCase().slice(0,80);
   const touchpoint={
    source,medium,
-   campaign:(params.get('utm_campaign')||(validReferral?'personal_invite':'')).slice(0,120),
+   campaign:(params.get('utm_campaign')||(validReferral?'personal_invite':'')).trim().toLowerCase().slice(0,120),
    content:(params.get('utm_content')||'').slice(0,120),
    term:(params.get('utm_term')||'').slice(0,120),
    referrer_host:externalReferrer,
