@@ -1872,6 +1872,17 @@ body.adminFullscreenOpen .bottom{display:none!important}
        </table>
       </div>
      </section>
+     <section class="adminChartCard" style="margin-top:12px">
+      <div class="adminChartTitle"><strong>Источники привлечения</strong><small>Первый источник для каждой установки</small></div>
+      <div id="adminAcquisitionSummary" class="grid3" style="margin:10px 0"></div>
+      <p id="adminAcquisitionStatus" class="small" role="status">Загрузка источников…</p>
+      <div style="overflow-x:auto">
+       <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:500px">
+        <thead><tr style="text-align:left;color:var(--muted)"><th style="padding:8px 5px">Источник</th><th style="padding:8px 5px">Канал</th><th style="padding:8px 5px">Установки</th><th style="padding:8px 5px">Регистрации</th><th style="padding:8px 5px">Активны 7д</th></tr></thead>
+        <tbody id="adminAcquisitionRows"><tr><td colspan="5" class="small" style="padding:8px 5px">Загрузка…</td></tr></tbody>
+       </table>
+      </div>
+     </section>
 
     </div>
    </section>
@@ -2682,6 +2693,44 @@ function applyPersonalCloudSnapshot(payload,preserveLocalCounts=true){
 
 // Персональные пригласительные ссылки. Код из URL сохраняется до создания новой анонимной учётной записи.
 const REFERRAL_PENDING_KEY='mzp_pending_referral_v1';
+const ACQUISITION_PENDING_KEY='mzp_pending_acquisition_v1';
+function captureAcquisitionTouchpoint(){
+ try{
+  const url=new URL(location.href),params=url.searchParams;
+  const referralCode=(params.get('ref')||'').trim().toLowerCase();
+  const validReferral=/^[a-f0-9]{12}$/.test(referralCode);
+  const externalReferrer=document.referrer?new URL(document.referrer).hostname.replace(/^www\\./,''):'';
+  const source=(params.get('utm_source')|| (validReferral?'referral':externalReferrer||'direct')).trim().toLowerCase().slice(0,80);
+  const medium=(params.get('utm_medium')|| (validReferral?'invite':externalReferrer?'referral':'none')).trim().toLowerCase().slice(0,80);
+  const touchpoint={
+   source,medium,
+   campaign:(params.get('utm_campaign')||(validReferral?'personal_invite':'')).slice(0,120),
+   content:(params.get('utm_content')||'').slice(0,120),
+   term:(params.get('utm_term')||'').slice(0,120),
+   referrer_host:externalReferrer,
+   landing_path:location.pathname.slice(0,240)
+  };
+  const existing=localStorage.getItem(ACQUISITION_PENDING_KEY);
+  if(!existing||params.has('utm_source')||validReferral||externalReferrer){
+   localStorage.setItem(ACQUISITION_PENDING_KEY,JSON.stringify(touchpoint));
+  }
+  const pending=JSON.parse(localStorage.getItem(ACQUISITION_PENDING_KEY)||'null');
+  if(pending){
+   fetch(COMMUNITY_STATS_URL+'record_acquisition_touchpoint',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY,'Prefer':'return=minimal'},
+    body:JSON.stringify({
+     p_installation_id:getCommunityInstallationId(),
+     p_source:pending.source,p_medium:pending.medium,p_campaign:pending.campaign,
+     p_content:pending.content,p_term:pending.term,p_referrer_host:pending.referrer_host,
+     p_landing_path:pending.landing_path
+    }),
+    keepalive:true
+   }).then(response=>{if(response.ok)localStorage.removeItem(ACQUISITION_PENDING_KEY)})
+    .catch(error=>console.warn('Acquisition attribution will retry on next visit:',error));
+  }
+ }catch(error){console.warn('Acquisition attribution unavailable:',error)}
+}
 (function captureReferralCode(){
  try{
   const url=new URL(location.href),code=(url.searchParams.get('ref')||'').trim().toLowerCase();
@@ -2695,6 +2744,7 @@ const REFERRAL_PENDING_KEY='mzp_pending_referral_v1';
     keepalive:true
    }).catch(error=>console.warn('Referral click will be retried after app startup:',error));
   }
+  captureAcquisitionTouchpoint();
   if(url.searchParams.has('ref')){url.searchParams.delete('ref');history.replaceState(history.state,'',url.pathname+(url.search||'')+url.hash);}
  }catch(error){console.warn('Referral link could not be parsed',error)}
 })();
@@ -2832,6 +2882,9 @@ async function refreshAdminPanelAccess(){
   const {data:retentionData,error:retentionError}=await cloudClient.rpc('admin_get_retention_cohorts');
   if(!retentionError&&retentionData)data.retention=retentionData;
   else if(retentionError)console.warn('Retention analytics unavailable:',retentionError);
+  const {data:acquisitionData,error:acquisitionError}=await cloudClient.rpc('admin_get_acquisition_analytics');
+  if(!acquisitionError&&acquisitionData)data.acquisition=acquisitionData;
+  else if(acquisitionError)console.warn('Acquisition analytics unavailable:',acquisitionError);
   const allowedRoles=['owner','co_owner','chief_admin','editor','support','analyst'];
   if(!data||!allowedRoles.includes(data.role)){adminDashboardData=null;card.hidden=true;return}
   adminDashboardData=data;
@@ -2885,9 +2938,28 @@ function renderAdminRetention(){
   return '<tr style="border-top:1px solid var(--line)"><td style="padding:8px 5px;white-space:nowrap">'+esc(date)+'</td><td style="padding:8px 5px">'+adminFormatCount(item.users)+'</td><td style="padding:8px 5px">'+cell(item.d1_returned,item.d1_rate)+'</td><td style="padding:8px 5px">'+cell(item.d7_returned,item.d7_rate)+'</td><td style="padding:8px 5px">'+cell(item.d30_returned,item.d30_rate)+'</td></tr>';
  }).join('')||'<tr><td colspan="5" class="small" style="padding:8px 5px">Пока нет когорт с активностью.</td></tr>';
 }
+function renderAdminAcquisition(){
+ const data=adminDashboardData?.acquisition;
+ const summary=$('adminAcquisitionSummary'),status=$('adminAcquisitionStatus'),rows=$('adminAcquisitionRows');
+ if(!summary||!status||!rows)return;
+ if(!data){
+  summary.innerHTML='';
+  status.textContent='Данные об источниках пока недоступны.';
+  rows.innerHTML='<tr><td colspan="5" class="small" style="padding:8px 5px">Нет данных.</td></tr>';
+  return;
+ }
+ const totals=data.totals||{};
+ summary.innerHTML=[
+  ['Установки',totals.installs],['Регистрации',totals.signups],['Активны за 7 дней',totals.active_7d]
+ ].map(([label,value])=>'<div class="metric"><b>'+adminFormatCount(value)+'</b><span>'+label+'</span></div>').join('');
+ status.textContent='Первое касание на установку · '+(data.as_of||'')+' · конверсия в регистрацию: '+(totals.signup_rate===null||totals.signup_rate===undefined?'—':Number(totals.signup_rate).toLocaleString('ru-RU')+'%');
+ const sources=Array.isArray(data.sources)?data.sources:[];
+ rows.innerHTML=sources.map(item=>'<tr style="border-top:1px solid var(--line)"><td style="padding:8px 5px">'+esc(item.source||'—')+'</td><td style="padding:8px 5px">'+esc(item.medium||'—')+'</td><td style="padding:8px 5px">'+adminFormatCount(item.installs)+'</td><td style="padding:8px 5px">'+adminFormatCount(item.signups)+' '+(item.signup_rate===null||item.signup_rate===undefined?'':'· '+Number(item.signup_rate).toLocaleString('ru-RU')+'%')+'</td><td style="padding:8px 5px">'+adminFormatCount(item.active_7d)+'</td></tr>').join('')||'<tr><td colspan="5" class="small" style="padding:8px 5px">Источники появятся после новых переходов по ссылкам.</td></tr>';
+}
 function renderAdminAnalytics(){
  if(!adminDashboardData)return;
  renderAdminRetention();
+ renderAdminAcquisition();
  const days=adminAnalyticsPeriod;
  const signups=(Array.isArray(adminDashboardData.daily_signups)?adminDashboardData.daily_signups:[]).slice(-days);
  const activity=(Array.isArray(adminDashboardData.daily_activity)?adminDashboardData.daily_activity:[]).slice(-days);
