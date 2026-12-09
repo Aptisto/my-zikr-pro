@@ -1,7 +1,5 @@
 import { chromium } from 'playwright';
-
 import { readFile } from 'node:fs/promises';
-import { chromium } from 'playwright';
 
 const base = process.env.AZKAR_URL || 'https://aptisto.github.io/my-zikr-pro/';
 const expected = JSON.parse(await readFile(new URL('../../release.json', import.meta.url), 'utf8')).version;
