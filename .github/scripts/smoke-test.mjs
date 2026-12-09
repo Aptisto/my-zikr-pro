@@ -1,24 +1,28 @@
 import { chromium } from 'playwright';
 
+import { readFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
 const base = process.env.AZKAR_URL || 'https://aptisto.github.io/my-zikr-pro/';
-const releaseResponse = await fetch(base + 'release.json?ci=' + Date.now(), { cache: 'no-store' });
-if (!releaseResponse.ok) throw new Error('Cannot read production release.json');
-const expected = (await releaseResponse.json()).version;
+const expected = JSON.parse(await readFile(new URL('../../release.json', import.meta.url), 'utf8')).version;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 let html = '';
 let ready = false;
+let publishedRelease = null;
 for (let attempt = 0; attempt < 36; attempt++) {
   try {
+    const releaseResponse = await fetch(base + 'release.json?ci=' + Date.now(), { cache: 'no-store' });
+    if (releaseResponse.ok) publishedRelease = (await releaseResponse.json()).version || null;
     const response = await fetch(base + '?ci=' + Date.now(), { cache: 'no-store' });
     if (response.ok) {
       html = await response.text();
-      if (html.includes(`const APP_VERSION='${expected}';`)) { ready = true; break; }
+      if (publishedRelease === expected && html.includes(`const APP_VERSION='${expected}';`)) { ready = true; break; }
     }
   } catch {}
   await sleep(5000);
 }
-if (!ready) throw new Error(`GitHub Pages did not publish version ${expected} within 3 minutes: ${base}`);
+if (!ready) throw new Error(`GitHub Pages is stale: source release ${expected}, published release ${publishedRelease || 'unavailable'}; page did not publish the matching version within 3 minutes: ${base}`);
 
 const browser = await chromium.launch({ headless: true });
 try {
