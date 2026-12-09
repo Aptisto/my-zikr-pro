@@ -3662,7 +3662,7 @@ function setAccountOtpPanel(visible){
 async function requestAccountMagicLink(){
   const input=$('accountSecurityEmail'),button=$('accountSecurityLogin'),feedback=$('accountSecurityFeedback');
   const email=String(input?.value||'').trim().toLowerCase();
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){feedback.textContent='Введи email существующего аккаунта.';return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){feedback.textContent='Введи email существующего аккаунта.';return}
   if(!cloudClient){feedback.textContent='Облачная авторизация пока недоступна.';return}
   if(button){button.disabled=true;button.textContent='Отправляем ссылку…'}
   try{
@@ -3677,10 +3677,21 @@ async function requestAccountMagicLink(){
    const backup={savedAt:new Date().toISOString(),db:localDb?JSON.parse(localDb):null,freeTasbihCount:localStorage.getItem('mzp_free_tasbih_count'),settingsBackup:localStorage.getItem('mzp_settings_backup_v1'),cloudDirty:localStorage.getItem('mzp_cloud_dirty')};
    localStorage.setItem(ACCOUNT_LOGIN_BACKUP_KEY,JSON.stringify(backup));
    localStorage.setItem(ACCOUNT_LOGIN_PENDING_KEY,'1');
+   // Create a one-time secure handoff so Safari can pass the verified session
+   // back to the separately-installed iOS PWA.
+   const handoffId=crypto.randomUUID();
+   const secretBytes=crypto.getRandomValues(new Uint8Array(32));
+   const secret=Array.from(secretBytes,b=>b.toString(16).padStart(2,'0')).join('');
+   await callIosAuthHandoff({action:'create',handoffId,secret,email});
+   localStorage.setItem(IOS_AUTH_HANDOFF_KEY,JSON.stringify({handoffId,secret,createdAt:Date.now(),email}));
    const redirectTo=window.location.origin+window.location.pathname;
    const {error}=await cloudClient.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:redirectTo}});
-   if(error)throw error;
-   feedback.textContent='Ссылка отправлена на '+email+'. Открой письмо в Safari, перейди по ссылке, затем вернись в установленное приложение AZKAR. Не закрывай приложение.';
+   if(error){
+    await callIosAuthHandoff({action:'cancel',handoffId,secret}).catch(()=>{});
+    localStorage.removeItem(IOS_AUTH_HANDOFF_KEY);
+    throw error;
+   }
+   feedback.textContent='Ссылка отправлена на '+email+'. Открой письмо в Safari, подтверди вход, затем вернись в установленное приложение AZKAR. Не закрывай приложение.';
   }catch(error){
    console.warn('Account magic-link request failed:',error);
    feedback.textContent=/rate limit|too many requests/i.test(String(error?.message||''))?'Слишком много запросов. Подожди и попробуй снова.':(error?.message||'Не удалось отправить ссылку. Проверь email и попробуй снова.');
