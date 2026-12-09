@@ -3616,7 +3616,7 @@ $('accountSecuritySend')?.addEventListener('click',async()=>{
 
 async function syncPersonalCloud(){
  if(personalCloudBusy||!cloudClient||!navigator.onLine)return;
- if(personalCloudConflict||localStorage.getItem('mzp_cloud_conflict_v1')==='1'){
+ if((personalCloudConflict||localStorage.getItem('mzp_cloud_conflict_v1')==='1')&&localStorage.getItem('mzp_account_login_pending_v1')!=='1'){
   personalCloudConflict=true;
   setPersonalCloudStatus('Конфликт синхронизации: локальные данные сохранены на устройстве');
   return;
