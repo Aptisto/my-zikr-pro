@@ -2207,7 +2207,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.88';
+const APP_VERSION='1.2.89';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -3586,7 +3586,7 @@ $('accountSecurityLogin')?.addEventListener('click',async()=>{
   localStorage.setItem(ACCOUNT_LOGIN_BACKUP_KEY,JSON.stringify(backup));
   localStorage.setItem(ACCOUNT_LOGIN_PENDING_KEY,'1');
   feedback.textContent='Сохраняем гостевые данные на этом устройстве и приостанавливаем их отправку в облако…';
-  const redirectTo=window.location.origin+window.location.pathname+window.location.search;
+  const redirectTo='https://aptisto.github.io/my-zikr-pro/';
   const {error}=await cloudClient.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:redirectTo}});
   if(error)throw error;
   feedback.textContent='Ссылка для входа отправлена на '+email+'. Открой письмо на этом устройстве. После перехода AZKAR загрузит личные данные и права прежнего аккаунта. Гостевая копия сохранена отдельно.';
@@ -3728,6 +3728,15 @@ async function initPersonalCloudSync(){
  if(!window.supabase?.createClient){setPersonalCloudStatus('Облачная синхронизация недоступна');return}
  try{
   cloudClient=window.supabase.createClient(PUSH_PROJECT_URL,PUSH_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  cloudClient.auth.onAuthStateChange((event,session)=>{
+   if(event==='SIGNED_IN'&&session?.user&&!session.user.is_anonymous&&localStorage.getItem('mzp_account_login_pending_v1')==='1'){
+    setTimeout(()=>{
+     syncPersonalCloud();
+     refreshAccountSecurityPanel();
+     refreshAdminPanelAccess();
+    },0);
+   }
+  });
   await loadPublicAdCampaigns();
   await syncPersonalCloud();
   await loadPublishedAdhkar();
