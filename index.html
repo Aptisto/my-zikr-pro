@@ -3629,13 +3629,16 @@ async function syncPersonalCloud(){
   if(sessionError)throw sessionError;
   let session=sessionData.session;
   const accountLoginPending=localStorage.getItem('mzp_account_login_pending_v1')==='1';
-  if(accountLoginPending){
+  if(accountLoginPending&&(!session||session.user?.is_anonymous)){
    personalCloudReady=false;
    setPersonalCloudStatus('Синхронизация приостановлена до завершения входа в существующий аккаунт');
-   if(session?.user&&!session.user.is_anonymous){
-    // A verified sign-in event clears this flag and restarts sync.
-   }
    return;
+  }
+  if(accountLoginPending&&session?.user&&!session.user.is_anonymous){
+   localStorage.setItem('mzp_cloud_dirty','0');
+   ['mzp_cloud_conflict_payload_v1','mzp_cloud_conflict_revision_v1','mzp_cloud_conflict_v1'].forEach(key=>localStorage.removeItem(key));
+   personalCloudConflict=false;
+   localStorage.removeItem('mzp_account_login_pending_v1');
   }
   if(!session){const {data,error}=await cloudClient.auth.signInAnonymously();if(error)throw error;session=data.session}
   cloudUser=session.user;
