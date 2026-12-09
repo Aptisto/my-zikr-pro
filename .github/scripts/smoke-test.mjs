@@ -46,7 +46,12 @@ try {
 
   const sw = await page.evaluate(async () => {
     if (!('serviceWorker' in navigator)) return { supported: false };
-    const registration = await navigator.serviceWorker.getRegistration();
+    let registration = null;
+    for (let attempt = 0; attempt < 30; attempt++) {
+      registration = await navigator.serviceWorker.getRegistration();
+      if (registration?.active) break;
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
     return { supported: true, active: !!registration?.active, scope: registration?.scope || null };
   });
   if (!sw.supported || !sw.active) throw new Error('Service Worker is not active on production');
