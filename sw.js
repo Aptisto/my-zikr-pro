@@ -16,8 +16,8 @@
  * 4) broken legacy-bridge cleanup/installation syntax.
  * UI, content and styling changes must not alter this contract.
  * ===================================================================== */
-const APP_VERSION='1.2.87';
-const CACHE_NAME='moy-zikr-pro-v240';
+const APP_VERSION='1.2.88';
+const CACHE_NAME='moy-zikr-pro-v241';
 const CONSENT_DB = 'mzp-update-control';
 // One-time owner-authorized emergency recovery: install and activate 1.2.74 without a prompt.
 const AUTO_APPROVE_VERSION='1.2.74';
