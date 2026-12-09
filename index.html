@@ -3611,16 +3611,16 @@ async function callIosAuthHandoff(payload){
  if(!response.ok&&response.status!==202)throw new Error(result.error||'HANDOFF_REQUEST_FAILED');
  return {...result,status:response.status};
 }
-async function publishIosAuthHandoff(handoffId,session){
- if(!handoffId||!session?.access_token||!session?.refresh_token)return;
+async function publishIosAuthHandoff(email,session){
+ if(!email||!session?.access_token||!session?.refresh_token)return;
  try{
-  await callIosAuthHandoff({action:'publish',handoffId,accessToken:session.access_token,refreshToken:session.refresh_token});
+  await callIosAuthHandoff({action:'publish',email,accessToken:session.access_token,refreshToken:session.refresh_token});
   // Safari keeps no second copy of the refresh token; the installed PWA becomes the active client.
   await cloudClient.auth.signOut({scope:'local'});
-  const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete('azkar_handoff');
-  history.replaceState({},document.title,cleanUrl.pathname+cleanUrl.search+cleanUrl.hash);
   const status=$('accountSecurityFeedback');if(status)status.textContent='Вход подтверждён. Вернись в установленное приложение AZKAR для завершения авторизации.';
- }catch(error){console.warn('iOS app auth handoff publish failed:',error)}
+ }catch(error){
+  if(!/HANDOFF_NOT_FOUND/.test(String(error?.message||'')))console.warn('iOS app auth handoff publish failed:',error);
+ }
 }
 async function resumeIosAuthHandoff(){
  if(!cloudClient||!navigator.onLine||iosAuthHandoffBusy||!isIosStandaloneApp())return;
@@ -3679,11 +3679,11 @@ $('accountSecurityLogin')?.addEventListener('click',async()=>{
   feedback.textContent='Сохраняем гостевые данные на этом устройстве и приостанавливаем их отправку в облако…';
   const handoffId=crypto.randomUUID();
   const handoffSecret=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x=>x.toString(16).padStart(2,'0')).join('');
-  const handoffCreated=await callIosAuthHandoff({action:'create',handoffId,secret:handoffSecret});
+  const handoffCreated=await callIosAuthHandoff({action:'create',handoffId,secret:handoffSecret,email});
   if(!handoffCreated.ok)throw new Error('Не удалось подготовить безопасный переход в приложение.');
   localStorage.setItem(IOS_AUTH_HANDOFF_KEY,JSON.stringify({handoffId,secret:handoffSecret,createdAt:Date.now()}));
-  // The Safari callback carries only the short-lived handoff ID; tokens are never put in the URL.
-  const redirectTo='https://aptisto.github.io/my-zikr-pro/?azkar_handoff='+encodeURIComponent(handoffId);
+  // Keep the configured production redirect URL exact; the server matches the verified account email.
+  const redirectTo='https://aptisto.github.io/my-zikr-pro/';
   const {error}=await cloudClient.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:redirectTo}});
   if(error)throw error;
   feedback.textContent='Ссылка для входа отправлена на '+email+'. Открой письмо в Safari. После подтверждения вернись в установленное приложение AZKAR — вход, личные данные и права администратора восстановятся автоматически. Гостевая копия сохранена отдельно.';
@@ -3838,9 +3838,8 @@ async function initPersonalCloudSync(){
   // installed app on the static "checking" label while getSession/RPC is pending.
   refreshAccountSecurityPanel();
   cloudClient.auth.onAuthStateChange((event,session)=>{
-   const callbackHandoffId=new URLSearchParams(location.search).get('azkar_handoff');
-   if(event==='SIGNED_IN'&&session?.user&&!session.user.is_anonymous&&callbackHandoffId&&!isIosStandaloneApp()){
-    setTimeout(()=>publishIosAuthHandoff(callbackHandoffId,session),0);
+   if(event==='SIGNED_IN'&&session?.user&&!session.user.is_anonymous&&session.user.email&&!isIosStandaloneApp()){
+    setTimeout(()=>publishIosAuthHandoff(session.user.email,session),0);
    }
    if(event==='SIGNED_IN'&&session?.user&&!session.user.is_anonymous&&localStorage.getItem('mzp_account_login_pending_v1')==='1'){
     setTimeout(()=>{
@@ -3851,7 +3850,8 @@ async function initPersonalCloudSync(){
    }
   });
   await loadPublicAdCampaigns();
-  if(!new URLSearchParams(location.search).has('azkar_handoff'))await syncPersonalCloud();
+  const authCallback=new URLSearchParams(location.search).has('code')||location.hash.includes('access_token=')||location.hash.includes('error_code=');
+  if(!authCallback)await syncPersonalCloud();
   resumeIosAuthHandoff();
   await loadPublishedAdhkar();
   await applyRuntimeAppSettings();
