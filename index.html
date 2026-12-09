@@ -3716,7 +3716,7 @@ async function verifyAccountOtp(){
  }
 }
 $('accountSecurityLogin')?.addEventListener('click',requestAccountMagicLink);
-$('accountSecurityResend')?.addEventListener('click',requestAccountOtp);
+// Старый OTP-повтор удалён: вход выполняется по magic-link.
 $('accountSecurityVerify')?.addEventListener('click',verifyAccountOtp);
 $('accountSecurityOtp')?.addEventListener('keydown',event=>{if(event.key==='Enter')verifyAccountOtp()});
 $('accountSecuritySend')?.addEventListener('click',async()=>{
