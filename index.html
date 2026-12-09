@@ -2207,7 +2207,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.94';
+const APP_VERSION='1.2.95';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -3594,6 +3594,63 @@ async function refreshAccountSecurityPanel(){
 }
 const ACCOUNT_LOGIN_PENDING_KEY='mzp_account_login_pending_v1';
 const ACCOUNT_LOGIN_BACKUP_KEY='mzp_guest_backup_before_account_login_v1';
+const IOS_AUTH_HANDOFF_KEY='mzp_ios_auth_handoff_v1';
+const IOS_AUTH_HANDOFF_URL='https://npuzokbkpkabsccxazkq.supabase.co/functions/v1/azkar-auth-handoff';
+let iosAuthHandoffBusy=false;
+function isIosStandaloneApp(){
+ return /iPhone|iPad|iPod/i.test(navigator.userAgent)&&(
+  navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches
+ );
+}
+function readIosAuthHandoff(){
+ try{const item=JSON.parse(localStorage.getItem(IOS_AUTH_HANDOFF_KEY)||'null');return item&&item.handoffId&&item.secret?item:null}catch(_){return null}
+}
+async function callIosAuthHandoff(payload){
+ const response=await fetch(IOS_AUTH_HANDOFF_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store'});
+ let result={};try{result=await response.json()}catch(_){}
+ if(!response.ok&&response.status!==202)throw new Error(result.error||'HANDOFF_REQUEST_FAILED');
+ return {...result,status:response.status};
+}
+async function publishIosAuthHandoff(handoffId,session){
+ if(!handoffId||!session?.access_token||!session?.refresh_token)return;
+ try{
+  await callIosAuthHandoff({action:'publish',handoffId,accessToken:session.access_token,refreshToken:session.refresh_token});
+  // Safari keeps no second copy of the refresh token; the installed PWA becomes the active client.
+  await cloudClient.auth.signOut({scope:'local'});
+  const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete('azkar_handoff');
+  history.replaceState({},document.title,cleanUrl.pathname+cleanUrl.search+cleanUrl.hash);
+  const status=$('accountSecurityFeedback');if(status)status.textContent='Вход подтверждён. Вернись в установленное приложение AZKAR для завершения авторизации.';
+ }catch(error){console.warn('iOS app auth handoff publish failed:',error)}
+}
+async function resumeIosAuthHandoff(){
+ if(!cloudClient||!navigator.onLine||iosAuthHandoffBusy||!isIosStandaloneApp())return;
+ const pending=readIosAuthHandoff();if(!pending)return;
+ if(Date.now()-Number(pending.createdAt||0)>10*60*1000){
+  localStorage.removeItem(IOS_AUTH_HANDOFF_KEY);
+  const feedback=$('accountSecurityFeedback');if(feedback)feedback.textContent='Срок действия ссылки истёк. Запроси новую ссылку для входа.';
+  return;
+ }
+ iosAuthHandoffBusy=true;
+ try{
+  const result=await callIosAuthHandoff({action:'consume',handoffId:pending.handoffId,secret:pending.secret});
+  if(result.status===202||result.pending)return;
+  if(!result.accessToken||!result.refreshToken)throw new Error('SESSION_NOT_READY');
+  const {data,error}=await cloudClient.auth.setSession({access_token:result.accessToken,refresh_token:result.refreshToken});
+  if(error)throw error;
+  localStorage.removeItem(IOS_AUTH_HANDOFF_KEY);
+  if(!data.session?.user||data.session.user.is_anonymous)throw new Error('ACCOUNT_SESSION_INVALID');
+  const feedback=$('accountSecurityFeedback');if(feedback)feedback.textContent='Вход выполнен. Восстанавливаем личные данные и проверяем права администратора…';
+  await syncPersonalCloud();
+  await refreshAccountSecurityPanel();
+  await refreshAdminPanelAccess();
+ }catch(error){
+  if(/HANDOFF_EXPIRED|HANDOFF_NOT_FOUND/.test(String(error?.message||''))){
+   localStorage.removeItem(IOS_AUTH_HANDOFF_KEY);
+   const feedback=$('accountSecurityFeedback');if(feedback)feedback.textContent='Ссылка для входа устарела. Запроси новую ссылку.';
+  }else console.warn('iOS app auth handoff resume failed:',error);
+ }finally{iosAuthHandoffBusy=false}
+}
+
 $('accountSecurityLogin')?.addEventListener('click',async()=>{
  const input=$('accountSecurityEmail'),button=$('accountSecurityLogin'),feedback=$('accountSecurityFeedback');
  const email=String(input?.value||'').trim().toLowerCase();
@@ -3620,15 +3677,23 @@ $('accountSecurityLogin')?.addEventListener('click',async()=>{
   localStorage.setItem(ACCOUNT_LOGIN_BACKUP_KEY,JSON.stringify(backup));
   localStorage.setItem(ACCOUNT_LOGIN_PENDING_KEY,'1');
   feedback.textContent='Сохраняем гостевые данные на этом устройстве и приостанавливаем их отправку в облако…';
-  // Never derive this from window.location: older installs may still run on localhost:3000.
-  const redirectTo='https://aptisto.github.io/my-zikr-pro/';
+  const handoffId=crypto.randomUUID();
+  const handoffSecret=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x=>x.toString(16).padStart(2,'0')).join('');
+  const handoffCreated=await callIosAuthHandoff({action:'create',handoffId,secret:handoffSecret});
+  if(!handoffCreated.ok)throw new Error('Не удалось подготовить безопасный переход в приложение.');
+  localStorage.setItem(IOS_AUTH_HANDOFF_KEY,JSON.stringify({handoffId,secret:handoffSecret,createdAt:Date.now()}));
+  // The Safari callback carries only the short-lived handoff ID; tokens are never put in the URL.
+  const redirectTo='https://aptisto.github.io/my-zikr-pro/?azkar_handoff='+encodeURIComponent(handoffId);
   const {error}=await cloudClient.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:redirectTo}});
   if(error)throw error;
-  feedback.textContent='Ссылка для входа отправлена на '+email+'. Открой письмо на этом устройстве. Если письмо не пришло, нажми «Повторно отправить ссылку входа». После перехода AZKAR загрузит личные данные и права прежнего аккаунта. Гостевая копия сохранена отдельно.';
+  feedback.textContent='Ссылка для входа отправлена на '+email+'. Открой письмо в Safari. После подтверждения вернись в установленное приложение AZKAR — вход, личные данные и права администратора восстановятся автоматически. Гостевая копия сохранена отдельно.';
   button.disabled=false;
   button.textContent='Повторно отправить ссылку входа';
  }catch(error){
   console.warn('Existing account sign-in failed:',error);
+  const savedHandoff=readIosAuthHandoff();
+  if(savedHandoff)callIosAuthHandoff({action:'cancel',handoffId:savedHandoff.handoffId,secret:savedHandoff.secret}).catch(()=>{});
+  localStorage.removeItem(IOS_AUTH_HANDOFF_KEY);
   localStorage.removeItem(ACCOUNT_LOGIN_PENDING_KEY);
   if(previousDirty===null)localStorage.removeItem('mzp_cloud_dirty');else localStorage.setItem('mzp_cloud_dirty',previousDirty);
   const message=String(error?.message||'');
@@ -3773,6 +3838,10 @@ async function initPersonalCloudSync(){
   // installed app on the static "checking" label while getSession/RPC is pending.
   refreshAccountSecurityPanel();
   cloudClient.auth.onAuthStateChange((event,session)=>{
+   const callbackHandoffId=new URLSearchParams(location.search).get('azkar_handoff');
+   if(event==='SIGNED_IN'&&session?.user&&!session.user.is_anonymous&&callbackHandoffId&&!isIosStandaloneApp()){
+    setTimeout(()=>publishIosAuthHandoff(callbackHandoffId,session),0);
+   }
    if(event==='SIGNED_IN'&&session?.user&&!session.user.is_anonymous&&localStorage.getItem('mzp_account_login_pending_v1')==='1'){
     setTimeout(()=>{
      syncPersonalCloud();
@@ -3782,7 +3851,8 @@ async function initPersonalCloudSync(){
    }
   });
   await loadPublicAdCampaigns();
-  await syncPersonalCloud();
+  if(!new URLSearchParams(location.search).has('azkar_handoff'))await syncPersonalCloud();
+  resumeIosAuthHandoff();
   await loadPublishedAdhkar();
   await applyRuntimeAppSettings();
   await loadPublicAdCampaigns();
@@ -3792,9 +3862,9 @@ async function initPersonalCloudSync(){
 // The regular startup call below handles the fast-CDN case; this event handles late loading.
 window.addEventListener('mzp-supabase-ready',()=>{if(!cloudClient)initPersonalCloudSync()});
 window.addEventListener('online',()=>{if(cloudClient){loadPublicAdCampaigns();syncPersonalCloud()}});
-window.addEventListener('pageshow',()=>{if(cloudClient&&navigator.onLine){refreshAccountSecurityPanel();syncPersonalCloud();loadPublicAdCampaigns()}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudClient&&navigator.onLine){refreshAccountSecurityPanel();loadPublicAdCampaigns()}});
-window.addEventListener('focus',()=>{if(cloudClient&&navigator.onLine){refreshAccountSecurityPanel();syncPersonalCloud();loadPublicAdCampaigns()}});
+window.addEventListener('pageshow',()=>{if(cloudClient&&navigator.onLine){refreshAccountSecurityPanel();syncPersonalCloud();loadPublicAdCampaigns();resumeIosAuthHandoff()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudClient&&navigator.onLine){refreshAccountSecurityPanel();loadPublicAdCampaigns();resumeIosAuthHandoff()}});
+window.addEventListener('focus',()=>{if(cloudClient&&navigator.onLine){refreshAccountSecurityPanel();syncPersonalCloud();loadPublicAdCampaigns();resumeIosAuthHandoff()}});
 
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function scrollReadingItemIntoView(element){
