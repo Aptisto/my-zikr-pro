@@ -3670,7 +3670,7 @@ const ACCOUNT_PASSWORD_RECOVERY_KEY='mzp_account_password_recovery_v1';
  async function requestAccountPasswordReset(){
   const email=String($('accountSecurityEmail')?.value||'').trim().toLowerCase();
   const button=$('accountPasswordReset'),feedback=$('accountSecurityFeedback');
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){feedback.textContent='Введи email существующего аккаунта.';return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){feedback.textContent='Введи email существующего аккаунта.';return}
   if(!cloudClient){feedback.textContent='Облачная авторизация пока недоступна.';return}
   if(button){button.disabled=true;button.textContent='Отправляем письмо…'}
   try{
@@ -3710,7 +3710,7 @@ const ACCOUNT_PASSWORD_RECOVERY_KEY='mzp_account_password_recovery_v1';
   const email=String($('accountSecurityEmail')?.value||'').trim().toLowerCase();
   const password=String($('accountSecurityPassword')?.value||'');
   const button=$('accountPasswordLogin'),feedback=$('accountSecurityFeedback');
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){feedback.textContent='Введи email существующего аккаунта.';return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){feedback.textContent='Введи email существующего аккаунта.';return}
   if(!password){feedback.textContent='Введи пароль.';return}
   if(!cloudClient){feedback.textContent='Облачная авторизация пока недоступна.';return}
   if(button){button.disabled=true;button.textContent='Входим…'}
