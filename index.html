@@ -3606,7 +3606,7 @@ function readIosAuthHandoff(){
  try{const item=JSON.parse(localStorage.getItem(IOS_AUTH_HANDOFF_KEY)||'null');return item&&item.handoffId&&item.secret?item:null}catch(_){return null}
 }
 async function callIosAuthHandoff(payload){
- const response=await fetch(IOS_AUTH_HANDOFF_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store'});
+ const response=await fetch(IOS_AUTH_HANDOFF_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},body:JSON.stringify(payload),cache:'no-store'});
  let result={};try{result=await response.json()}catch(_){}
  if(!response.ok&&response.status!==202)throw new Error(result.error||'HANDOFF_REQUEST_FAILED');
  return {...result,status:response.status};
@@ -3637,8 +3637,9 @@ async function resumeIosAuthHandoff(){
   if(!result.accessToken||!result.refreshToken)throw new Error('SESSION_NOT_READY');
   const {data,error}=await cloudClient.auth.setSession({access_token:result.accessToken,refresh_token:result.refreshToken});
   if(error)throw error;
-  localStorage.removeItem(IOS_AUTH_HANDOFF_KEY);
   if(!data.session?.user||data.session.user.is_anonymous)throw new Error('ACCOUNT_SESSION_INVALID');
+  localStorage.removeItem(IOS_AUTH_HANDOFF_KEY);
+  callIosAuthHandoff({action:'ack',handoffId:pending.handoffId,secret:pending.secret}).catch(()=>{});
   const feedback=$('accountSecurityFeedback');if(feedback)feedback.textContent='Вход выполнен. Восстанавливаем личные данные и проверяем права администратора…';
   await syncPersonalCloud();
   await refreshAccountSecurityPanel();
@@ -3838,7 +3839,7 @@ async function initPersonalCloudSync(){
   // installed app on the static "checking" label while getSession/RPC is pending.
   refreshAccountSecurityPanel();
   cloudClient.auth.onAuthStateChange((event,session)=>{
-   if(event==='SIGNED_IN'&&session?.user&&!session.user.is_anonymous&&session.user.email&&!isIosStandaloneApp()){
+   if((event==='SIGNED_IN'||event==='INITIAL_SESSION')&&session?.user&&!session.user.is_anonymous&&session.user.email&&!isIosStandaloneApp()){
     setTimeout(()=>publishIosAuthHandoff(session.user.email,session),0);
    }
    if(event==='SIGNED_IN'&&session?.user&&!session.user.is_anonymous&&localStorage.getItem('mzp_account_login_pending_v1')==='1'){
