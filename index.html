@@ -2207,7 +2207,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.93';
+const APP_VERSION='1.2.94';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -3661,8 +3661,12 @@ async function syncPersonalCloud(){
  personalCloudBusy=true;
  try{
   setPersonalCloudStatus('Синхронизация…');
-  const {data:sessionData,error:sessionError}=await cloudClient.auth.getSession();
-  if(sessionError)throw sessionError;
+  const sessionResult=await Promise.race([
+   cloudClient.auth.getSession(),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error('AUTH_SESSION_TIMEOUT')),12000))
+  ]);
+  if(sessionResult.error)throw sessionResult.error;
+  const sessionData=sessionResult.data;
   let session=sessionData.session;
   const accountLoginPending=localStorage.getItem('mzp_account_login_pending_v1')==='1';
   if(accountLoginPending&&(!session||session.user?.is_anonymous)){
@@ -3765,6 +3769,9 @@ async function initPersonalCloudSync(){
  if(!window.supabase?.createClient){setPersonalCloudStatus('Облачная синхронизация недоступна');return}
  try{
   cloudClient=window.supabase.createClient(PUSH_PROJECT_URL,PUSH_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  // Update account UI independently of the longer cloud-data sync; never leave the
+  // installed app on the static "checking" label while getSession/RPC is pending.
+  refreshAccountSecurityPanel();
   cloudClient.auth.onAuthStateChange((event,session)=>{
    if(event==='SIGNED_IN'&&session?.user&&!session.user.is_anonymous&&localStorage.getItem('mzp_account_login_pending_v1')==='1'){
     setTimeout(()=>{
@@ -3785,9 +3792,9 @@ async function initPersonalCloudSync(){
 // The regular startup call below handles the fast-CDN case; this event handles late loading.
 window.addEventListener('mzp-supabase-ready',()=>{if(!cloudClient)initPersonalCloudSync()});
 window.addEventListener('online',()=>{if(cloudClient){loadPublicAdCampaigns();syncPersonalCloud()}});
-window.addEventListener('pageshow',()=>{if(cloudClient&&navigator.onLine)loadPublicAdCampaigns()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudClient&&navigator.onLine)loadPublicAdCampaigns()});
-window.addEventListener('focus',()=>{if(cloudClient&&navigator.onLine){syncPersonalCloud();loadPublicAdCampaigns()}});
+window.addEventListener('pageshow',()=>{if(cloudClient&&navigator.onLine){refreshAccountSecurityPanel();syncPersonalCloud();loadPublicAdCampaigns()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudClient&&navigator.onLine){refreshAccountSecurityPanel();loadPublicAdCampaigns()}});
+window.addEventListener('focus',()=>{if(cloudClient&&navigator.onLine){refreshAccountSecurityPanel();syncPersonalCloud();loadPublicAdCampaigns()}});
 
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function scrollReadingItemIntoView(element){
