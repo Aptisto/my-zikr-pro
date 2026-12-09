@@ -2207,7 +2207,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.100';
+const APP_VERSION='1.2.101';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -3688,7 +3688,11 @@ async function requestAccountMagicLink(){
    await callIosAuthHandoff({action:'create',handoffId,secret,email});
    localStorage.setItem(IOS_AUTH_HANDOFF_KEY,JSON.stringify({handoffId,secret,createdAt:Date.now(),email}));
    const redirectTo=window.location.origin+window.location.pathname;
-   const {error}=await cloudClient.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:redirectTo}});
+   // The PWA and Safari may have isolated PKCE verifier storage on iOS.
+   // Request the email link with a short-lived implicit-flow client so Safari
+   // receives the verified session in the redirect fragment and can hand it back.
+   const magicLinkClient=window.supabase.createClient(PUSH_PROJECT_URL,PUSH_ANON_KEY,{auth:{flowType:'implicit',persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'mzp_magic_link_request_v1'}});
+   const {error}=await magicLinkClient.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:redirectTo}});
    if(error){
     await callIosAuthHandoff({action:'cancel',handoffId,secret}).catch(()=>{});
     localStorage.removeItem(IOS_AUTH_HANDOFF_KEY);
@@ -3945,7 +3949,7 @@ async function initPersonalCloudSync(){
  try{
   const safariAuthCallback=/iPhone|iPad|iPod/i.test(navigator.userAgent)&&!isIosStandaloneApp()&&(location.hash.includes('access_token=')||new URLSearchParams(location.search).has('code'));
   if(safariAuthCallback)window.__azkarSafariHandoffOnly=true;
-  cloudClient=window.supabase.createClient(PUSH_PROJECT_URL,PUSH_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:!safariAuthCallback,detectSessionInUrl:true,storageKey:safariAuthCallback?'mzp_azkar_safari_handoff_auth_v1':undefined}});
+  cloudClient=window.supabase.createClient(PUSH_PROJECT_URL,PUSH_ANON_KEY,{auth:{flowType:safariAuthCallback?'implicit':'pkce',persistSession:true,autoRefreshToken:!safariAuthCallback,detectSessionInUrl:true,storageKey:safariAuthCallback?'mzp_azkar_safari_handoff_auth_v1':undefined}});
   // Update account UI independently of the longer cloud-data sync; never leave the
   // installed app on the static "checking" label while getSession/RPC is pending.
   refreshAccountSecurityPanel();
