@@ -3748,6 +3748,30 @@ $('accountSecuritySend')?.addEventListener('click',async()=>{
  }catch(error){console.warn('Account email linking failed:',error);feedback.textContent=error?.message||'Не удалось отправить письмо. Проверь адрес и попробуй снова.';button.disabled=false;button.textContent='Повторить отправку'}
 });
 
+async function refreshLinkedAccountStats(){
+ if(!cloudClient||!cloudUser||cloudUser.is_anonymous)return;
+ try{
+  const {data,error}=await cloudClient.rpc('get_my_linked_activity_stats');
+  if(error)throw error;
+  const row=Array.isArray(data)?data[0]:data;
+  if(!row)return;
+  const local=personalAllTime();
+  const totals={
+   zikr:Math.max(Number(row.zikr_repeats)||0,local.zikr),
+   azkar:Math.max(Number(row.azkar_repeats)||0,local.azkar),
+   days:Math.max(Number(row.active_days)||0,local.days),
+   todayZikr:Math.max(Number(row.today_zikr)||0,local.todayZikr),
+   todayAzkar:Math.max(Number(row.today_azkar)||0,local.todayAzkar)
+  };
+  $('myZikrTotal').textContent=statsFmt(totals.zikr);
+  $('myAzkarTotal').textContent=statsFmt(totals.azkar);
+  $('myDaysTotal').textContent=statsFmt(totals.days);
+  $('myZikrToday').textContent='Сегодня: '+statsFmt(totals.todayZikr);
+  $('myAzkarToday').textContent='Сегодня: '+statsFmt(totals.todayAzkar);
+  statsGauge('myZikrGauge',totals.todayZikr,totals.zikr);
+  statsGauge('myAzkarGauge',totals.todayAzkar,totals.azkar);
+ }catch(error){console.warn('Linked account activity stats unavailable:',error)}
+}
 function mergeAccountLoginBackup(payload){
  let backup=null;
  try{backup=JSON.parse(localStorage.getItem('mzp_guest_backup_before_account_login_v1')||'null')}catch(_){}
@@ -3852,6 +3876,7 @@ async function syncPersonalCloud(){
   if(localStorage.getItem('mzp_cloud_dirty')==='1'||!cloudData)await savePersonalCloudSnapshot();
   else setPersonalCloudStatus('Данные восстановлены из облака');
   personalCloudReady=true;
+  if(session?.user&&!session.user.is_anonymous)await refreshLinkedAccountStats();
   if(personalCloudConflict)return;
   if(localStorage.getItem('mzp_cloud_dirty')==='1')queuePersonalCloudSync();
  }catch(error){
