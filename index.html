@@ -3634,7 +3634,10 @@ async function resumeIosAuthHandoff(){
  iosAuthHandoffBusy=true;
  try{
   const result=await callIosAuthHandoff({action:'consume',handoffId:pending.handoffId,secret:pending.secret});
-  if(result.status===202||result.pending)return;
+  if(result.status===202||result.pending){
+   if(!window.__mzpHandoffPollTimer)window.__mzpHandoffPollTimer=setTimeout(()=>{window.__mzpHandoffPollTimer=null;resumeIosAuthHandoff()},1800);
+   return;
+  }
   if(!result.accessToken||!result.refreshToken)throw new Error('SESSION_NOT_READY');
   const {data,error}=await cloudClient.auth.setSession({access_token:result.accessToken,refresh_token:result.refreshToken});
   if(error)throw error;
@@ -3745,6 +3748,53 @@ $('accountSecuritySend')?.addEventListener('click',async()=>{
  }catch(error){console.warn('Account email linking failed:',error);feedback.textContent=error?.message||'Не удалось отправить письмо. Проверь адрес и попробуй снова.';button.disabled=false;button.textContent='Повторить отправку'}
 });
 
+function mergeAccountLoginBackup(payload){
+ let backup=null;
+ try{backup=JSON.parse(localStorage.getItem('mzp_guest_backup_before_account_login_v1')||'null')}catch(_){}
+ let localDb=null;
+ try{localDb=typeof backup?.db==='string'?JSON.parse(backup.db):backup?.db}catch(_){}
+ if(!localDb||typeof localDb!=='object')return {payload,merged:false};
+ const result=JSON.parse(JSON.stringify(payload||{}));
+ result.schemaVersion=1;
+ result.db=result.db&&typeof result.db==='object'?result.db:{};
+ const cloudDb=result.db;
+ const maxMap=(target,source)=>{
+  if(!source||typeof source!=='object')return target||{};
+  const out=target&&typeof target==='object'?target:{};
+  for(const [key,value] of Object.entries(source)){
+   const n=Math.max(0,Number(value)||0),old=Math.max(0,Number(out[key])||0);
+   if(n>old)out[key]=n;
+  }
+  return out;
+ };
+ cloudDb.history=maxMap(cloudDb.history,localDb.history);
+ const cloudItems=Array.isArray(cloudDb.items)?cloudDb.items:[];
+ const localItems=Array.isArray(localDb.items)?localDb.items:[];
+ for(const localItem of localItems){
+  if(!localItem||typeof localItem!=='object')continue;
+  let target=cloudItems.find(x=>String(x.id)===String(localItem.id));
+  if(!target)target=cloudItems.find(x=>x.name===localItem.name&&x.group===localItem.group);
+  if(!target){target=JSON.parse(JSON.stringify(localItem));cloudItems.push(target)}
+  target.counts=maxMap(target.counts,localItem.counts);
+ }
+ cloudDb.items=cloudItems;
+ const cloudAdhkar=cloudDb.adhkarCounts&&typeof cloudDb.adhkarCounts==='object'?cloudDb.adhkarCounts:{};
+ const localAdhkar=localDb.adhkarCounts&&typeof localDb.adhkarCounts==='object'?localDb.adhkarCounts:{};
+ for(const [day,counts] of Object.entries(localAdhkar)){
+  cloudAdhkar[day]=maxMap(cloudAdhkar[day],counts);
+ }
+ cloudDb.adhkarCounts=cloudAdhkar;
+ if(Array.isArray(localDb.tasks)){
+  const tasks=Array.isArray(cloudDb.tasks)?cloudDb.tasks:[];
+  for(const task of localDb.tasks){
+   if(task&&!tasks.some(x=>String(x.id)===String(task.id)))tasks.push(task);
+  }
+  cloudDb.tasks=tasks;
+ }
+ cloudDb.streak=Math.max(Number(cloudDb.streak)||0,Number(localDb.streak)||0);
+ if(localDb.lastActive&&(!cloudDb.lastActive||String(localDb.lastActive)>String(cloudDb.lastActive)))cloudDb.lastActive=localDb.lastActive;
+ return {payload:result,merged:true};
+}
 async function syncPersonalCloud(){
  if(personalCloudBusy||!cloudClient||!navigator.onLine)return;
  if((personalCloudConflict||localStorage.getItem('mzp_cloud_conflict_v1')==='1')&&localStorage.getItem('mzp_account_login_pending_v1')!=='1'){
@@ -3768,12 +3818,8 @@ async function syncPersonalCloud(){
    setPersonalCloudStatus('Синхронизация приостановлена до завершения входа в существующий аккаунт');
    return;
   }
-  if(accountLoginPending&&session?.user&&!session.user.is_anonymous){
-   localStorage.setItem('mzp_cloud_dirty','0');
-   ['mzp_cloud_conflict_payload_v1','mzp_cloud_conflict_revision_v1','mzp_cloud_conflict_v1'].forEach(key=>localStorage.removeItem(key));
-   personalCloudConflict=false;
-   localStorage.removeItem('mzp_account_login_pending_v1');
-  }
+  // Keep the login backup and dirty flag until the local guest progress has been merged.
+  // Never discard local progress merely because a different cloud account has signed in.
   if(!session){const {data,error}=await cloudClient.auth.signInAnonymously();if(error)throw error;session=data.session}
   cloudUser=session.user;
   try{
@@ -3788,13 +3834,23 @@ async function syncPersonalCloud(){
   if(readError)throw readError;
   personalCloudRevision=Math.max(0,Number(cloudData?.revision)||0);
   localStorage.setItem('mzp_cloud_revision_v1',String(personalCloudRevision));
-  if(localStorage.getItem('mzp_cloud_dirty')==='1'||!cloudData)await savePersonalCloudSnapshot();
-  else{
-   personalCloudApplying=true;
-   try{applyPersonalCloudSnapshot(cloudData.payload)}finally{personalCloudApplying=false}
-   if(localStorage.getItem('mzp_cloud_dirty')!=='1')localStorage.setItem('mzp_cloud_dirty','0');
-   setPersonalCloudStatus(localStorage.getItem('mzp_cloud_dirty')==='1'?'Сохраняем локальный прогресс азкаров в облако':'Данные восстановлены из облака');
+  let cloudPayload=cloudData?.payload||null;
+  let loginBackupMerged=false;
+  if(accountLoginPending&&session?.user&&!session.user.is_anonymous){
+   const merged=mergeAccountLoginBackup(cloudPayload);
+   cloudPayload=merged.payload;
+   loginBackupMerged=merged.merged;
   }
+  if(cloudPayload){
+   personalCloudApplying=true;
+   try{applyPersonalCloudSnapshot(cloudPayload)}finally{personalCloudApplying=false}
+  }
+  if(accountLoginPending&&session?.user&&!session.user.is_anonymous){
+   localStorage.removeItem('mzp_account_login_pending_v1');
+   if(loginBackupMerged)localStorage.setItem('mzp_cloud_dirty','1');
+  }
+  if(localStorage.getItem('mzp_cloud_dirty')==='1'||!cloudData)await savePersonalCloudSnapshot();
+  else setPersonalCloudStatus('Данные восстановлены из облака');
   personalCloudReady=true;
   if(personalCloudConflict)return;
   if(localStorage.getItem('mzp_cloud_dirty')==='1')queuePersonalCloudSync();
@@ -3868,6 +3924,14 @@ async function initPersonalCloudSync(){
   // Update account UI independently of the longer cloud-data sync; never leave the
   // installed app on the static "checking" label while getSession/RPC is pending.
   refreshAccountSecurityPanel();
+  const publishSafariSession=async()=>{
+   if(!window.__azkarSafariHandoffOnly)return;
+   try{
+    const current=await cloudClient.auth.getSession();
+    const session=current.data?.session;
+    if(session?.user&&!session.user.is_anonymous&&session.user.email)await publishIosAuthHandoff(session.user.email,session);
+   }catch(error){console.warn('Safari auth session check failed:',error)}
+  };
   cloudClient.auth.onAuthStateChange((event,session)=>{
    if((event==='SIGNED_IN'||event==='INITIAL_SESSION')&&session?.user&&!session.user.is_anonymous&&session.user.email&&window.__azkarSafariHandoffOnly){
     setTimeout(()=>publishIosAuthHandoff(session.user.email,session),0);
@@ -3882,6 +3946,12 @@ async function initPersonalCloudSync(){
   });
   await loadPublicAdCampaigns();
   if(!safariAuthCallback)await syncPersonalCloud();
+  else{
+   setTimeout(publishSafariSession,250);
+   setTimeout(publishSafariSession,1200);
+   window.addEventListener('pageshow',publishSafariSession);
+   window.addEventListener('focus',publishSafariSession);
+  }
   resumeIosAuthHandoff();
   await loadPublishedAdhkar();
   await applyRuntimeAppSettings();
