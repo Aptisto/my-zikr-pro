@@ -3615,8 +3615,9 @@ async function publishIosAuthHandoff(email,session){
  if(!email||!session?.access_token||!session?.refresh_token)return;
  try{
   await callIosAuthHandoff({action:'publish',email,accessToken:session.access_token,refreshToken:session.refresh_token});
-  // Safari keeps no second copy of the refresh token; the installed PWA becomes the active client.
-  await cloudClient.auth.signOut({scope:'local'});
+  // This callback client uses a dedicated storage key and has auto-refresh disabled.
+  // Remove only its local copy; do not revoke the refresh token now owned by the PWA.
+  try{localStorage.removeItem('mzp_azkar_safari_handoff_auth_v1')}catch(_){}
   const status=$('accountSecurityFeedback');if(status)status.textContent='Вход подтверждён. Вернись в установленное приложение AZKAR для завершения авторизации.';
  }catch(error){
   if(!/HANDOFF_NOT_FOUND/.test(String(error?.message||'')))console.warn('iOS app auth handoff publish failed:',error);
@@ -3834,12 +3835,14 @@ async function loadPublicAdCampaigns(){
 async function initPersonalCloudSync(){
  if(!window.supabase?.createClient){setPersonalCloudStatus('Облачная синхронизация недоступна');return}
  try{
-  cloudClient=window.supabase.createClient(PUSH_PROJECT_URL,PUSH_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const safariAuthCallback=/iPhone|iPad|iPod/i.test(navigator.userAgent)&&!isIosStandaloneApp()&&(location.hash.includes('access_token=')||new URLSearchParams(location.search).has('code'));
+  if(safariAuthCallback)window.__azkarSafariHandoffOnly=true;
+  cloudClient=window.supabase.createClient(PUSH_PROJECT_URL,PUSH_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:!safariAuthCallback,detectSessionInUrl:true,storageKey:safariAuthCallback?'mzp_azkar_safari_handoff_auth_v1':undefined}});
   // Update account UI independently of the longer cloud-data sync; never leave the
   // installed app on the static "checking" label while getSession/RPC is pending.
   refreshAccountSecurityPanel();
   cloudClient.auth.onAuthStateChange((event,session)=>{
-   if((event==='SIGNED_IN'||event==='INITIAL_SESSION')&&session?.user&&!session.user.is_anonymous&&session.user.email&&!isIosStandaloneApp()){
+   if((event==='SIGNED_IN'||event==='INITIAL_SESSION')&&session?.user&&!session.user.is_anonymous&&session.user.email&&window.__azkarSafariHandoffOnly){
     setTimeout(()=>publishIosAuthHandoff(session.user.email,session),0);
    }
    if(event==='SIGNED_IN'&&session?.user&&!session.user.is_anonymous&&localStorage.getItem('mzp_account_login_pending_v1')==='1'){
@@ -3851,8 +3854,7 @@ async function initPersonalCloudSync(){
    }
   });
   await loadPublicAdCampaigns();
-  const authCallback=new URLSearchParams(location.search).has('code')||location.hash.includes('access_token=')||location.hash.includes('error_code=');
-  if(!authCallback)await syncPersonalCloud();
+  if(!safariAuthCallback)await syncPersonalCloud();
   resumeIosAuthHandoff();
   await loadPublishedAdhkar();
   await applyRuntimeAppSettings();
@@ -3862,10 +3864,10 @@ async function initPersonalCloudSync(){
 // Cloud SDK loads asynchronously so an unavailable CDN cannot block local app startup.
 // The regular startup call below handles the fast-CDN case; this event handles late loading.
 window.addEventListener('mzp-supabase-ready',()=>{if(!cloudClient)initPersonalCloudSync()});
-window.addEventListener('online',()=>{if(cloudClient){loadPublicAdCampaigns();syncPersonalCloud()}});
-window.addEventListener('pageshow',()=>{if(cloudClient&&navigator.onLine){refreshAccountSecurityPanel();syncPersonalCloud();loadPublicAdCampaigns();resumeIosAuthHandoff()}});
+window.addEventListener('online',()=>{if(cloudClient){loadPublicAdCampaigns();if(!window.__azkarSafariHandoffOnly)syncPersonalCloud()}});
+window.addEventListener('pageshow',()=>{if(cloudClient&&navigator.onLine){refreshAccountSecurityPanel();if(!window.__azkarSafariHandoffOnly)syncPersonalCloud();loadPublicAdCampaigns();resumeIosAuthHandoff()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudClient&&navigator.onLine){refreshAccountSecurityPanel();loadPublicAdCampaigns();resumeIosAuthHandoff()}});
-window.addEventListener('focus',()=>{if(cloudClient&&navigator.onLine){refreshAccountSecurityPanel();syncPersonalCloud();loadPublicAdCampaigns();resumeIosAuthHandoff()}});
+window.addEventListener('focus',()=>{if(cloudClient&&navigator.onLine){refreshAccountSecurityPanel();if(!window.__azkarSafariHandoffOnly)syncPersonalCloud();loadPublicAdCampaigns();resumeIosAuthHandoff()}});
 
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
 function scrollReadingItemIntoView(element){
