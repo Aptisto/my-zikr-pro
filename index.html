@@ -2207,7 +2207,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.106';
+const APP_VERSION='1.2.107';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2396,7 +2396,7 @@ function getCount(x){return Number(x.counts?.[periodKey()]||0)}
 // Номер текущего круга определяется по минимальному числу полностью завершённых наборов среди всех зикров.
 function completedZikrRounds(){const items=Array.isArray(db.items)?db.items:[];if(!items.length)return 0;return Math.min(...items.map(x=>Math.floor(getCount(x)/Math.max(1,Number(x.target)||1))))}
 function currentZikrRound(){return completedZikrRounds()+1}
-function getRoundCount(x){return getCount(x)%Math.max(1,Number(x.target)||1)}
+function getRoundCount(x){const target=Math.max(1,Number(x.target)||1),completedBefore=(currentZikrRound()-1)*target;return Math.min(target,Math.max(0,getCount(x)-completedBefore))}
 function pct(x){return Math.min(100,Math.round(getRoundCount(x)/Math.max(1,x.target)*100))}
 const COMMUNITY_STATS_URL='https://npuzokbkpkabsccxazkq.supabase.co/rest/v1/rpc/';
 function getCommunityInstallationId(){let id=localStorage.getItem('mzp_community_installation');if(!id){id=crypto.randomUUID();localStorage.setItem('mzp_community_installation',id)}return id}
