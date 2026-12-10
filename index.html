@@ -89,22 +89,7 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawerBackdrop{op
   --motion-ease: cubic-bezier(.2, .75, .25, 1);
 }
 
-/* Contextual shared-axis transition for primary tab navigation. */
-.page.active {
-  animation: page-context-enter-forward 420ms cubic-bezier(.2,.8,.2,1) both;
-  will-change: opacity, transform;
-  transform-origin: center center;
-}
-html[data-nav-direction="back"] .page.active { animation-name: page-context-enter-back; }
-@keyframes page-context-enter-forward {
-  from { opacity: 0; transform: translate3d(26px,0,0) scale(.985); }
-  to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
-}
-@keyframes page-context-enter-back {
-  from { opacity: 0; transform: translate3d(-26px,0,0) scale(.985); }
-  to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
-}
-@media(prefers-reduced-motion:reduce){.page.active{animation:none;will-change:auto}}
+/* Primary tab changes are immediate; no contextual slide or scale transition. */
 
 .card, .zikrCard, .empty, .metric, .prayer, .bigCounter {
   transition:
@@ -381,18 +366,19 @@ html[data-current-page="home"] .bottomTabs button:active{animation:azkarQuartBut
  html[data-current-page="adhkar"] .bottomTabs button:active,
  html[data-current-page="home"] .bottomTabs button:active{animation:none}
 }
-.startupSkeletonShell{width:min(100%,900px);min-height:100%;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(104px + env(safe-area-inset-bottom))}
-.startupSkeletonTop{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}
-.startupSkeletonBrand{width:104px;height:29px;border-radius:9px}
-.startupSkeletonActions{display:flex;align-items:center;gap:9px}
-.startupSkeletonCircle{width:43px;height:43px;border-radius:50%}
+.startupSkeletonShell{width:min(100%,900px);min-height:100%;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(112px + env(safe-area-inset-bottom))}
+.startupSkeletonTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.startupSkeletonBrand{width:64px;height:25px;border-radius:7px}
+.startupSkeletonActions{display:flex;align-items:center;gap:7px}
+.startupSkeletonCircle{width:40px;height:40px;border-radius:50%}
 .startupSkeletonLine,.startupSkeletonBlock,.startupSkeletonCircle{position:relative;overflow:hidden;background:color-mix(in srgb,var(--muted) 13%,var(--surface2))}
 .startupSkeletonLine:after,.startupSkeletonBlock:after,.startupSkeletonCircle:after{content:"";position:absolute;inset:0;transform:translateX(-110%);background:linear-gradient(100deg,transparent 15%,color-mix(in srgb,#fff 58%,transparent) 48%,transparent 80%);animation:azkarSkeletonShimmer 1.55s ease-in-out infinite}
 [data-theme=dark] .startupSkeletonLine:after,[data-theme=dark] .startupSkeletonBlock:after,[data-theme=dark] .startupSkeletonCircle:after{background:linear-gradient(100deg,transparent 15%,rgba(255,255,255,.13) 48%,transparent 80%)}
-.startupSkeletonCountdown{width:116px;height:38px;border-radius:20px}
-.startupSkeletonMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 12px}
-.startupSkeletonMetric{height:82px;border-radius:17px}
-.startupSkeletonCommunity{width:74%;height:11px;border-radius:5px;margin:0 2px 15px}
+.startupSkeletonCountdown{width:126px;height:32px;border-radius:18px}
+.startupSkeletonHeroSub{width:218px;height:10px;border-radius:5px;margin:0 0 17px 2px}
+.startupSkeletonMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1vw,10px);margin:0 0 8px}
+.startupSkeletonMetric{height:75px;border-radius:17px}
+.startupSkeletonCommunity{width:88%;height:10px;border-radius:5px;margin:0 2px 13px}
 .startupSkeletonInstall{display:flex;align-items:center;gap:10px;min-height:68px;padding:11px 14px;border-radius:16px;margin-bottom:12px}
 .startupSkeletonInstallIcon{width:28px;height:28px;flex:0 0 28px;border-radius:9px}
 .startupSkeletonInstallCopy{flex:1;display:grid;gap:8px}
@@ -400,26 +386,37 @@ html[data-current-page="home"] .bottomTabs button:active{animation:azkarQuartBut
 .startupSkeletonInstallCopy .startupSkeletonLine:last-child{height:9px;width:62%;border-radius:5px}
 .startupSkeletonInstallArrow{width:20px;height:20px;border-radius:6px}
 .startupSkeletonAyah{padding:12px 13px 10px;border-radius:16px;margin-bottom:12px}
-.startupSkeletonAyahTag{width:55px;height:13px;border-radius:6px;margin-bottom:9px}
+.startupSkeletonAyahTag{width:78px;height:13px;border-radius:6px;margin-bottom:9px}
 .startupSkeletonAyah>.startupSkeletonLine:nth-child(2){height:13px;width:94%;border-radius:5px;margin-bottom:8px}
 .startupSkeletonAyah>.startupSkeletonLine:nth-child(3){height:13px;width:78%;border-radius:5px}
 .startupSkeletonAyahSource{display:block;width:34%;height:9px;border-radius:5px;margin-top:8px}
-.startupSkeletonAdhkarTabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-.startupSkeletonTab{height:46px;border-radius:13px}
+.startupSkeletonAdhkarTabs{display:flex;gap:8px;padding:5px;border:1px solid var(--line);border-radius:17px;margin:14px 0}
+.startupSkeletonTab{height:42px;flex:1;border-radius:13px}
 .startupSkeletonProgress{padding:15px;border-radius:18px;margin-bottom:12px}
 .startupSkeletonProgressTop{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .startupSkeletonProgressTop>.startupSkeletonLine{width:48%;height:13px;border-radius:5px}
 .startupSkeletonProgressBar{height:7px;border-radius:10px;margin-top:14px}
 .startupSkeletonProgressHint{width:76%;height:10px;border-radius:5px;margin-top:10px}
-.startupSkeletonRow{display:flex;align-items:center;gap:13px;padding:14px;margin-bottom:10px;border:1px solid var(--line);border-radius:17px;background:var(--surface)}
-.startupSkeletonText{flex:1;min-width:0}
-.startupSkeletonText .startupSkeletonLine:first-child{width:64%;height:14px;border-radius:6px;margin-bottom:9px}
-.startupSkeletonText .startupSkeletonLine:last-child{width:39%;height:10px;border-radius:5px}
-.startupSkeletonPill{width:48px;height:25px;border-radius:20px;flex:none}
-.startupSkeletonBottom{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px)}
-.startupSkeletonNavItem{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 1px 5px}
+.startupSkeletonAdhkarItem{padding:19px;margin:10px 0 13px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow)}
+.startupSkeletonCurrentItem{border:2px solid color-mix(in srgb,var(--green) 58%,var(--line));background:var(--greenSoft)}
+.startupSkeletonAdhkarHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.startupSkeletonAdhkarTitle{width:48%;height:16px;border-radius:6px}
+.startupSkeletonPill{width:56px;height:24px;border-radius:20px;flex:none}
+.startupSkeletonArabic{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin:13px 0}
+.startupSkeletonArabic .startupSkeletonLine:first-child{width:95%;height:16px;border-radius:6px}
+.startupSkeletonArabic .startupSkeletonLine:last-child{width:76%;height:16px;border-radius:6px}
+.startupSkeletonTranslation{display:block;width:91%;height:10px;border-radius:5px;margin:10px 0}
+.startupSkeletonTranslit{display:block;width:72%;height:10px;border-radius:5px;margin:10px 0}
+.startupSkeletonSource{display:block;width:40%;height:8px;border-radius:5px;margin-top:9px}
+.startupSkeletonControls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.startupSkeletonCount{width:66px;height:15px;border-radius:5px}
+.startupSkeletonDone{width:116px;height:42px;border-radius:14px;margin-left:auto}
+.startupSkeletonBottom{position:fixed;z-index:100001;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:clamp(5px,1.2dvh,9px) clamp(7px,2vw,14px);border:1px solid var(--line);border-radius:clamp(16px,4vw,24px);background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 10px 26px rgba(0,0,0,.10);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);overflow:hidden}
+.startupSkeletonNavItem{min-width:0;height:clamp(44px,6.8dvh,58px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(1px,.45dvh,4px);padding:3px 1px}
 .startupSkeletonNavIcon{width:21px;height:21px;border-radius:7px}
-.startupSkeletonNavLabel{width:45px;height:7px;border-radius:4px}
+.startupSkeletonNavLabel{width:42px;height:7px;border-radius:4px}
+@media(min-width:650px){.startupSkeletonBottom{left:50%;right:auto;width:min(820px,calc(100% - 32px));transform:translateX(-50%);bottom:12px;border-radius:22px;padding:6px 12px}.startupSkeletonMetrics{gap:12px}.startupSkeletonMetric{height:90px}}
+
 @media(min-width:650px){.startupSkeletonMetrics{gap:12px}.startupSkeletonMetric{height:90px}}
 
 @keyframes azkarSkeletonShimmer{100%{transform:translateX(110%)}}
@@ -1847,6 +1844,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
       <div class="startupSkeletonBrand startupSkeletonBlock"></div>
       <div class="startupSkeletonActions"><div class="startupSkeletonCountdown startupSkeletonBlock"></div><div class="startupSkeletonCircle"></div></div>
     </div>
+    <div class="startupSkeletonHeroSub startupSkeletonLine"></div>
     <div class="startupSkeletonMetrics">
       <div class="startupSkeletonMetric startupSkeletonBlock"></div><div class="startupSkeletonMetric startupSkeletonBlock"></div><div class="startupSkeletonMetric startupSkeletonBlock"></div><div class="startupSkeletonMetric startupSkeletonBlock"></div>
     </div>
@@ -1855,8 +1853,22 @@ body.adminFullscreenOpen .bottom{display:none!important}
     <div class="startupSkeletonAyah startupSkeletonBlock"><div class="startupSkeletonAyahTag startupSkeletonLine"></div><div class="startupSkeletonLine"></div><div class="startupSkeletonLine"></div><div class="startupSkeletonAyahSource startupSkeletonLine"></div></div>
     <div class="startupSkeletonAdhkarTabs"><div class="startupSkeletonTab startupSkeletonBlock"></div><div class="startupSkeletonTab startupSkeletonBlock"></div></div>
     <div class="startupSkeletonProgress startupSkeletonBlock"><div class="startupSkeletonProgressTop"><div class="startupSkeletonLine"></div><div class="startupSkeletonPill startupSkeletonBlock"></div></div><div class="startupSkeletonProgressBar startupSkeletonBlock"></div><div class="startupSkeletonProgressHint startupSkeletonLine"></div></div>
-    <div class="startupSkeletonRow"><div class="startupSkeletonText"><div class="startupSkeletonLine"></div><div class="startupSkeletonLine"></div></div><div class="startupSkeletonPill startupSkeletonBlock"></div></div>
-    <div class="startupSkeletonRow"><div class="startupSkeletonText"><div class="startupSkeletonLine"></div><div class="startupSkeletonLine"></div></div><div class="startupSkeletonPill startupSkeletonBlock"></div></div>
+    <div class="startupSkeletonAdhkarItem startupSkeletonCurrentItem">
+      <div class="startupSkeletonAdhkarHead"><div class="startupSkeletonAdhkarTitle startupSkeletonLine"></div><div class="startupSkeletonPill startupSkeletonBlock"></div></div>
+      <div class="startupSkeletonArabic"><div class="startupSkeletonLine"></div><div class="startupSkeletonLine"></div></div>
+      <div class="startupSkeletonTranslation startupSkeletonLine"></div>
+      <div class="startupSkeletonTranslit startupSkeletonLine"></div>
+      <div class="startupSkeletonSource startupSkeletonLine"></div>
+      <div class="startupSkeletonControls"><div class="startupSkeletonCount startupSkeletonLine"></div><div class="startupSkeletonDone startupSkeletonBlock"></div></div>
+    </div>
+    <div class="startupSkeletonAdhkarItem">
+      <div class="startupSkeletonAdhkarHead"><div class="startupSkeletonAdhkarTitle startupSkeletonLine"></div><div class="startupSkeletonPill startupSkeletonBlock"></div></div>
+      <div class="startupSkeletonArabic"><div class="startupSkeletonLine"></div><div class="startupSkeletonLine"></div></div>
+      <div class="startupSkeletonTranslation startupSkeletonLine"></div>
+      <div class="startupSkeletonTranslit startupSkeletonLine"></div>
+      <div class="startupSkeletonSource startupSkeletonLine"></div>
+      <div class="startupSkeletonControls"><div class="startupSkeletonCount startupSkeletonLine"></div><div class="startupSkeletonDone startupSkeletonBlock"></div></div>
+    </div>
   </div>
   <div class="startupSkeletonBottom" aria-hidden="true">
     <div class="startupSkeletonNavItem"><div class="startupSkeletonNavIcon startupSkeletonBlock"></div><div class="startupSkeletonNavLabel startupSkeletonLine"></div></div>
@@ -2316,7 +2328,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.119';
+const APP_VERSION='1.2.120';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -4509,7 +4521,7 @@ $('azkarInstallBackdrop')?.addEventListener('click',closeAzkarInstallModal);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('azkarInstallModal')?.classList.contains('visible'))closeAzkarInstallModal()});
 
 const pageScrollPositions={};const visitedPages=new Set(['adhkar']);
-function navigate(page){if(!page)return;if(cloudClient&&navigator.onLine&&(page==='adhkar'||page==='home'))loadPublicAdCampaigns();const navTabs=Array.from(document.querySelectorAll('.bottomTabs [data-page]'));const oldIndex=navTabs.findIndex(b=>b.dataset.page===currentPage),newIndex=navTabs.findIndex(b=>b.dataset.page===page);document.documentElement.dataset.navDirection=(newIndex>=0&&oldIndex>=0&&newIndex<oldIndex)?'back':'forward';if(window.__mzpRuntimeSettings?.sections&&['adhkar','home','namaz'].includes(page)&&window.__mzpRuntimeSettings.sections[page]===false){toast('Этот раздел временно отключён');return;}if(page===currentPage){requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'auto'}));return;}if(page!=='adhkar'){const statsButton=$('statsExpandButton'),statsPanel=$('statsExpandPanel');if(statsButton&&statsPanel){statsButton.setAttribute('aria-expanded','false');statsButton.setAttribute('aria-label','Раскрыть статистику за всё время');statsPanel.classList.remove('open');statsPanel.setAttribute('aria-hidden','true')}}const previous=currentPage;pageScrollPositions[previous]=window.scrollY||document.documentElement.scrollTop||0;currentPage=page;document.documentElement.dataset.currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));const targetY=visitedPages.has(page)?(pageScrollPositions[page]||0):0;visitedPages.add(page);requestAnimationFrame(()=>{window.scrollTo({top:targetY,left:0,behavior:'auto'});requestAnimationFrame(()=>window.scrollTo(0,targetY))});if(page==='adhkar')loadCommunityStats()}
+function navigate(page){if(!page)return;if(cloudClient&&navigator.onLine&&(page==='adhkar'||page==='home'))loadPublicAdCampaigns();if(window.__mzpRuntimeSettings?.sections&&['adhkar','home','namaz'].includes(page)&&window.__mzpRuntimeSettings.sections[page]===false){toast('Этот раздел временно отключён');return;}if(page===currentPage){requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'auto'}));return;}if(page!=='adhkar'){const statsButton=$('statsExpandButton'),statsPanel=$('statsExpandPanel');if(statsButton&&statsPanel){statsButton.setAttribute('aria-expanded','false');statsButton.setAttribute('aria-label','Раскрыть статистику за всё время');statsPanel.classList.remove('open');statsPanel.setAttribute('aria-hidden','true')}}const previous=currentPage;pageScrollPositions[previous]=window.scrollY||document.documentElement.scrollTop||0;currentPage=page;document.documentElement.dataset.currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));const targetY=visitedPages.has(page)?(pageScrollPositions[page]||0):0;visitedPages.add(page);requestAnimationFrame(()=>{window.scrollTo({top:targetY,left:0,behavior:'auto'});requestAnimationFrame(()=>window.scrollTo(0,targetY))});if(page==='adhkar')loadCommunityStats()}
 document.querySelectorAll('.bottomTabs button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 
 // Горизонтальные свайпы для основных экранов и административной панели.
