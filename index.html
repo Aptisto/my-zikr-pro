@@ -6147,6 +6147,8 @@ body.adminFullscreenOpen{
  const brand=document.querySelector('.brand.azkarWeightWave');
  if(!brand||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const text=brand.textContent||'AZKAR';
+ const originalWidth=brand.getBoundingClientRect().width;
+ if(originalWidth>0)brand.style.width=originalWidth+'px';
  brand.replaceChildren();
  const letters=[...text].map(ch=>{
   const span=document.createElement('span');
@@ -6180,8 +6182,9 @@ body.adminFullscreenOpen{
    step(focus,dt/sub);
    for(const letter of letters)step(letter,dt/sub);
   }
-  const width=brand.offsetWidth||1;
-  const centres=letters.map(l=>(l.el.offsetLeft+l.el.offsetWidth/2)/width);
+  const rect=brand.getBoundingClientRect();
+  const width=rect.width||1;
+  const centres=letters.map(l=>{const r=l.el.getBoundingClientRect();return (r.left+r.width/2-rect.left)/width;});
   letters.forEach((letter,i)=>{
    const d=(centres[i]-focus.x)/.19;
    const swell=Math.exp(-d*d);
