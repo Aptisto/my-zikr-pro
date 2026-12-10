@@ -2328,7 +2328,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.122';
+const APP_VERSION='1.2.123';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -6131,6 +6131,39 @@ body.adminFullscreenOpen{
 
 </style>
 
+
+
+<style id="azkar-floating-dock-v1">
+/* Compact floating navigation dock */
+.bottom{
+ position:fixed!important;left:50%!important;right:auto!important;
+ bottom:calc(12px + env(safe-area-inset-bottom))!important;
+ width:min(460px,calc(100vw - 28px))!important;max-width:460px!important;
+ transform:translateX(-50%)!important;
+ padding:7px!important;border:1px solid color-mix(in srgb,var(--line) 78%,transparent)!important;
+ border-radius:24px!important;
+ background:color-mix(in srgb,var(--surface) 90%,transparent)!important;
+ box-shadow:0 10px 34px rgba(0,0,0,.14)!important;
+ -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+}
+.bottomTabs{
+ position:relative;width:100%;max-width:none;margin:0;
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+ isolation:isolate;
+}
+.bottomTabs>button{
+ min-height:54px;padding:7px 2px 6px!important;
+ border-radius:17px;font-size:10px;gap:4px;
+}
+.bottomTabs .tabIcon{font-size:19px}
+@media(min-width:760px){
+ .bottom{width:min(460px,calc(100vw - 40px))!important}
+ .bottomTabs>button{min-height:56px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .bottom{scroll-behavior:auto}
+}
+</style>
 
 <style id="azkar-weight-wave-v1">
 .brand.azkarWeightWave{white-space:nowrap;isolation:isolate}
