@@ -1745,6 +1745,44 @@ body.adminFullscreenOpen .bottom{display:none!important}
 #page-settings #mzpCabinetSecurityDataHost>#appDataSettings>.mzpSettingsBody{padding:10px}
 #page-settings #mzpCabinetSecurityDataHost>#appDataSettings .mzpDataPanel{padding:10px}
 </style>
+
+<style id="azkar-progress-tip-glow-v1">
+/* Небольшая светящаяся точка на движущемся переднем крае прогресса активного зикра. */
+.zikrCard.is-current .bar i {
+  position: relative;
+  transition: width 220ms cubic-bezier(.2,.75,.25,1);
+}
+.zikrCard.is-current .bar i::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: -8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: radial-gradient(circle,
+    #fff 0 18%,
+    rgba(255,255,255,.96) 24%,
+    rgba(255,255,255,.48) 43%,
+    rgba(255,255,255,.12) 62%,
+    transparent 76%);
+  filter: drop-shadow(0 0 2px rgba(255,255,255,.95))
+          drop-shadow(0 0 5px rgba(190,222,255,.85));
+  pointer-events: none;
+  animation: azkarProgressTipGlow 1.8s ease-in-out infinite;
+}
+@keyframes azkarProgressTipGlow {
+  0%,100% { opacity: .78; filter: drop-shadow(0 0 2px rgba(255,255,255,.8)) drop-shadow(0 0 4px rgba(190,222,255,.65)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px rgba(190,222,255,.95)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zikrCard.is-current .bar i { transition: none; }
+  .zikrCard.is-current .bar i::after { animation: none; }
+}
+</style>
+
 </head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
