@@ -89,18 +89,20 @@ body.menu-open .drawer{transform:translateX(0)}body.menu-open .drawerBackdrop{op
   --motion-ease: cubic-bezier(.2, .75, .25, 1);
 }
 
+/* Contextual shared-axis transition for primary tab navigation. */
 .page.active {
-  animation: page-enter-forward 360ms cubic-bezier(.22,1,.36,1) both;
+  animation: page-context-enter-forward 420ms cubic-bezier(.2,.8,.2,1) both;
   will-change: opacity, transform;
+  transform-origin: center center;
 }
-html[data-nav-direction="back"] .page.active { animation-name: page-enter-back; }
-@keyframes page-enter-forward {
-  from { opacity: .55; transform: translate3d(22px,0,0); }
-  to { opacity: 1; transform: translate3d(0,0,0); }
+html[data-nav-direction="back"] .page.active { animation-name: page-context-enter-back; }
+@keyframes page-context-enter-forward {
+  from { opacity: 0; transform: translate3d(26px,0,0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
 }
-@keyframes page-enter-back {
-  from { opacity: .55; transform: translate3d(-22px,0,0); }
-  to { opacity: 1; transform: translate3d(0,0,0); }
+@keyframes page-context-enter-back {
+  from { opacity: 0; transform: translate3d(-26px,0,0) scale(.985); }
+  to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
 }
 @media(prefers-reduced-motion:reduce){.page.active{animation:none;will-change:auto}}
 
@@ -2287,7 +2289,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.117';
+const APP_VERSION='1.2.118';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
