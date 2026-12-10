@@ -2207,7 +2207,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.109';
+const APP_VERSION='1.2.110';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -4083,6 +4083,9 @@ async function initPersonalCloudSync(){
    }catch(error){console.warn('Safari auth session check failed:',error)}
   };
   cloudClient.auth.onAuthStateChange((event,session)=>{
+   if((event==='INITIAL_SESSION'||event==='SIGNED_IN')&&session?.user&&!session.user.is_anonymous){
+    window.dispatchEvent(new Event('mzp-cloud-auth-ready'));
+   }
    if(event==='PASSWORD_RECOVERY'){
     localStorage.setItem(ACCOUNT_PASSWORD_RECOVERY_KEY,'1');
     showAccountNewPasswordPanel();
@@ -5237,6 +5240,9 @@ supportForm?.addEventListener('submit',async event=>{
   const selected=Number(root.querySelector('.mzpCabinetPeriods button.is-selected')?.dataset.days)||7;const reportStart=new Date(today+'T12:00:00');reportStart.setDate(reportStart.getDate()-selected+1);const startKey=new Intl.DateTimeFormat('en-CA',{timeZone:COMMUNITY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(reportStart);const periodDates=[...new Set([...Object.keys(activity.zikr),...Object.keys(activity.azkar)])].filter(date=>date>=startKey&&date<=today);const periodZikr=periodDates.reduce((sum,date)=>sum+(activity.zikr[date]||0),0),periodAzkar=periodDates.reduce((sum,date)=>sum+(activity.azkar[date]||0),0),periodActive=periodDates.filter(date=>(activity.zikr[date]||0)+(activity.azkar[date]||0)>0).length;byId('mzpCabinetPeriodZikr').textContent=adminFormatCount(periodZikr);byId('mzpCabinetPeriodAzkar').textContent=adminFormatCount(periodAzkar);byId('mzpCabinetPeriodDays').textContent=adminFormatCount(periodActive);
 
  }
+ window.addEventListener('mzp-cloud-auth-ready',()=>{
+  if(root.open)refreshCabinetCloudStats();
+ });
  root.addEventListener('toggle',()=>{
   if(!root.open)return;render();
   refreshCabinetCloudStats();
