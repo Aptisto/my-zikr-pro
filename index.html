@@ -2207,7 +2207,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.110';
+const APP_VERSION='1.2.111';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -5196,7 +5196,7 @@ supportForm?.addEventListener('submit',async event=>{
 /* AZKAR_PERSONAL_CABINET_V1: real profile, activity, achievements and account tools. */
 (function(){
  const root=document.getElementById('personalCabinetSettings');if(!root)return;
- let cabinetReferralCount=0,cabinetReferralLoaded=false,cabinetCloudStats=null,cabinetStatsLoading=false;
+ let cabinetReferralCount=0,cabinetReferralLoaded=false,cabinetCloudStats=null,cabinetCloudDaily={},cabinetStatsLoading=false;
  const byId=id=>document.getElementById(id),nameKey='mzp_profile_name_v1';
  async function refreshCabinetCloudStats(){
   if(!cloudClient||cabinetStatsLoading)return;
@@ -5211,6 +5211,15 @@ supportForm?.addEventListener('submit',async event=>{
     azkar:Math.max(0,Number(row.azkar_repeats)||0),
     days:Math.max(0,Number(row.active_days)||0)
    };
+   try{
+    const daily=await cloudClient.rpc('get_my_linked_activity_daily_stats',{p_days:90});
+    if(daily.error)throw daily.error;
+    cabinetCloudDaily={};
+    for(const item of Array.isArray(daily.data)?daily.data:[]){
+     const date=String(item.activity_date||'').slice(0,10);
+     if(/^\\d{4}-\\d{2}-\\d{2}$/.test(date))cabinetCloudDaily[date]={zikr:Math.max(0,Number(item.zikr_repeats)||0),azkar:Math.max(0,Number(item.azkar_repeats)||0)};
+    }
+   }catch(dailyError){console.warn('Cabinet daily cloud stats unavailable:',dailyError)}
    if(root.open)render();
   }catch(error){console.warn('Cabinet linked activity stats unavailable:',error)}
   finally{cabinetStatsLoading=false}
@@ -5234,6 +5243,10 @@ supportForm?.addEventListener('submit',async event=>{
   byId('mzpCabinetName').value=name;byId('mzpCabinetGreeting').textContent=name||'Мой профиль';byId('mzpCabinetAvatar').textContent=(name||'А').charAt(0).toLocaleUpperCase('ru-RU');
   byId('mzpCabinetZikr').textContent=adminFormatCount(p.zikr);byId('mzpCabinetAzkar').textContent=adminFormatCount(p.azkar);byId('mzpCabinetDays').textContent=adminFormatCount(p.days);
   const activity=activityMap(),today=communityDateKey();
+  for(const [date,values] of Object.entries(cabinetCloudDaily)){
+   activity.zikr[date]=Math.max(activity.zikr[date]||0,values.zikr||0);
+   activity.azkar[date]=Math.max(activity.azkar[date]||0,values.azkar||0);
+  }
   const milestones=[['🌱','1 зикр',p.zikr>=1],['🌿','100 зикров',p.zikr>=100],['🌳','500 зикров',p.zikr>=500],['🏅','1 000 зикров',p.zikr>=1000],['🏆','5 000 зикров',p.zikr>=5000],['💎','10 000 зикров',p.zikr>=10000],['👑','50 000 зикров',p.zikr>=50000],['✨','100 000 зикров',p.zikr>=100000],['📿','1 азкар',p.azkar>=1],['🌙','10 азкаров',p.azkar>=10],['⭐','50 азкаров',p.azkar>=50],['🕌','100 азкаров',p.azkar>=100],['🌟','500 азкаров',p.azkar>=500],['💫','1 000 азкаров',p.azkar>=1000],['📅','1 активный день',p.days>=1],['🗓️','7 активных дней',p.days>=7],['🔥','30 активных дней',p.days>=30],['🏵️','100 активных дней',p.days>=100],['🥇','365 активных дней',p.days>=365],['🤝','1 приглашённый друг',cabinetReferralCount>=1],['👥','10 приглашённых друзей',cabinetReferralCount>=10],['💚','50 приглашённых друзей',cabinetReferralCount>=50],['🌍','100 приглашённых друзей',cabinetReferralCount>=100]];
   const earned=milestones.filter(item=>item[2]).length;byId('mzpCabinetAchievementsCount').textContent=earned+' из '+milestones.length+' получено';
   byId('mzpCabinetAchievements').innerHTML=milestones.map(([icon,label,done])=>'<div class="mzpCabinetAchievement'+(done?'':' is-locked')+'"><i>'+icon+'</i><span>'+label+'<small>'+(done?'Получено':'Ещё впереди')+'</small></span></div>').join('');
