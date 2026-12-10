@@ -2242,7 +2242,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.114';
+const APP_VERSION='1.2.115';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -5862,5 +5862,83 @@ body.adminFullscreenOpen{
  window.setInterval(render,15000);
 })();
 </script>
+
+
+<style id="azkar-admin-module-tiles-v1">
+/* Админ-разделы: плиточная сетка вместо вертикального списка. */
+#page-settings .adminModuleGrid,
+#adminPanelCard .adminModuleGrid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;
+  align-items:stretch;
+}
+#page-settings .adminModuleTile,
+#adminPanelCard .adminModuleTile{
+  position:relative;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-start!important;
+  gap:9px!important;
+  min-width:0;
+  min-height:122px!important;
+  padding:13px!important;
+  border:1px solid rgba(213,183,121,.24)!important;
+  border-radius:16px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.035))!important;
+  text-align:left;
+  white-space:normal;
+}
+#page-settings .adminModuleTile>span:nth-child(2),
+#adminPanelCard .adminModuleTile>span:nth-child(2){
+  display:grid;
+  gap:5px;
+  min-width:0;
+  width:100%;
+}
+#page-settings .adminModuleTile strong,
+#adminPanelCard .adminModuleTile strong{
+  font-size:13px!important;
+  line-height:1.25!important;
+  overflow-wrap:anywhere;
+}
+#page-settings .adminModuleTile small,
+#adminPanelCard .adminModuleTile small{
+  font-size:10px!important;
+  line-height:1.35!important;
+  overflow-wrap:anywhere;
+}
+#page-settings .adminModuleTile .adminModuleIcon,
+#adminPanelCard .adminModuleTile .adminModuleIcon{
+  width:34px!important;
+  height:34px!important;
+  flex:0 0 34px;
+  border-radius:11px!important;
+}
+#page-settings .adminModuleTile .adminModuleArrow,
+#adminPanelCard .adminModuleTile .adminModuleArrow{display:none!important}
+#page-settings .adminModuleTile.active,
+#adminPanelCard .adminModuleTile.active{
+  border-color:color-mix(in srgb,var(--green) 55%,var(--line))!important;
+  background:var(--greenSoft)!important;
+}
+@media(hover:hover) and (pointer:fine){
+  #page-settings .adminModuleTile:hover,
+  #adminPanelCard .adminModuleTile:hover{transform:translateY(-2px);border-color:rgba(213,183,121,.48)!important}
+}
+@media(min-width:650px){
+  #page-settings .adminModuleGrid,
+  #adminPanelCard .adminModuleGrid{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:360px){
+  #page-settings .adminModuleGrid,
+  #adminPanelCard .adminModuleGrid{gap:7px!important}
+  #page-settings .adminModuleTile,
+  #adminPanelCard .adminModuleTile{min-height:112px!important;padding:10px!important}
+}
+</style>
 
 </body></html>
