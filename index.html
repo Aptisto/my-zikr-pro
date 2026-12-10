@@ -361,8 +361,19 @@ input,select,textarea{border-radius:13px;padding:12px;background:var(--surface)}
 .settingsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.settingsGrid>.card{margin:0;min-width:0}.settingsGrid input,.settingsGrid select{font-size:13px}@media(max-width:600px){.settingsGrid{grid-template-columns:1fr}}.freeTasbihCounter .resetTasbih{margin-top:24px}
 
 /* Стартовый Skeleton Screen — структура главного экрана */
-#startupLoader{position:fixed;inset:0;z-index:100000;display:block;overflow:hidden;background:var(--bg);color:var(--ink);opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease}
+#startupLoader{position:fixed;inset:0;z-index:100000;display:block;overflow:hidden;background:var(--bg);color:var(--ink);opacity:1;visibility:visible;transition:opacity .48s cubic-bezier(.165,.84,.44,1),visibility .48s cubic-bezier(.165,.84,.44,1)}
 #startupLoader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+/* Quart-out press feedback is limited to the Azkars and Zikrs sections. */
+@keyframes azkarQuartButtonPress{from{scale:1}to{scale:.97}}
+html[data-current-page="adhkar"] #page-adhkar button:active,
+html[data-current-page="home"] #page-home button:active,
+html[data-current-page="adhkar"] .bottomTabs button:active,
+html[data-current-page="home"] .bottomTabs button:active{animation:azkarQuartButtonPress .18s cubic-bezier(.165,.84,.44,1) both}
+@media(prefers-reduced-motion:reduce){
+ html[data-current-page="adhkar"] #page-adhkar button:active,
+ html[data-current-page="home"] #page-home button:active,
+ html[data-current-page="adhkar"] .bottomTabs button:active{animation:none}
+}
 .startupSkeletonShell{width:min(100%,900px);min-height:100%;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(104px + env(safe-area-inset-bottom))}
 .startupSkeletonTop{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:26px}
 .startupSkeletonBrand{width:104px;height:29px;border-radius:9px}
@@ -2276,7 +2287,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.116';
+const APP_VERSION='1.2.117';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
