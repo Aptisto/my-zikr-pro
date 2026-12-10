@@ -2207,7 +2207,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.103';
+const APP_VERSION='1.2.104';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -4051,8 +4051,31 @@ async function initPersonalCloudSync(){
     },0);
    }
   });
+  // Recovery links return to the normal app URL with azkar_recovery=1.
+  // Explicitly reveal the password form after Supabase has processed the URL,
+  // even when PASSWORD_RECOVERY was emitted before the listener was attached.
+  const recoveryParams=new URLSearchParams(location.search);
+  const recoveryRequested=recoveryParams.has('azkar_recovery')||new URLSearchParams(location.hash.replace(/^#/,'')).get('type')==='recovery';
+  if(recoveryRequested){
+   localStorage.setItem(ACCOUNT_PASSWORD_RECOVERY_KEY,'1');
+   try{
+    const recoverySession=await cloudClient.auth.getSession();
+    if(recoverySession.data?.session?.user&&!recoverySession.data.session.user.is_anonymous){
+     showAccountNewPasswordPanel();
+     const accountSettings=$('accountSecurityStatus');
+     if(accountSettings)accountSettings.textContent='Подтверждение восстановления выполнено. Установи новый пароль ниже.';
+    }else{
+     const feedback=$('accountSecurityFeedback');
+     if(feedback)feedback.textContent='Ссылка открыта, но сессия восстановления не найдена. Вернись к письму и открой самую последнюю ссылку.';
+    }
+   }catch(recoveryError){
+    console.warn('Password recovery session check failed:',recoveryError);
+    const feedback=$('accountSecurityFeedback');
+    if(feedback)feedback.textContent='Не удалось подтвердить восстановление. Открой последнюю ссылку из письма ещё раз.';
+   }
+  }
   await loadPublicAdCampaigns();
-  if(!safariAuthCallback)await syncPersonalCloud();
+  if(!safariAuthCallback&&!recoveryRequested)await syncPersonalCloud();
   else{
    setTimeout(publishSafariSession,250);
    setTimeout(publishSafariSession,1200);
