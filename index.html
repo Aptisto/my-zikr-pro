@@ -1878,7 +1878,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
   </div>
 </div>
 <header class="hero"><div class="shell" style="padding:0">
-<div class="top mzpHeroTop"><div class="brand">AZKAR</div><div class="ramadanCountdown" id="ramadanCountdown" role="status" aria-live="off" title="Ориентировочная дата начала Рамадана 1448 года. Окончательная дата зависит от наблюдения луны."><span class="ramadanCrescent" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M25.8 4.7A15.4 15.4 0 1 0 35 31.5 16.8 16.8 0 0 1 25.8 4.7Z" fill="currentColor"/><path d="m31.5 7 .9 2.1 2.2.2-1.7 1.4.5 2.2-1.9-1.2-1.9 1.2.5-2.2-1.7-1.4 2.2-.2.9-2.1Z" fill="currentColor" opacity=".9"/></svg></span><span class="ramadanCopy"><small id="ramadanCountdownLabel">ДО РАМАДАНА</small><strong id="ramadanCountdownValue">Загрузка…</strong></span><span class="ramadanArrow" aria-hidden="true">›</span></div><button class="themeQuick" id="themeQuickToggle" type="button" aria-label="Переключить тему" title="Переключить тему">◐</button></div>
+<div class="top mzpHeroTop"><div class="brand azkarWeightWave" aria-label="AZKAR">AZKAR</div><div class="ramadanCountdown" id="ramadanCountdown" role="status" aria-live="off" title="Ориентировочная дата начала Рамадана 1448 года. Окончательная дата зависит от наблюдения луны."><span class="ramadanCrescent" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M25.8 4.7A15.4 15.4 0 1 0 35 31.5 16.8 16.8 0 0 1 25.8 4.7Z" fill="currentColor"/><path d="m31.5 7 .9 2.1 2.2.2-1.7 1.4.5 2.2-1.9-1.2-1.9 1.2.5-2.2-1.7-1.4 2.2-.2.9-2.1Z" fill="currentColor" opacity=".9"/></svg></span><span class="ramadanCopy"><small id="ramadanCountdownLabel">ДО РАМАДАНА</small><strong id="ramadanCountdownValue">Загрузка…</strong></span><span class="ramadanArrow" aria-hidden="true">›</span></div><button class="themeQuick" id="themeQuickToggle" type="button" aria-label="Переключить тему" title="Переключить тему">◐</button></div>
 <div class="sub">Твой личный помощник в поминании Аллаха</div>
 </div></header>
 <main class="shell">
@@ -2328,7 +2328,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.121';
+const APP_VERSION='1.2.122';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -6130,5 +6130,70 @@ body.adminFullscreenOpen{
 }
 
 </style>
+
+
+<style id="azkar-weight-wave-v1">
+.brand.azkarWeightWave{white-space:nowrap;isolation:isolate}
+.brand.azkarWeightWave .azkarWaveLetter{
+ display:inline-block;white-space:pre;font-weight:300;
+ will-change:font-weight,opacity;
+}
+@media(prefers-reduced-motion:reduce){
+ .brand.azkarWeightWave .azkarWaveLetter{will-change:auto}
+}
+</style>
+<script id="azkar-weight-wave-script-v1">
+(function(){
+ const brand=document.querySelector('.brand.azkarWeightWave');
+ if(!brand||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const text=brand.textContent||'AZKAR';
+ brand.replaceChildren();
+ const letters=[...text].map(ch=>{
+  const span=document.createElement('span');
+  span.className='azkarWaveLetter';
+  span.textContent=ch;
+  span.setAttribute('aria-hidden','true');
+  brand.appendChild(span);
+  return {el:span,x:300,v:0,target:300};
+ });
+ const focus={x:-.2,v:0,target:-.2};
+ let hover=false,elapsed=0,last=performance.now();
+ const stiffness=260,damping=22;
+ function step(s,dt){
+  const a=-stiffness*(s.x-s.target)-damping*s.v;
+  s.v+=a*dt;s.x+=s.v*dt;
+ }
+ brand.addEventListener('pointerenter',e=>{
+  if(e.pointerType!=='touch')hover=true;
+ });
+ brand.addEventListener('pointermove',e=>{
+  const rect=brand.getBoundingClientRect();
+  if(rect.width>0){hover=true;focus.target=Math.max(-.1,Math.min(1.1,(e.clientX-rect.left)/rect.width));}
+ });
+ brand.addEventListener('pointerleave',()=>{hover=false;});
+ brand.addEventListener('pointerup',e=>{if(e.pointerType==='touch')hover=false;});
+ function frame(now){
+  const dt=Math.min((now-last)/1000,1/30);last=now;
+  if(!hover){elapsed+=dt;focus.target=-.06+1.12*(.5-.5*Math.cos(elapsed*Math.PI*2/4.6));}
+  const sub=4;
+  for(let i=0;i<sub;i++){
+   step(focus,dt/sub);
+   for(const letter of letters)step(letter,dt/sub);
+  }
+  const width=brand.offsetWidth||1;
+  const centres=letters.map(l=>(l.el.offsetLeft+l.el.offsetWidth/2)/width);
+  letters.forEach((letter,i)=>{
+   const d=(centres[i]-focus.x)/.19;
+   const swell=Math.exp(-d*d);
+   letter.target=300+(820-300)*swell;
+   const weight=Math.max(100,Math.min(900,letter.x));
+   letter.el.style.fontWeight=weight.toFixed(1);
+   letter.el.style.opacity=(.5+.5*Math.max(0,Math.min(1,(weight-300)/520))).toFixed(3);
+  });
+  requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+})();
+</script>
 
 </body></html>
