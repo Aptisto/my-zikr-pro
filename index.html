@@ -5217,7 +5217,7 @@ supportForm?.addEventListener('submit',async event=>{
     cabinetCloudDaily={};
     for(const item of Array.isArray(daily.data)?daily.data:[]){
      const date=String(item.activity_date||'').slice(0,10);
-     if(/^\\d{4}-\\d{2}-\\d{2}$/.test(date))cabinetCloudDaily[date]={zikr:Math.max(0,Number(item.zikr_repeats)||0),azkar:Math.max(0,Number(item.azkar_repeats)||0)};
+     if(/^\d{4}-\d{2}-\d{2}$/.test(date))cabinetCloudDaily[date]={zikr:Math.max(0,Number(item.zikr_repeats)||0),azkar:Math.max(0,Number(item.azkar_repeats)||0)};
     }
    }catch(dailyError){console.warn('Cabinet daily cloud stats unavailable:',dailyError)}
    if(root.open)render();
