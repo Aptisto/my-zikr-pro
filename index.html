@@ -5213,7 +5213,7 @@ if(startupLoader){
   const startupDelay=Math.max(0,2000-(Date.now()-(window.__mzpStartupAt||Date.now())));
   setTimeout(()=>{
     startupLoader.classList.add('is-hidden');
-    setTimeout(()=>startupLoader.remove(),450);
+    setTimeout(()=>startupLoader.remove(),520);
   },startupDelay);
 }
 loadCommunityStats();
