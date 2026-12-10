@@ -5193,8 +5193,25 @@ supportForm?.addEventListener('submit',async event=>{
 /* AZKAR_PERSONAL_CABINET_V1: real profile, activity, achievements and account tools. */
 (function(){
  const root=document.getElementById('personalCabinetSettings');if(!root)return;
- let cabinetReferralCount=0,cabinetReferralLoaded=false;
+ let cabinetReferralCount=0,cabinetReferralLoaded=false,cabinetCloudStats=null,cabinetStatsLoading=false;
  const byId=id=>document.getElementById(id),nameKey='mzp_profile_name_v1';
+ async function refreshCabinetCloudStats(){
+  if(!cloudClient||cabinetStatsLoading)return;
+  cabinetStatsLoading=true;
+  try{
+   const {data,error}=await cloudClient.rpc('get_my_linked_activity_stats');
+   if(error)throw error;
+   const row=Array.isArray(data)?data[0]:data;
+   if(!row)return;
+   cabinetCloudStats={
+    zikr:Math.max(0,Number(row.zikr_repeats)||0),
+    azkar:Math.max(0,Number(row.azkar_repeats)||0),
+    days:Math.max(0,Number(row.active_days)||0)
+   };
+   if(root.open)render();
+  }catch(error){console.warn('Cabinet linked activity stats unavailable:',error)}
+  finally{cabinetStatsLoading=false}
+ }
  function activityMap(){
   const dayKey=date=>/^\d{4}-\d{2}-\d{2}$/.test(date),items=Array.isArray(db.items)?db.items:[],keys=[...new Set([...Object.keys(db.history||{}),...items.flatMap(item=>Object.keys(item.counts||{})),...Object.keys(db.adhkarCounts||{})])].filter(dayKey),zikr={},azkar={};
   for(const date of keys){const saved=statsNum(db.history?.[date]);zikr[date]=saved===null?items.reduce((sum,item)=>sum+Math.max(0,Number(item.counts?.[date])||0),0):saved}
@@ -5205,7 +5222,12 @@ supportForm?.addEventListener('submit',async event=>{
   return {total,zikr,azkar};
  }
  function render(){
-  const p=personalAllTime(),name=String(db.profileName||'').trim();
+  const local=personalAllTime(),p={
+   zikr:Math.max(local.zikr,cabinetCloudStats?.zikr||0),
+   azkar:Math.max(local.azkar,cabinetCloudStats?.azkar||0),
+   days:Math.max(local.days,cabinetCloudStats?.days||0),
+   todayZikr:local.todayZikr,todayAzkar:local.todayAzkar
+  },name=String(db.profileName||'').trim();
   byId('mzpCabinetName').value=name;byId('mzpCabinetGreeting').textContent=name||'Мой профиль';byId('mzpCabinetAvatar').textContent=(name||'А').charAt(0).toLocaleUpperCase('ru-RU');
   byId('mzpCabinetZikr').textContent=adminFormatCount(p.zikr);byId('mzpCabinetAzkar').textContent=adminFormatCount(p.azkar);byId('mzpCabinetDays').textContent=adminFormatCount(p.days);
   const activity=activityMap(),today=communityDateKey();
@@ -5217,6 +5239,7 @@ supportForm?.addEventListener('submit',async event=>{
  }
  root.addEventListener('toggle',()=>{
   if(!root.open)return;render();
+  refreshCabinetCloudStats();
   if(!cabinetReferralLoaded&&cloudClient&&cloudUser){cabinetReferralLoaded=true;cloudClient.rpc('get_my_referral_stats').then(({data,error})=>{if(error)throw error;cabinetReferralCount=Math.max(0,Number(data?.total)||0);if(root.open)render()}).catch(error=>console.warn('Referral achievements unavailable',error));}
   if(cloudClient)cloudClient.auth.getUser().then(({data,error})=>{
    if(error||!data?.user){byId('mzpCabinetAccountType').textContent='Гостевой режим';return}
