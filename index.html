@@ -2207,7 +2207,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.107';
+const APP_VERSION='1.2.108';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -3896,6 +3896,42 @@ function mergeAccountLoginBackup(payload){
  if(localDb.lastActive&&(!cloudDb.lastActive||String(localDb.lastActive)>String(cloudDb.lastActive)))cloudDb.lastActive=localDb.lastActive;
  return {payload:result,merged:true};
 }
+function mergeCloudProgressIntoLocal(cloudPayload){
+ const cloudDb=cloudPayload?.db;
+ if(!cloudDb||!Array.isArray(cloudDb.items))return false;
+ let changed=false;
+ const mergeCounts=(local,remote)=>{
+  const out=local&&typeof local==='object'&&!Array.isArray(local)?local:{};
+  for(const [key,value] of Object.entries(remote&&typeof remote==='object'?remote:{})){
+   const a=Math.max(0,Number(out[key])||0),b=Math.max(0,Number(value)||0);
+   if(b>a){out[key]=b;changed=true}
+  }
+  return out;
+ };
+ db.items=Array.isArray(db.items)?db.items:[];
+ for(const cloudItem of cloudDb.items){
+  if(!cloudItem||typeof cloudItem!=='object')continue;
+  let localItem=db.items.find(item=>String(item.id)===String(cloudItem.id));
+  if(!localItem)localItem=db.items.find(item=>item.name===cloudItem.name&&item.group===cloudItem.group);
+  if(!localItem){db.items.push(JSON.parse(JSON.stringify(cloudItem)));changed=true;continue}
+  localItem.counts=mergeCounts(localItem.counts,cloudItem.counts);
+ }
+ db.history=mergeCounts(db.history,cloudDb.history);
+ const cloudAdhkar=cloudDb.adhkarCounts&&typeof cloudDb.adhkarCounts==='object'?cloudDb.adhkarCounts:{};
+ db.adhkarCounts=db.adhkarCounts&&typeof db.adhkarCounts==='object'?db.adhkarCounts:{};
+ for(const [day,counts] of Object.entries(cloudAdhkar)){
+  db.adhkarCounts[day]=mergeCounts(db.adhkarCounts[day],counts);
+ }
+ const tasks=Array.isArray(db.tasks)?db.tasks:[];
+ for(const task of Array.isArray(cloudDb.tasks)?cloudDb.tasks:[]){
+  if(task&&!tasks.some(item=>String(item.id)===String(task.id))){tasks.push(JSON.parse(JSON.stringify(task)));changed=true}
+ }
+ db.tasks=tasks;
+ const streak=Math.max(Number(db.streak)||0,Number(cloudDb.streak)||0);
+ if(streak!==(Number(db.streak)||0)){db.streak=streak;changed=true}
+ if(cloudDb.lastActive&&(!db.lastActive||String(cloudDb.lastActive)>String(db.lastActive))){db.lastActive=cloudDb.lastActive;changed=true}
+ return changed;
+}
 async function syncPersonalCloud(){
  if(personalCloudBusy||!cloudClient||!navigator.onLine)return;
  if((personalCloudConflict||localStorage.getItem('mzp_cloud_conflict_v1')==='1')&&localStorage.getItem('mzp_account_login_pending_v1')!=='1'){
@@ -3904,6 +3940,7 @@ async function syncPersonalCloud(){
   return;
  }
  personalCloudBusy=true;
+ const localSnapshotAtSyncStart=localStorage.getItem('moyZikrPro');
  try{
   setPersonalCloudStatus('Синхронизация…');
   const sessionResult=await Promise.race([
@@ -3943,8 +3980,19 @@ async function syncPersonalCloud(){
    loginBackupMerged=merged.merged;
   }
   if(cloudPayload){
-   personalCloudApplying=true;
-   try{applyPersonalCloudSnapshot(cloudPayload)}finally{personalCloudApplying=false}
+   const localChangedDuringFetch=localStorage.getItem('moyZikrPro')!==localSnapshotAtSyncStart;
+   const localProgressPending=localChangedDuringFetch||localStorage.getItem('mzp_cloud_dirty')==='1';
+   if(accountLoginPending&&session?.user&&!session.user.is_anonymous){
+    personalCloudApplying=true;
+    try{applyPersonalCloudSnapshot(cloudPayload)}finally{personalCloudApplying=false}
+   }else if(localProgressPending){
+    // A pending local change must never be replaced by an older cloud snapshot.
+    // Merge monotonic progress from cloud into local state, then save the merged snapshot.
+    mergeCloudProgressIntoLocal(cloudPayload);
+   }else{
+    personalCloudApplying=true;
+    try{applyPersonalCloudSnapshot(cloudPayload)}finally{personalCloudApplying=false}
+   }
   }
   if(accountLoginPending&&session?.user&&!session.user.is_anonymous){
    localStorage.removeItem('mzp_account_login_pending_v1');
