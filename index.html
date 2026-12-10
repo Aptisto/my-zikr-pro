@@ -5923,6 +5923,10 @@ body.adminFullscreenOpen{
   border-color:color-mix(in srgb,var(--green) 55%,var(--line))!important;
   background:var(--greenSoft)!important;
 }
+@media(hover:hover) and (pointer:fine){
+  #page-settings .adminModuleTile:hover,
+  #adminPanelCard .adminModuleTile:hover{transform:translateY(-2px);border-color:rgba(213,183,121,.48)!important}
+}
 @media(min-width:650px){
   #page-settings .adminModuleGrid,
   #adminPanelCard .adminModuleGrid{
