@@ -16,11 +16,11 @@
  * 4) broken legacy-bridge cleanup/installation syntax.
  * UI, content and styling changes must not alter this contract.
  * ===================================================================== */
-const APP_VERSION='1.2.123';
-const CACHE_NAME='moy-zikr-pro-v274';
+const APP_VERSION='1.2.79';
+const CACHE_NAME='moy-zikr-pro-v232';
 const CONSENT_DB = 'mzp-update-control';
-// One-time owner-authorized emergency recovery: install and activate 1.2.98 without a prompt.
-const AUTO_APPROVE_VERSION='1.2.98';
+// One-time owner-authorized emergency recovery: install and activate 1.2.74 without a prompt.
+const AUTO_APPROVE_VERSION='1.2.74';
 const CORE_ASSETS = ['./','./index.html','./release-history.json','./release.json'];
 function readApprovedVersion(){return new Promise(resolve=>{if(!self.indexedDB){resolve(null);return;}const r=indexedDB.open(CONSENT_DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('meta'))r.result.createObjectStore('meta');};r.onerror=()=>resolve(null);r.onsuccess=()=>{const db=r.result;try{const q=db.transaction('meta','readonly').objectStore('meta').get('approvedVersion');q.onsuccess=()=>{resolve(q.result||null);db.close();};q.onerror=()=>{resolve(null);db.close();};}catch(_){db.close();resolve(null);}};});}
 function writeApprovedVersion(v){return new Promise((resolve,reject)=>{if(!self.indexedDB){reject(new Error('Persistent approval storage unavailable'));return;}const r=indexedDB.open(CONSENT_DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('meta'))r.result.createObjectStore('meta');};r.onerror=()=>reject(r.error);r.onsuccess=()=>{const db=r.result;const tx=db.transaction('meta','readwrite');tx.objectStore('meta').put(v,'approvedVersion');tx.oncomplete=()=>{db.close();resolve(true);};tx.onerror=()=>{const e=tx.error;db.close();reject(e);};tx.onabort=()=>{db.close();reject(new Error('Approval transaction aborted'));};};});}
