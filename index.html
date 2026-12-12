@@ -2141,7 +2141,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.85';
+const APP_VERSION='1.2.86';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -3341,6 +3341,13 @@ async function mergeGuestDataAfterPasswordLogin(guestPayload){
     }
    });
    db.items=currentItems;
+   // Reconcile merged item counters with daily history without ever reducing an existing day.
+   db.history=db.history&&typeof db.history==='object'&&!Array.isArray(db.history)?db.history:{};
+   const mergedItemTotalsByDay=new Map();
+   db.items.forEach(item=>Object.entries(item?.counts&&typeof item.counts==='object'?item.counts:{}).forEach(([day,value])=>{
+    if(/^\\d{4}-\\d{2}-\\d{2}$/.test(day))mergedItemTotalsByDay.set(day,(mergedItemTotalsByDay.get(day)||0)+Math.max(0,Number(value)||0));
+   }));
+   mergedItemTotalsByDay.forEach((total,day)=>{if(total>Math.max(0,Number(db.history[day])||0))db.history[day]=total});
   }
   if(guestDb&&Array.isArray(guestDb.tasks)){
    const tasks=Array.isArray(db.tasks)?db.tasks:[];
@@ -3401,6 +3408,8 @@ $('accountLoginButton')?.addEventListener('click',async()=>{
  }finally{
   personalCloudBusy=false;button.disabled=false;button.textContent='Войти в аккаунт';
   refreshAccountSecurityPanel();refreshPasswordAuthPanel();
+  await refreshAdminPanelAccess();
+  renderAllTime();
  }
 });
 $('accountMagicLink')?.addEventListener('click',async()=>{
