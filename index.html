@@ -1189,15 +1189,12 @@ body{
 #page-settings .mzpSoundVolumeHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 13px}
 #page-settings .mzpSoundVolumeHead label{margin:0;font-size:14px;color:var(--ink);font-weight:650}
 #page-settings .mzpSoundValue{padding:5px 9px;border-radius:9px;background:var(--greenSoft);color:var(--green);font-size:12px;font-weight:750;min-width:45px;text-align:center;font-variant-numeric:tabular-nums}
-#page-settings .mzpSoundSlider{display:block;width:100%;height:30px;padding:0;margin:0;box-sizing:border-box;cursor:pointer;appearance:none;-webkit-appearance:none;border:0;border-radius:0;background:transparent;outline:none;touch-action:pan-y}
-#page-settings .mzpSoundSlider::-webkit-slider-runnable-track{height:7px;border-radius:20px;background:linear-gradient(to right,var(--green) 0%,var(--green) var(--mzp-sound-fill,35%),var(--surface2) var(--mzp-sound-fill,35%),var(--surface2) 100%);box-shadow:inset 0 1px 1px rgba(0,0,0,.06)}
-#page-settings .mzpSoundSlider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;height:20px;width:20px;border-radius:50%;border:3px solid var(--green);background:#fff;box-shadow:0 0 0 2px var(--surface),0 0 10px color-mix(in srgb,var(--green) 58%,transparent),0 2px 6px rgba(0,0,0,.18);margin-top:-6.5px;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease}
-#page-settings .mzpSoundSlider:active::-webkit-slider-thumb{transform:scaleX(1.3) scaleY(.86);box-shadow:0 0 0 2px var(--surface),0 0 15px color-mix(in srgb,var(--green) 75%,transparent),0 2px 7px rgba(0,0,0,.2)}
-#page-settings .mzpSoundSlider::-moz-range-track{height:7px;border-radius:20px;background:linear-gradient(to right,var(--green) 0%,var(--green) var(--mzp-sound-fill,35%),var(--surface2) var(--mzp-sound-fill,35%),var(--surface2) 100%);box-shadow:inset 0 1px 1px rgba(0,0,0,.06)}
-#page-settings .mzpSoundSlider::-moz-range-thumb{height:14px;width:14px;border-radius:50%;border:3px solid var(--green);background:#fff;box-shadow:0 0 0 2px var(--surface),0 0 10px color-mix(in srgb,var(--green) 58%,transparent),0 2px 6px rgba(0,0,0,.18);transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease}
-#page-settings .mzpSoundSlider:active::-moz-range-thumb{transform:scaleX(1.3) scaleY(.86);box-shadow:0 0 0 2px var(--surface),0 0 15px color-mix(in srgb,var(--green) 75%,transparent),0 2px 7px rgba(0,0,0,.2)}
+#page-settings .mzpSoundSlider{display:block;width:100%;height:28px;padding:0;margin:0;box-sizing:border-box;cursor:pointer;appearance:none;-webkit-appearance:none;border:0;border-radius:0;background:transparent;outline:none}
+#page-settings .mzpSoundSlider::-webkit-slider-runnable-track{height:7px;border-radius:20px;background:linear-gradient(to right,var(--green) 0%,var(--green) var(--mzp-sound-fill,35%),var(--surface2) var(--mzp-sound-fill,35%),var(--surface2) 100%)}
+#page-settings .mzpSoundSlider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;height:21px;width:21px;border-radius:50%;border:3px solid var(--surface);background:var(--green);box-shadow:0 1px 5px rgba(0,0,0,.2);margin-top:-7px}
+#page-settings .mzpSoundSlider::-moz-range-track{height:7px;border-radius:20px;background:linear-gradient(to right,var(--green) 0%,var(--green) var(--mzp-sound-fill,35%),var(--surface2) var(--mzp-sound-fill,35%),var(--surface2) 100%)}
+#page-settings .mzpSoundSlider::-moz-range-thumb{height:17px;width:17px;border-radius:50%;border:3px solid var(--surface);background:var(--green);box-shadow:0 1px 5px rgba(0,0,0,.2)}
 #page-settings .mzpSoundSlider:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-@media(prefers-reduced-motion:reduce){#page-settings .mzpSoundSlider::-webkit-slider-thumb,#page-settings .mzpSoundSlider::-moz-range-thumb{transition:none}}
 #page-settings .mzpSoundScale{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);padding-top:2px}
 #page-settings .mzpSoundTest{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:47px;margin:0;padding:11px 12px;border-radius:13px;background:var(--greenSoft);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 24%,var(--line));font-weight:750}
 #page-settings .mzpSoundTest svg{flex-shrink:0}
@@ -2006,7 +2003,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 </div>
 <div class="mzpSoundVolumeCard">
 <div class="mzpSoundVolumeHead"><label for="soundVolume">Громкость звука</label><span class="mzpSoundValue" id="soundVolumeLabel">35%</span></div>
-<input class="mzpSoundSlider" id="soundVolume" type="range" min="0" max="100" step="1" value="35">
+<input class="mzpSoundSlider" id="soundVolume" type="range" min="0" max="100" step="5" value="35">
 <div class="mzpSoundScale" aria-hidden="true"><span>0%</span><span>100%</span></div></div>
 <button class="btn mzpSoundTest" id="soundTest" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg> Проверить звук и вибрацию</button>
 <div class="small mzpSoundStatus" id="soundStatus" role="status">Настройки звука и вибрации сохраняются на этом устройстве.</div>
@@ -2118,7 +2115,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.82';
+const APP_VERSION='1.2.83';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2634,64 +2631,30 @@ async function resolvePersonalCloudConflict(choice){
 function applyPersonalCloudSnapshot(payload,preserveLocalCounts=true){
  if(!payload||payload.schemaVersion!==1||!payload.db||!Array.isArray(payload.db.items)||!Array.isArray(payload.db.tasks))throw new Error('Некорректная резервная копия');
  const keepPushEnabled=!!db.pushEnabled,restored=JSON.parse(JSON.stringify(payload.db));
- // Preserve counters from this device and its last known-good backup before applying an older cloud snapshot.
- const localSources=[];
- if(preserveLocalCounts){
-  if(db&&typeof db==='object')localSources.push(db);
-  const previousBackup=readValidDataBackup(DATA_BACKUP_PREVIOUS_KEY);
-  if(previousBackup&&previousBackup!==db)localSources.push(previousBackup);
- }
+ const localAdhkarCounts=preserveLocalCounts?JSON.parse(JSON.stringify(db.adhkarCounts||{})):{};
  restored.adhkarCounts=restored.adhkarCounts&&typeof restored.adhkarCounts==='object'&&!Array.isArray(restored.adhkarCounts)?restored.adhkarCounts:{};
- restored.history=restored.history&&typeof restored.history==='object'&&!Array.isArray(restored.history)?restored.history:{};
- let localDataAhead=false;
- const validCounter=value=>Number.isFinite(Number(value))&&Number(value)>=0?Number(value):0;
- localSources.forEach(source=>{
-  Object.entries(source.adhkarCounts&&typeof source.adhkarCounts==='object'?source.adhkarCounts:{}).forEach(([day,counts])=>{
-   if(!counts||typeof counts!=='object'||Array.isArray(counts))return;
-   restored.adhkarCounts[day]=restored.adhkarCounts[day]&&typeof restored.adhkarCounts[day]==='object'&&!Array.isArray(restored.adhkarCounts[day])?restored.adhkarCounts[day]:{};
-   Object.entries(counts).forEach(([id,value])=>{
-    const localCount=validCounter(value),cloudCount=validCounter(restored.adhkarCounts[day][id]);
-    if(localCount>cloudCount){restored.adhkarCounts[day][id]=localCount;localDataAhead=true;}
-   });
-  });
-  Object.entries(source.history&&typeof source.history==='object'?source.history:{}).forEach(([day,value])=>{
-   const localCount=validCounter(value),cloudCount=validCounter(restored.history[day]);
-   if(localCount>cloudCount){restored.history[day]=localCount;localDataAhead=true;}
+ let localAdhkarAhead=false;
+ Object.entries(localAdhkarCounts).forEach(([day,counts])=>{
+  if(!counts||typeof counts!=='object'||Array.isArray(counts))return;
+  restored.adhkarCounts[day]=restored.adhkarCounts[day]&&typeof restored.adhkarCounts[day]==='object'?restored.adhkarCounts[day]:{};
+  Object.entries(counts).forEach(([id,value])=>{
+   const localCount=Math.max(0,Number(value)||0),cloudCount=Math.max(0,Number(restored.adhkarCounts[day][id])||0);
+   if(localCount>cloudCount){restored.adhkarCounts[day][id]=localCount;localAdhkarAhead=true;}
   });
  });
+ if(localAdhkarAhead)localStorage.setItem('mzp_cloud_dirty','1');
  restored.pushEnabled=keepPushEnabled;
  restored.items=restored.items.filter(x=>x&&typeof x==='object').map((x,i)=>({...x,id:x.id??i+1,counts:x.counts&&typeof x.counts==='object'&&!Array.isArray(x.counts)?x.counts:{}}));
- // Merge per-item daily counters as well; previously only adhkarCounts survived cloud restoration.
- localSources.forEach(source=>{
-  (Array.isArray(source.items)?source.items:[]).forEach(localItem=>{
-   const cloudItem=restored.items.find(item=>String(item.id)===String(localItem?.id));
-   if(!cloudItem||!localItem||typeof localItem!=='object')return;
-   cloudItem.counts=cloudItem.counts&&typeof cloudItem.counts==='object'&&!Array.isArray(cloudItem.counts)?cloudItem.counts:{};
-   Object.entries(localItem.counts&&typeof localItem.counts==='object'?localItem.counts:{}).forEach(([day,value])=>{
-    const localCount=validCounter(value),cloudCount=validCounter(cloudItem.counts[day]);
-    if(localCount>cloudCount){cloudItem.counts[day]=localCount;localDataAhead=true;}
-   });
-  });
- });
- // Reconcile daily zikr totals with item counters so personalAllTime cannot hide a larger saved count.
- const itemTotalsByDay=new Map();
- restored.items.forEach(item=>Object.entries(item.counts||{}).forEach(([day,value])=>{
-  itemTotalsByDay.set(day,(itemTotalsByDay.get(day)||0)+validCounter(value));
- }));
- itemTotalsByDay.forEach((total,day)=>{
-  const previous=validCounter(restored.history[day]);
-  if(total>previous){restored.history[day]=total;localDataAhead=true;}
- });
- if(localDataAhead)localStorage.setItem('mzp_cloud_dirty','1');
  restored.tasks=restored.tasks.filter(x=>x&&typeof x==='object');
+ restored.history=restored.history&&typeof restored.history==='object'&&!Array.isArray(restored.history)?restored.history:{};
  restored.adhkarCounts=restored.adhkarCounts&&typeof restored.adhkarCounts==='object'&&!Array.isArray(restored.adhkarCounts)?restored.adhkarCounts:{};
  restored.method=Number.isInteger(restored.method)?restored.method:14;restored.school=0;
  restored.latitudeAdjustmentMethod=[1,2,3].includes(restored.latitudeAdjustmentMethod)?restored.latitudeAdjustmentMethod:1;
  restored.soundEnabled=typeof restored.soundEnabled==='boolean'?restored.soundEnabled:true;
  restored.vibrationEnabled=typeof restored.vibrationEnabled==='boolean'?restored.vibrationEnabled:true;
- restored.soundVolume=Number.isFinite(Number(restored.soundVolume))?Math.max(0,Math.min(1,restored.soundVolume)):0.35;
+ restored.soundVolume=Number.isFinite(Number(restored.soundVolume))?Math.max(0,Math.min(1,Number(restored.soundVolume))):0.35;
  if(migrateDefaultZikrs(restored))localStorage.setItem('mzp_cloud_dirty','1');
- db=restored;freeTasbihCount=Math.max(0,Number(payload.freeTasbihCount)||0);
+  db=restored;freeTasbihCount=Math.max(0,Number(payload.freeTasbihCount)||0);
  localStorage.setItem('moyZikrPro',JSON.stringify(db));localStorage.setItem('mzp_free_tasbih_count',String(freeTasbihCount));
  saveSettingsBackup();
  $('soundEnabled').checked=db.soundEnabled;$('vibrationEnabled').checked=db.vibrationEnabled;
