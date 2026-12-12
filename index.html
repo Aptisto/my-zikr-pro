@@ -3406,7 +3406,7 @@ $('accountLoginButton')?.addEventListener('click',async()=>{
 $('accountMagicLink')?.addEventListener('click',async()=>{
  const email=String($('accountLoginEmail')?.value||$('accountSecurityEmail')?.value||'').trim().toLowerCase();
  const status=$('accountPasswordStatus'),button=$('accountMagicLink');
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status.textContent='Сначала введи email существующего аккаунта.';return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent='Сначала введи email существующего аккаунта.';return}
  if(!cloudClient||!navigator.onLine){status.textContent='Для отправки ссылки необходимо подключение к интернету.';return}
  button.disabled=true;status.textContent='Отправляем ссылку для входа…';
  try{
