@@ -1753,7 +1753,12 @@ body.adminFullscreenOpen .bottom{display:none!important}
   </div>
 </div>
 <header class="hero"><div class="shell" style="padding:0">
-<div class="top mzpHeroTop"><div class="brand">AZKAR</div><div class="ramadanCountdown" id="ramadanCountdown" role="status" aria-live="off" title="Ориентировочная дата начала Рамадана 1448 года. Окончательная дата зависит от наблюдения луны."><span class="ramadanCrescent" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M25.8 4.7A15.4 15.4 0 1 0 35 31.5 16.8 16.8 0 0 1 25.8 4.7Z" fill="currentColor"/><path d="m31.5 7 .9 2.1 2.2.2-1.7 1.4.5 2.2-1.9-1.2-1.9 1.2.5-2.2-1.7-1.4 2.2-.2.9-2.1Z" fill="currentColor" opacity=".9"/></svg></span><span class="ramadanCopy"><small id="ramadanCountdownLabel">ДО РАМАДАНА</small><strong id="ramadanCountdownValue">Загрузка…</strong></span><span class="ramadanArrow" aria-hidden="true">›</span></div><button class="themeQuick" id="themeQuickToggle" type="button" aria-label="Переключить тему" title="Переключить тему">◐</button></div>
+<div class="top mzpHeroTop"><div class="brand">AZKAR</div><div class="ramadanCountdown" id="ramadanCountdown" role="status" aria-live="off" title="Ориентировочная дата начала Рамадана 1448 года. Окончательная дата зависит от наблюдения луны."><span class="ramadanCrescent" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M25.8 4.7A15.4 15.4 0 1 0 35 31.5 16.8 16.8 0 0 1 25.8 4.7Z" fill="currentColor"/><path d="m31.5 7 .9 2.1 2.2.2-1.7 1.4.5 2.2-1.9-1.2-1.9 1.2.5-2.2-1.7-1.4 2.2-.2.9-2.1Z" fill="currentColor" opacity=".9"/></svg></span><span class="ramadanCopy"><small id="ramadanCountdownLabel">ДО РАМАДАНА</small><strong id="ramadanCountdownValue">Загрузка…</strong></span><span class="ramadanArrow" aria-hidden="true">›</span></div><label class="themeQuick themeQuickSwitch" aria-label="Переключатель светлой и тёмной темы" title="Переключить тему">
+ <span class="themeSwitchSun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="#ffd43b"><circle r="5" cy="12" cx="12"></circle><path d="m21 13h-1a1 1 0 0 1 0-2h1a1 1 0 0 1 0 2zm-17 0h-1a1 1 0 0 1 0-2h1a1 1 0 0 1 0 2zm13.66-5.66a1 1 0 0 1-.66-.29 1 1 0 0 1 0-1.41l.71-.71a1 1 0 1 1 1.41 1.41l-.71.71a1 1 0 0 1-.75.29zm-12.02 12.02a1 1 0 0 1-.71-.29 1 1 0 0 1 0-1.41l.71-.66a1 1 0 0 1 1.41 1.41l-.71.71a1 1 0 0 1-.7.24zm6.36-14.36a1 1 0 0 1-1-1v-1a1 1 0 0 1 2 0v1a1 1 0 0 1-1 1zm0 17a1 1 0 0 1-1-1v-1a1 1 0 0 1 2 0v1a1 1 0 0 1-1 1zm-5.66-14.66a1 1 0 0 1-.7-.29l-.71-.71a1 1 0 0 1 1.41-1.41l.71.71a1 1 0 0 1 0 1.41 1 1 0 0 1-.71.29zm12.02 12.02a1 1 0 0 1-.7-.29l-.66-.71a1 1 0 0 1 1.36-1.36l.71.71a1 1 0 0 1 0 1.41 1 1 0 0 1-.71.24z"></path></g></svg></span>
+ <span class="themeSwitchMoon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path d="m223.5 32c-123.5 0-223.5 100.3-223.5 224s100 224 223.5 224c60.6 0 115.5-24.2 155.8-63.4 5-4.9 6.3-12.5 3.1-18.7s-10.1-9.7-17-8.5c-9.8 1.7-19.8 2.6-30.1 2.6-96.9 0-175.5-78.8-175.5-176 0-65.8 36-123.1 89.3-153.3 6.1-3.5 9.2-10.5 7.7-17.3s-7.3-11.9-14.3-12.5c-6.3-.5-12.6-.8-19-.8z"></path></svg></span>
+ <input type="checkbox" class="themeQuickInput" id="themeQuickToggle" aria-label="Включить тёмную тему">
+ <span class="themeQuickSlider" aria-hidden="true"></span>
+</label></div>
 <div class="sub">Твой личный помощник в поминании Аллаха</div>
 </div></header>
 <main class="shell">
@@ -2118,7 +2123,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.80';
+const APP_VERSION='1.2.81';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -3763,7 +3768,7 @@ async function loadPrayer(lat,lon){let method=db.method||14,school=0,latitudeAdj
 $('locatePrayer').onclick=()=>{if(!navigator.geolocation){toast('Геолокация недоступна');return}setPrayerStatus('Запрашиваем разрешение на геолокацию…');navigator.geolocation.getCurrentPosition(pos=>loadPrayer(pos.coords.latitude,pos.coords.longitude),()=>{setPrayerStatus('Доступ к геолокации не получен. Разреши геолокацию и повтори попытку.');toast('Не удалось определить местоположение')},{enableHighAccuracy:false,timeout:12000,maximumAge:3600000})};
 $('refreshPrayer').onclick=()=>{if(db.coords)loadPrayer(db.coords.lat,db.coords.lon);else navigate('settings')};
 function syncThemeChoices(){document.querySelectorAll('input[name="mzpThemeChoice"]').forEach(input=>{input.checked=input.value===(db.theme||'system')})}document.querySelectorAll('input[name="mzpThemeChoice"]').forEach(input=>input.addEventListener('change',()=>{if(!input.checked)return;db.theme=input.value;applyTheme();syncThemeToggle();persist(false)}));function applyTheme(){let t=db.theme||'system',dark=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';let meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',dark?'#101916':'#f3f6f4')}applyTheme();
-function syncThemeToggle(){let dark=document.documentElement.dataset.theme==='dark';let button=$('themeQuickToggle');if(button){button.textContent=dark?'☀':'☾';button.setAttribute('aria-label',dark?'Включить светлую тему':'Включить тёмную тему');button.title=dark?'Светлая тема':'Тёмная тема'}syncThemeChoices()}
+function syncThemeToggle(){let dark=document.documentElement.dataset.theme==='dark';let input=$('themeQuickToggle');if(input){input.checked=dark;input.setAttribute('aria-label',dark?'Включить светлую тему':'Включить тёмную тему');input.title=dark?'Светлая тема':'Тёмная тема'}syncThemeChoices()}
 $('themeQuickToggle').addEventListener('click',()=>{let dark=document.documentElement.dataset.theme==='dark';db.theme=dark?'light':'dark';applyTheme();syncThemeToggle();persist(false)});
 syncThemeToggle();
 
@@ -5042,4 +5047,26 @@ body.adminFullscreenOpen{
 })();
 </script>
 
+
+<style id="azkar-sun-moon-theme-switch-v1">
+.themeQuickSwitch{position:relative!important;display:inline-block!important;flex:0 0 64px!important;width:64px!important;height:34px!important;min-width:64px!important;padding:0!important;border:0!important;border-radius:30px!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.themeQuickSwitch .themeQuickInput{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;left:2px!important;top:2px!important;z-index:5;cursor:pointer}
+.themeQuickSlider{position:absolute;inset:0;border-radius:30px;background:#73c0fc;transition:background .4s ease;box-shadow:inset 0 1px 3px #18315318}
+.themeQuickSlider:before{content:"";position:absolute;width:30px;height:30px;left:2px;bottom:2px;border-radius:50%;z-index:2;background:#e8e8e8;box-shadow:0 1px 3px #0002;transition:transform .4s cubic-bezier(.2,.8,.2,1),background .4s}
+.themeQuickInput:checked~.themeQuickSlider{background:#183153}
+.themeQuickInput:checked~.themeQuickSlider:before{transform:translateX(30px)}
+.themeSwitchSun,.themeSwitchMoon{position:absolute;z-index:1;display:grid;place-items:center;width:24px;height:24px;pointer-events:none}
+.themeSwitchSun{top:5px;left:35px}
+.themeSwitchMoon{top:5px;left:5px}
+.themeSwitchSun svg{width:24px;height:24px;animation:azkarSunRotate 15s linear infinite}
+.themeSwitchMoon svg{width:21px;height:24px;fill:#73c0fc;animation:azkarMoonTilt 5s linear infinite}
+.themeQuickInput:checked~.themeSwitchMoon svg{fill:#a9d8ff}
+.themeQuickInput:focus-visible~.themeQuickSlider{outline:3px solid #53a8ff;outline-offset:3px}
+.themeQuickSwitch:active .themeQuickSlider:before{transform:scale(.92)}
+.themeQuickInput:checked:active~.themeQuickSlider:before{transform:translateX(30px) scale(.92)}
+@keyframes azkarSunRotate{to{transform:rotate(360deg)}}
+@keyframes azkarMoonTilt{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@media(max-width:380px){.themeQuickSwitch{flex-basis:64px!important;width:64px!important;height:34px!important}}
+@media(prefers-reduced-motion:reduce){.themeQuickSwitch *,.themeQuickSwitch:before{animation:none!important;transition:none!important}}
+</style>
 </body></html>
