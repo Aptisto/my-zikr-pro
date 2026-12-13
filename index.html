@@ -1788,6 +1788,247 @@ body.adminFullscreenOpen .bottom{display:none!important}
 #page-settings #mzpCabinetSecurityDataHost>#appDataSettings>.mzpSettingsBody{padding:10px}
 #page-settings #mzpCabinetSecurityDataHost>#appDataSettings .mzpDataPanel{padding:10px}
 </style>
+
+<style id="azkar-admin-mobile-premium-v1">
+/* AZKAR admin home — visual-only refresh. Existing markup, IDs and handlers stay intact. */
+#adminPanelCard.adminFullscreen{
+  --admin-bg:#f3f6fb;
+  --admin-panel:#ffffff;
+  --admin-card:#ffffff;
+  --admin-text:#17263d;
+  --admin-muted:#73839a;
+  --admin-line:#e1e9f4;
+  --admin-blue:#2878e5;
+  --admin-blue-soft:#eaf2ff;
+  background:var(--admin-bg)!important;
+  color:var(--admin-text)!important;
+  box-shadow:none!important;
+}
+[data-theme="dark"] #adminPanelCard.adminFullscreen{
+  --admin-bg:#0c1521;
+  --admin-panel:#111d2b;
+  --admin-card:#1b2938;
+  --admin-text:#f0f5fc;
+  --admin-muted:#a4b2c4;
+  --admin-line:#2b3b4f;
+  --admin-blue:#91c2ff;
+  --admin-blue-soft:#17334f;
+}
+#adminPanelCard.adminFullscreen>.mzpSettingsBody{
+  background:
+    radial-gradient(560px 340px at 100% 0%,rgba(54,128,220,.10),transparent 68%),
+    radial-gradient(460px 260px at 0% 42%,rgba(54,128,220,.055),transparent 70%),
+    var(--admin-bg)!important;
+  color:var(--admin-text)!important;
+  padding:max(16px,env(safe-area-inset-top)) 16px max(26px,env(safe-area-inset-bottom))!important;
+}
+#adminPanelCard.adminFullscreen .adminFullscreenTop{
+  display:flex!important;
+  align-items:center!important;
+  gap:13px!important;
+  padding:4px 0 16px!important;
+  margin:0 0 16px!important;
+  border-bottom:1px solid var(--admin-line)!important;
+}
+#adminPanelCard.adminFullscreen .adminFullscreenTop>div{gap:4px!important}
+#adminPanelCard.adminFullscreen .adminFullscreenTop strong{
+  color:var(--admin-text)!important;
+  font-size:clamp(18px,4.7vw,22px)!important;
+  font-weight:780!important;
+  letter-spacing:-.035em!important;
+  line-height:1.15!important;
+}
+#adminPanelCard.adminFullscreen .adminFullscreenTop small{
+  color:var(--admin-muted)!important;
+  font-size:12px!important;
+  line-height:1.35!important;
+}
+#adminPanelCard.adminFullscreen .adminFullscreenBack{
+  width:46px!important;
+  height:46px!important;
+  flex:0 0 46px!important;
+  display:grid!important;
+  place-items:center!important;
+  border:1px solid var(--admin-line)!important;
+  border-radius:15px!important;
+  background:var(--admin-blue-soft)!important;
+  color:var(--admin-blue)!important;
+  box-shadow:0 3px 12px rgba(20,65,125,.07)!important;
+}
+#adminPanelCard.adminFullscreen .adminFullscreenBack svg{width:24px!important;height:24px!important}
+#adminPanelCard.adminFullscreen .adminPanelBrandHead{display:none!important}
+#adminPanelCard.adminFullscreen .adminPanelActions{display:block!important;margin:0 0 10px!important}
+#adminPanelCard.adminFullscreen #adminRefreshButton{
+  width:100%!important;
+  min-height:54px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:11px!important;
+  padding:13px 18px!important;
+  border:1px solid #438fe9!important;
+  border-radius:17px!important;
+  background:linear-gradient(110deg,#173b63 0%,#22588d 58%,#286fba 100%)!important;
+  color:#f4f8ff!important;
+  font-size:15px!important;
+  font-weight:760!important;
+  letter-spacing:-.01em!important;
+  box-shadow:0 7px 20px rgba(31,103,184,.19),inset 0 1px 0 rgba(255,255,255,.16)!important;
+}
+#adminPanelCard.adminFullscreen #adminRefreshButton svg{width:22px!important;height:22px!important;flex:0 0 22px!important}
+#adminPanelCard.adminFullscreen #adminRefreshButton:active{transform:translateY(1px)!important;filter:brightness(.96)!important}
+#adminPanelCard.adminFullscreen #adminDashboardStatus{
+  position:relative!important;
+  margin:11px 0 16px!important;
+  padding-left:16px!important;
+  color:var(--admin-muted)!important;
+  font-size:12px!important;
+  line-height:1.45!important;
+}
+#adminPanelCard.adminFullscreen #adminDashboardStatus:before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:.42em;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#31b879;
+  box-shadow:0 0 0 3px rgba(49,184,121,.12);
+}
+#adminPanelCard.adminFullscreen #adminModuleNav.adminModuleGrid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:10px!important;
+  margin:0!important;
+}
+#adminPanelCard.adminFullscreen .adminModuleTile{
+  position:relative!important;
+  min-width:0!important;
+  min-height:142px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:9px!important;
+  padding:14px 8px 13px!important;
+  overflow:hidden!important;
+  border:1px solid var(--admin-line)!important;
+  border-radius:19px!important;
+  background:linear-gradient(148deg,var(--admin-card) 0%,color-mix(in srgb,var(--admin-card) 88%,var(--admin-blue-soft)) 100%)!important;
+  color:var(--admin-text)!important;
+  text-align:center!important;
+  box-shadow:0 5px 16px rgba(23,47,80,.055),inset 0 1px 0 rgba(255,255,255,.08)!important;
+  transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease!important;
+}
+#adminPanelCard.adminFullscreen .adminModuleTile:active{
+  transform:scale(.975)!important;
+  border-color:var(--admin-blue)!important;
+}
+#adminPanelCard.adminFullscreen .adminModuleTile:focus-visible{
+  outline:2px solid var(--admin-blue)!important;
+  outline-offset:3px!important;
+}
+#adminPanelCard.adminFullscreen .adminModuleIcon{
+  width:48px!important;
+  height:48px!important;
+  flex:0 0 48px!important;
+  display:grid!important;
+  place-items:center!important;
+  border-radius:16px!important;
+  background:var(--admin-blue-soft)!important;
+  color:var(--admin-blue)!important;
+  font-size:25px!important;
+}
+#adminPanelCard.adminFullscreen .adminModuleIcon svg{
+  width:27px!important;
+  height:27px!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:1.9!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+#adminPanelCard.adminFullscreen .adminModuleTile>span:nth-child(2){
+  display:grid!important;
+  gap:5px!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#adminPanelCard.adminFullscreen .adminModuleTile strong{
+  display:block!important;
+  color:var(--admin-text)!important;
+  font-size:12.5px!important;
+  font-weight:780!important;
+  line-height:1.22!important;
+  letter-spacing:-.02em!important;
+  overflow-wrap:anywhere!important;
+}
+#adminPanelCard.adminFullscreen .adminModuleTile small{
+  display:-webkit-box!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  color:var(--admin-muted)!important;
+  font-size:10.5px!important;
+  font-weight:450!important;
+  line-height:1.3!important;
+  text-overflow:ellipsis!important;
+}
+#adminPanelCard.adminFullscreen .adminModuleArrow{display:none!important}
+#adminPanelCard.adminFullscreen #adminDashboardContent{
+  padding:18px 0 24px!important;
+  color:var(--admin-text)!important;
+}
+#adminPanelCard.adminFullscreen #adminDashboardContent .adminViewPanel{color:var(--admin-text)!important}
+#adminPanelCard.adminFullscreen #adminDashboardContent .card,
+#adminPanelCard.adminFullscreen #adminDashboardContent .metric,
+#adminPanelCard.adminFullscreen #adminDashboardContent .adminChartCard{
+  background:var(--admin-card)!important;
+  color:var(--admin-text)!important;
+  border-color:var(--admin-line)!important;
+  box-shadow:0 5px 16px rgba(23,47,80,.045)!important;
+}
+#adminPanelCard.adminFullscreen #adminDashboardContent h3,
+#adminPanelCard.adminFullscreen #adminDashboardContent strong,
+#adminPanelCard.adminFullscreen #adminDashboardContent label{color:var(--admin-text)}
+#adminPanelCard.adminFullscreen #adminDashboardContent .small,
+#adminPanelCard.adminFullscreen #adminDashboardContent small{color:var(--admin-muted)}
+#adminPanelCard.adminFullscreen #adminDashboardContent input,
+#adminPanelCard.adminFullscreen #adminDashboardContent select,
+#adminPanelCard.adminFullscreen #adminDashboardContent textarea{
+  border-color:var(--admin-line)!important;
+}
+@media(max-width:390px){
+  #adminPanelCard.adminFullscreen #adminModuleNav.adminModuleGrid{gap:8px!important}
+  #adminPanelCard.adminFullscreen .adminModuleTile{min-height:132px!important;padding:12px 6px!important;border-radius:16px!important}
+  #adminPanelCard.adminFullscreen .adminModuleIcon{width:42px!important;height:42px!important;flex-basis:42px!important;border-radius:14px!important}
+  #adminPanelCard.adminFullscreen .adminModuleIcon svg{width:24px!important;height:24px!important}
+  #adminPanelCard.adminFullscreen .adminModuleTile strong{font-size:11.5px!important}
+  #adminPanelCard.adminFullscreen .adminModuleTile small{font-size:9.5px!important}
+}
+@media(max-width:340px){
+  #adminPanelCard.adminFullscreen #adminModuleNav.adminModuleGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(min-width:700px){
+  #adminPanelCard.adminFullscreen #adminModuleNav.adminModuleGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+  #adminPanelCard.adminFullscreen .adminModuleTile{min-height:156px!important}
+  #adminPanelCard.adminFullscreen .adminModuleTile strong{font-size:14px!important}
+  #adminPanelCard.adminFullscreen .adminModuleTile small{font-size:11px!important}
+}
+@media(hover:hover){
+  #adminPanelCard.adminFullscreen .adminModuleTile:hover{
+    transform:translateY(-2px)!important;
+    border-color:color-mix(in srgb,var(--admin-blue) 42%,var(--admin-line))!important;
+    box-shadow:0 9px 24px rgba(23,47,80,.10),inset 0 1px 0 rgba(255,255,255,.1)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #adminPanelCard.adminFullscreen .adminModuleTile{transition:none!important}
+}
+</style>
+
 </head>
 <body>
 <div id="startupLoader" role="status" aria-live="polite" aria-label="Загрузка приложения">
