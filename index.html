@@ -2196,7 +2196,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.88';
+const APP_VERSION='1.2.89';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -5302,5 +5302,79 @@ body.adminFullscreenOpen{
 .mzpPasswordAuth label{display:block;margin:10px 0 6px;font-size:12px;font-weight:700;color:var(--ink)}
 .mzpPasswordAuth input{width:100%;min-width:0;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:14px}
 .mzpPasswordAuth button:disabled{opacity:.55;cursor:not-allowed}
+
+/* AZKAR 1.2.89 — compact three-column administrator module grid */
+#page-settings #adminPanelCard .adminModuleGrid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:9px!important;
+  align-items:stretch;
+}
+#page-settings #adminPanelCard .adminModuleTile{
+  position:relative;
+  box-sizing:border-box;
+  min-width:0;
+  min-height:122px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+  padding:12px 7px 10px!important;
+  border-radius:15px!important;
+  text-align:center!important;
+}
+#page-settings #adminPanelCard .adminModuleTile>span:nth-child(2){
+  display:grid;
+  justify-items:center;
+  align-content:start;
+  gap:4px;
+  width:100%;
+  min-width:0;
+}
+#page-settings #adminPanelCard .adminModuleIcon{
+  width:38px!important;
+  height:38px!important;
+  flex:0 0 38px;
+  border-radius:12px!important;
+}
+#page-settings #adminPanelCard .adminModuleIcon svg{
+  width:21px!important;
+  height:21px!important;
+}
+#page-settings #adminPanelCard .adminModuleTile strong{
+  display:block;
+  width:100%;
+  font-size:11px!important;
+  line-height:1.25!important;
+  overflow-wrap:anywhere;
+  text-align:center;
+}
+#page-settings #adminPanelCard .adminModuleTile small{
+  display:-webkit-box;
+  width:100%;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  font-size:9px!important;
+  line-height:1.25!important;
+  text-align:center;
+}
+#page-settings #adminPanelCard .adminModuleArrow{display:none!important}
+#page-settings #adminPanelCard .adminModuleTile:active{transform:scale(.97)}
+@media(max-width:360px){
+  #page-settings #adminPanelCard .adminModuleGrid{gap:7px!important}
+  #page-settings #adminPanelCard .adminModuleTile{min-height:116px!important;padding:10px 5px 8px!important}
+  #page-settings #adminPanelCard .adminModuleTile strong{font-size:10px!important}
+  #page-settings #adminPanelCard .adminModuleTile small{font-size:8px!important}
+}
+@media(min-width:700px){
+  #page-settings #adminPanelCard .adminModuleGrid{gap:12px!important}
+  #page-settings #adminPanelCard .adminModuleTile{min-height:140px!important;padding:16px 10px 12px!important}
+  #page-settings #adminPanelCard .adminModuleIcon{width:44px!important;height:44px!important;flex-basis:44px}
+  #page-settings #adminPanelCard .adminModuleIcon svg{width:24px!important;height:24px!important}
+  #page-settings #adminPanelCard .adminModuleTile strong{font-size:13px!important}
+  #page-settings #adminPanelCard .adminModuleTile small{font-size:10px!important}
+}
 </style>
 </body></html>
