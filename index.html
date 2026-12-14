@@ -2435,7 +2435,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.90';
+const APP_VERSION='1.2.91';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2682,6 +2682,21 @@ function personalAllTime(){
  const today=communityDateKey();
  return {zikr:Object.values(zikrs).reduce((a,b)=>a+b,0),azkar:Object.values(azkars).reduce((a,b)=>a+b,0),days:active.size,todayZikr:zikrs[today]||0,todayAzkar:azkars[today]||0};
 }
+let recoveredPersonalStats=null,recoveredPersonalUser=null,recoveredPersonalRequest=0;
+async function loadRecoveredPersonalStats(){
+ const request=++recoveredPersonalRequest;
+ recoveredPersonalStats=null;recoveredPersonalUser=null;renderAllTime();
+ try{
+  if(!cloudClient||!navigator.onLine)return;
+  const {data:sessionData}=await cloudClient.auth.getSession();
+  const uid=sessionData?.session?.user?.id;
+  if(!uid)return;
+  const {data,error}=await cloudClient.rpc('get_my_recovered_stats');
+  const {data:current}=await cloudClient.auth.getSession();
+  if(error||request!==recoveredPersonalRequest||current?.session?.user?.id!==uid)return;
+  recoveredPersonalStats=data;recoveredPersonalUser=uid;renderAllTime();
+ }catch(error){console.warn('Recovered personal stats unavailable',error)}
+}
 function renderAllTime(){
  const today=['totalMetric','zikrMetric','streakMetric'].map(id=>statsNum($(id).textContent.replace(/\s/g,''))),all=allTimeCommunity||{};
  for(const [index,name,total] of [[0,'Zikr',all.zikr],[1,'Azkar',all.azkar],[2,'Users',all.users]]){
@@ -2690,6 +2705,7 @@ function renderAllTime(){
   statsGauge('global'+name+'Gauge',today[index],total);
  }
  const p=personalAllTime();
+ if(recoveredPersonalStats){for(const key of ['zikr','azkar','days'])p[key]=Math.max(p[key],statsNum(recoveredPersonalStats[key])||0)}
  for(const [id,n] of [['myZikrTotal',p.zikr],['myAzkarTotal',p.azkar],['myDaysTotal',p.days]])$(id).textContent=statsFmt(n);
  $('myZikrToday').textContent='Сегодня: '+statsFmt(p.todayZikr);
  $('myAzkarToday').textContent='Сегодня: '+statsFmt(p.todayAzkar);
@@ -2787,7 +2803,7 @@ $('statsExpandButton').addEventListener('click',()=>{
  button.setAttribute('aria-label',opened?'Свернуть статистику':'Раскрыть статистику за всё время');
  $('statsExpandPanel').classList.toggle('open',opened);
  $('statsExpandPanel').setAttribute('aria-hidden',String(!opened));
- if(opened){renderAllTime();requestAllTime()}
+ if(opened){renderAllTime();requestAllTime();loadRecoveredPersonalStats()}
 });
 
 const COMMUNITY_DAILY_CACHE_KEY='mzp_community_daily_stats_v1';
