@@ -2705,7 +2705,7 @@ function renderAllTime(){
   statsGauge('global'+name+'Gauge',today[index],total);
  }
  const p=personalAllTime();
- if(recoveredPersonalStats){for(const key of ['zikr','azkar','days'])p[key]=Math.max(p[key],statsNum(recoveredPersonalStats[key])||0)}
+ if(recoveredPersonalStats&&recoveredPersonalUser===cloudUser?.id){for(const key of ['zikr','azkar','days'])p[key]=Math.max(p[key],statsNum(recoveredPersonalStats[key])||0)}
  for(const [id,n] of [['myZikrTotal',p.zikr],['myAzkarTotal',p.azkar],['myDaysTotal',p.days]])$(id).textContent=statsFmt(n);
  $('myZikrToday').textContent='Сегодня: '+statsFmt(p.todayZikr);
  $('myAzkarToday').textContent='Сегодня: '+statsFmt(p.todayAzkar);
@@ -3864,7 +3864,7 @@ async function initPersonalCloudSync(){
  }
  try{
   cloudClient=window.supabase.createClient(PUSH_PROJECT_URL,PUSH_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  cloudClient.auth.onAuthStateChange((_event,session)=>{if(session?.user){cloudUser=session.user;refreshPasswordAuthPanel(session.user);setTimeout(()=>{refreshAdminPanelAccess()},0)}else{cloudUser=null;setTimeout(()=>{refreshAdminPanelAccess()},0)}});
+  cloudClient.auth.onAuthStateChange((_event,session)=>{if(session?.user){cloudUser=session.user;refreshPasswordAuthPanel(session.user);setTimeout(()=>{refreshAdminPanelAccess();if($('statsExpandButton').getAttribute('aria-expanded')==='true')loadRecoveredPersonalStats()},0)}else{cloudUser=null;recoveredPersonalRequest++;recoveredPersonalStats=null;recoveredPersonalUser=null;setTimeout(()=>{refreshAdminPanelAccess();renderAllTime()},0)}});
   await loadPublicAdCampaigns();
   await syncPersonalCloud();
   await loadPublishedAdhkar();
@@ -3875,7 +3875,7 @@ async function initPersonalCloudSync(){
 // Cloud SDK loads asynchronously so an unavailable CDN cannot block local app startup.
 // The regular startup call below handles the fast-CDN case; this event handles late loading.
 window.addEventListener('mzp-supabase-ready',()=>{if(!cloudClient)initPersonalCloudSync()});
-window.addEventListener('online',()=>{if(cloudClient){loadPublicAdCampaigns();syncPersonalCloud()}});
+window.addEventListener('online',()=>{if(cloudClient){loadPublicAdCampaigns();syncPersonalCloud();if($('statsExpandButton').getAttribute('aria-expanded')==='true')loadRecoveredPersonalStats()}});
 window.addEventListener('pageshow',()=>{if(cloudClient&&navigator.onLine)loadPublicAdCampaigns()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudClient&&navigator.onLine)loadPublicAdCampaigns()});
 window.addEventListener('focus',()=>{if(cloudClient&&navigator.onLine){syncPersonalCloud();loadPublicAdCampaigns()}});
