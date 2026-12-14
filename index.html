@@ -2432,10 +2432,10 @@ body.adminFullscreenOpen .bottom{display:none!important}
   },5000);
 })();
 </script>
-<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.94';
+const APP_VERSION='1.2.95';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2479,16 +2479,23 @@ const SETTINGS_BACKUP_KEY='mzp_settings_backup_v1';
 // until the current database has been serialized and validated successfully.
 const DATA_BACKUP_KEY='mzp_data_backup_v1';
 const DATA_BACKUP_PREVIOUS_KEY='mzp_data_backup_previous_v1';
+function validLocalPersonalData(data){
+ return Boolean(data&&typeof data==='object'&&Array.isArray(data.items)
+  &&data.items.every(item=>item&&typeof item==='object'&&!Array.isArray(item)&&typeof item.name==='string')
+  &&(data.tasks===undefined||Array.isArray(data.tasks))
+  &&(data.history===undefined||Boolean(data.history&&typeof data.history==='object'&&!Array.isArray(data.history))));
+}
 function createLocalDataBackup(){
  try{
   const raw=localStorage.getItem('moyZikrPro');
   if(!raw)return false;
   const parsed=JSON.parse(raw);
-  if(!parsed||typeof parsed!=='object'||!Array.isArray(parsed.items))return false;
-  const snapshot=JSON.stringify({schemaVersion:1,savedAt:new Date().toISOString(),data:parsed});
+  if(!validLocalPersonalData(parsed))return false;
+  let owner=null;try{owner=JSON.parse(localStorage.getItem('mzp_cloud_base_v2')||'null')?.uid||null;}catch(_){}
+  const snapshot=JSON.stringify({schemaVersion:1,savedAt:new Date().toISOString(),owner,data:parsed});
   const current=localStorage.getItem(DATA_BACKUP_KEY);
   if(current){
-   try{const check=JSON.parse(current);if(check&&check.schemaVersion===1&&check.data&&Array.isArray(check.data.items))localStorage.setItem(DATA_BACKUP_PREVIOUS_KEY,current);}catch(_){}
+   try{const check=JSON.parse(current);if(check&&check.schemaVersion===1&&validLocalPersonalData(check.data))localStorage.setItem(DATA_BACKUP_PREVIOUS_KEY,current);}catch(_){}
   }
   localStorage.setItem(DATA_BACKUP_KEY,snapshot);
   return true;
@@ -2505,21 +2512,20 @@ const defaults=[
 ['АльхIамдуллахI','الحمد لله','«Хвала Аллаху»',99,'custom'],
 ['Ла хьавла вала къуввата илла биллах1','لا حول ولا قوة إلا بالله','«Нет силы и мощи ни у кого, кроме Аллаха»',99,'custom']
 ];
-function readValidDataBackup(key){
+function readValidDataBackup(key,owner){
  try{
   const raw=localStorage.getItem(key);if(!raw)return null;
   const snapshot=JSON.parse(raw),data=snapshot&&snapshot.data;
-  if(!snapshot||snapshot.schemaVersion!==1||!data||typeof data!=='object'||!Array.isArray(data.items))return null;
-  if(data.tasks!==undefined&&!Array.isArray(data.tasks))return null;
-  if(data.history!==undefined&&(!data.history||typeof data.history!=='object'||Array.isArray(data.history)))return null;
+  if(!snapshot||snapshot.schemaVersion!==1||!validLocalPersonalData(data)||(owner!==undefined&&snapshot.owner!==owner))return null;
   return data;
  }catch(_){return null}
 }
 let db;
 try{db=JSON.parse(localStorage.getItem('moyZikrPro'))}catch(e){}
-if(!db||typeof db!=='object'||!Array.isArray(db.items)){
+if(!validLocalPersonalData(db)){
  const recovered=readValidDataBackup(DATA_BACKUP_KEY)||readValidDataBackup(DATA_BACKUP_PREVIOUS_KEY);
  if(recovered){db=recovered;try{localStorage.setItem('moyZikrPro',JSON.stringify(db));console.warn('AZKAR: recovered personal data from a local backup.')}catch(error){console.warn('Recovered data could not be written to primary storage',error)}}
+ else db=null;
 }
 // Snapshot the last valid stored database before startup migrations.
 createLocalDataBackup();
@@ -2870,7 +2876,41 @@ function persist(renderNow=true){
  if(renderNow)render();
 }
 let personalCloudTimer=null,personalCloudBusy=false,personalCloudReady=false,personalCloudApplying=false;
-let personalCloudRevision=Math.max(0,Number(localStorage.getItem('mzp_cloud_revision_v1'))||0);
+const PERSONAL_BASE_KEY='mzp_cloud_base_v2';
+let personalCloudRevision=0;
+function cloudRevisionOf(row){
+ if(row==null)return 0;
+ const revision=Number(row.revision);
+ if(row.revision==null||!Number.isSafeInteger(revision)||revision<0)throw new Error('Облако вернуло неизвестную ревизию');
+ return revision;
+}
+function readPersonalBase(){
+ try{
+  const base=JSON.parse(localStorage.getItem(PERSONAL_BASE_KEY)||'null');
+  return typeof base?.uid==='string'&&Number.isSafeInteger(base.revision)&&base.revision>=0?base:null;
+ }catch(_){return null}
+}
+function recordPersonalBase(uid,revision){
+ if(!uid)throw new Error('Нет подтверждённого аккаунта для синхронизации.');
+ localStorage.setItem(PERSONAL_BASE_KEY,JSON.stringify({uid,revision}));
+ personalCloudRevision=revision;
+}
+function sameCloudSnapshot(a,b){
+ if(a===b)return true;
+ if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+ const ak=Object.keys(a),bk=Object.keys(b);
+ return ak.length===bk.length&&ak.every(k=>Object.hasOwn(b,k)&&sameCloudSnapshot(a[k],b[k]));
+}
+function markPersonalCloudConflict(snapshot,revision){
+ personalCloudConflict=true;
+ localStorage.setItem('mzp_cloud_conflict_v1','1');
+ localStorage.setItem('mzp_cloud_dirty','1');
+ try{
+  localStorage.setItem('mzp_cloud_conflict_payload_v1',snapshot);
+  localStorage.setItem('mzp_cloud_conflict_revision_v1',String(revision));
+ }catch(error){console.error('Conflict copy could not be saved locally',error)}
+ setPersonalCloudStatus('Конфликт синхронизации: локальные данные сохранены на устройстве');
+}
 let personalCloudConflict=localStorage.getItem('mzp_cloud_conflict_v1')==='1';
 function setPersonalCloudStatus(message){const node=$('cloudSyncStatus'),mode=$('storageModeLabel');if(node)node.textContent=message;if(mode)mode.textContent=/облаком|облака|из облака/i.test(message)?'На устройстве + облако':'На этом устройстве';refreshPersonalCloudConflictControls()}
 function buildPersonalCloudPayload(){
@@ -2885,28 +2925,21 @@ function queuePersonalCloudSync(){
  clearTimeout(personalCloudTimer);
  personalCloudTimer=setTimeout(()=>syncPersonalCloud(),850);
 }
-async function savePersonalCloudSnapshot(){
- if(personalCloudConflict)throw new Error('Обнаружен конфликт облачной версии. Локальная копия сохранена; требуется разрешение конфликта.');
+async function savePersonalCloudSnapshot(uid,expectedRevision){
+ if(personalCloudConflict||!uid||cloudUser?.id!==uid)throw new Error('Нельзя подтвердить аккаунт или разрешение конфликта.');
  const snapshot=JSON.stringify(buildPersonalCloudPayload());
  const {data,error}=await cloudClient.rpc('save_my_data_sync',{
   p_payload:JSON.parse(snapshot),
-  p_expected_revision:personalCloudRevision
+  p_expected_revision:expectedRevision
  });
  if(error)throw error;
+ if(cloudUser?.id!==uid)throw new Error('Аккаунт изменился во время синхронизации.');
  if(data?.conflict){
-  try{
-   localStorage.setItem('mzp_cloud_conflict_payload_v1',snapshot);
-   localStorage.setItem('mzp_cloud_conflict_revision_v1',String(data.revision||0));
-   localStorage.setItem('mzp_cloud_conflict_v1','1');
-  }catch(storageError){console.error('Conflict copy could not be saved locally',storageError)}
-  personalCloudConflict=true;
-  localStorage.setItem('mzp_cloud_dirty','1');
-  setPersonalCloudStatus('Конфликт синхронизации: локальные данные сохранены на устройстве');
-  return;
+  markPersonalCloudConflict(snapshot,cloudRevisionOf(data));
+  return false;
  }
- if(!data?.ok||!Number.isFinite(Number(data.revision)))throw new Error('Облако не подтвердило новую ревизию');
- personalCloudRevision=Number(data.revision);
- localStorage.setItem('mzp_cloud_revision_v1',String(personalCloudRevision));
+ if(!data?.ok)throw new Error('Облако не подтвердило новую ревизию');
+ recordPersonalBase(uid,cloudRevisionOf(data));
  if(JSON.stringify(buildPersonalCloudPayload())===snapshot){
   localStorage.setItem('mzp_cloud_dirty','0');
   setPersonalCloudStatus('Синхронизировано с облаком');
@@ -2914,6 +2947,7 @@ async function savePersonalCloudSnapshot(){
   localStorage.setItem('mzp_cloud_dirty','1');
   queuePersonalCloudSync();
  }
+ return true;
 }
 function refreshPersonalCloudConflictControls(){
  const panel=$('personalSyncConflictPanel');
@@ -2922,7 +2956,8 @@ function refreshPersonalCloudConflictControls(){
 async function resolvePersonalCloudConflict(choice){
  const status=$('personalSyncConflictActionStatus');
  const localButton=$('keepLocalSyncVersion'),cloudButton=$('keepCloudSyncVersion');
- if(!['local','cloud'].includes(choice)||!cloudClient||!navigator.onLine)return;
+ if(!['local','cloud'].includes(choice)||!cloudClient||!navigator.onLine||personalCloudBusy)return;
+ personalCloudBusy=true;
  [localButton,cloudButton].forEach(button=>{if(button)button.disabled=true});
  if(status)status.textContent='Проверяем актуальность обеих версий…';
  try{
@@ -2930,36 +2965,40 @@ async function resolvePersonalCloudConflict(choice){
   const {data:sessionData,error:sessionError}=await cloudClient.auth.getSession();
   if(sessionError)throw sessionError;
   if(!sessionData.session)throw new Error('Сессия не найдена. Повтори вход в облако.');
-  const {data:conflictData,error:conflictError}=await cloudClient.rpc('get_my_latest_sync_conflict');
-  if(conflictError)throw conflictError;
-  const localRaw=localStorage.getItem('mzp_cloud_conflict_payload_v1');
-  const localPayload=buildPersonalCloudPayload()|| (localRaw?JSON.parse(localRaw):conflictData?.local_payload);
-  if(!localPayload||localPayload.schemaVersion!==1||!localPayload.db||!Array.isArray(localPayload.db.items)||!Array.isArray(localPayload.db.tasks))throw new Error('Локальная конфликтующая копия не найдена или повреждена.');
+  const uid=sessionData.session.user.id;
+  const localPayload=choice==='local'?buildPersonalCloudPayload():null;
+  if(choice==='local'&&!validLocalPersonalData(localPayload?.db))throw new Error('Локальная конфликтующая копия не найдена или повреждена.');
   const {data:cloudData,error:readError}=await cloudClient.rpc('get_my_data_sync');
   if(readError)throw readError;
   if(choice==='local'){
-   const expected=Math.max(0,Number(cloudData?.revision)||0);
+   const previousBase=readPersonalBase();
+   if(previousBase&&previousBase.uid!==uid)throw new Error('Локальные данные принадлежат другому аккаунту. Войди в него, прежде чем сохранять эту копию.');
+   const expected=cloudRevisionOf(cloudData);
    const {data,error}=await cloudClient.rpc('save_my_data_sync',{p_payload:localPayload,p_expected_revision:expected});
    if(error)throw error;
    if(data?.conflict){localStorage.setItem('mzp_cloud_conflict_revision_v1',String(data.revision||0));throw new Error('Облачные данные снова изменились. Обе версии сохранены; повтори выбор.')}
    if(!data?.ok)throw new Error('Сервер не подтвердил сохранение локальной версии.');
-   personalCloudRevision=Number(data.revision);
-   localStorage.setItem('mzp_cloud_revision_v1',String(personalCloudRevision));
+   if(cloudUser?.id!==uid)throw new Error('Аккаунт изменился во время синхронизации.');
+   recordPersonalBase(uid,cloudRevisionOf(data));
   }else{
    if(!cloudData?.payload)throw new Error('В облаке нет сохранённой версии для восстановления.');
+   if(cloudUser?.id!==uid)throw new Error('Аккаунт изменился во время синхронизации.');
    applyPersonalCloudSnapshot(cloudData.payload,false);
-   personalCloudRevision=Number(cloudData.revision)||0;
-   localStorage.setItem('mzp_cloud_revision_v1',String(personalCloudRevision));
+   recordPersonalBase(uid,cloudRevisionOf(cloudData));
   }
   ['mzp_cloud_conflict_payload_v1','mzp_cloud_conflict_revision_v1','mzp_cloud_conflict_v1'].forEach(key=>localStorage.removeItem(key));
   personalCloudConflict=false;
-  localStorage.setItem('mzp_cloud_dirty','0');
+  const changed=choice==='local'&&!sameCloudSnapshot(buildPersonalCloudPayload(),localPayload);
+  localStorage.setItem('mzp_cloud_dirty',changed?'1':'0');
+  personalCloudReady=true;
+  if(changed)queuePersonalCloudSync();
   if(status)status.textContent=choice==='local'?'Локальная версия сохранена в облаке.':'Облачная версия восстановлена на этом устройстве.';
   setPersonalCloudStatus('Синхронизировано с облаком');
  }catch(error){
   console.error('Personal sync conflict resolution failed:',error);
   if(status)status.textContent=String(error?.message||'Не удалось разрешить конфликт.');
  }finally{
+  personalCloudBusy=false;
   [localButton,cloudButton].forEach(button=>{if(button)button.disabled=false});
   refreshPersonalCloudConflictControls();
  }
@@ -2971,7 +3010,7 @@ function applyPersonalCloudSnapshot(payload,preserveLocalCounts=true){
  const localSources=[];
  if(preserveLocalCounts){
   if(db&&typeof db==='object')localSources.push(db);
-  const previousBackup=readValidDataBackup(DATA_BACKUP_PREVIOUS_KEY);
+  const previousBackup=cloudUser?.id?readValidDataBackup(DATA_BACKUP_PREVIOUS_KEY,cloudUser.id):null;
   if(previousBackup&&previousBackup!==db)localSources.push(previousBackup);
  }
  restored.adhkarCounts=restored.adhkarCounts&&typeof restored.adhkarCounts==='object'&&!Array.isArray(restored.adhkarCounts)?restored.adhkarCounts:{};
@@ -3631,9 +3670,11 @@ function refreshPasswordAuthPanel(user){
  }
  if(status&&!status.textContent)status.textContent='';
 }
-async function mergeGuestDataAfterPasswordLogin(guestPayload){
+async function mergeGuestDataAfterPasswordLogin(guestPayload,uid){
  const {data:cloudData,error}=await cloudClient.rpc('get_my_data_sync');
  if(error)throw error;
+ if(cloudUser?.id!==uid)throw new Error('Аккаунт изменился до сохранения.');
+ const expected=cloudRevisionOf(cloudData);
  if(cloudData?.payload){
   applyPersonalCloudSnapshot(cloudData.payload,true);
   const guestDb=guestPayload?.db;
@@ -3670,15 +3711,13 @@ async function mergeGuestDataAfterPasswordLogin(guestPayload){
   }
   if(guestDb&&guestDb.profileName&&!db.profileName)db.profileName=guestDb.profileName;
   freeTasbihCount=Math.max(Number(freeTasbihCount)||0,Number(guestPayload.freeTasbihCount)||0);
- }else{
-  personalCloudRevision=0;
  }
  localStorage.setItem('moyZikrPro',JSON.stringify(db));
  localStorage.setItem('mzp_free_tasbih_count',String(freeTasbihCount));
  saveSettingsBackup();
  localStorage.setItem('mzp_cloud_dirty','1');
  personalCloudReady=true;
- await savePersonalCloudSnapshot();
+ return savePersonalCloudSnapshot(uid,expected);
 }
 $('accountLoginButton')?.addEventListener('click',async()=>{
  const email=String($('accountLoginEmail')?.value||'').trim().toLowerCase();
@@ -3691,17 +3730,23 @@ $('accountLoginButton')?.addEventListener('click',async()=>{
  if(personalCloudBusy){status.textContent='Дождись завершения текущей синхронизации и повтори вход.';return}
  button.disabled=true;button.textContent='Входим…';status.textContent='Сохраняем текущие данные и проверяем аккаунт…';
  const guestPayload=buildPersonalCloudPayload();
+ const wasDirty=localStorage.getItem('mzp_cloud_dirty');
+ const wasReady=personalCloudReady;
+ let signedIn=false;
  try{
   localStorage.setItem('mzp_auth_guest_backup_v1',JSON.stringify(guestPayload));
   createLocalDataBackup();
   clearTimeout(personalCloudTimer);
   personalCloudBusy=true;personalCloudReady=false;
-  localStorage.setItem('mzp_cloud_dirty','0');
   const {data,error}=await cloudClient.auth.signInWithPassword({email,password});
   if(error)throw error;
-  cloudUser=data.user;status.textContent='Аккаунт найден. Объединяем личные данные…';
+  signedIn=true;cloudUser=data.user;status.textContent='Аккаунт найден. Объединяем личные данные…';
   refreshAccountSecurityPanel();refreshPasswordAuthPanel(data.user);refreshAdminPanelAccess();
-  await mergeGuestDataAfterPasswordLogin(guestPayload);
+  const saved=await mergeGuestDataAfterPasswordLogin(guestPayload,data.user.id);
+  if(!saved){
+   status.textContent='Вход выполнен, но есть конфликт синхронизации. Гостевая копия сохранена.';
+   render();return;
+  }
   localStorage.removeItem('mzp_auth_guest_backup_v1');
   status.textContent='Вход выполнен. Данные аккаунта синхронизированы.';
   setPersonalCloudStatus('Синхронизировано с облаком');
@@ -3709,12 +3754,9 @@ $('accountLoginButton')?.addEventListener('click',async()=>{
  }catch(error){
   console.warn('Password sign-in failed:',error);
   status.textContent=error?.message||'Не удалось войти. Проверь email и пароль.';
-  if(cloudUser&& !cloudUser.is_anonymous){
-   localStorage.setItem('mzp_cloud_dirty','0');
-   personalCloudReady=true;
-  }else{
-   localStorage.setItem('mzp_cloud_dirty','1');
-  }
+  localStorage.setItem('mzp_cloud_dirty',signedIn?'1':wasDirty||'0');
+  personalCloudReady=!signedIn&&wasReady;
+  if(signedIn&&!personalCloudConflict)markPersonalCloudConflict(JSON.stringify(buildPersonalCloudPayload()),personalCloudRevision);
  }finally{
   personalCloudBusy=false;button.disabled=false;button.textContent='Войти в аккаунт';
   refreshAccountSecurityPanel();refreshPasswordAuthPanel();
@@ -3770,13 +3812,23 @@ async function syncPersonalCloud(){
   await processIncomingReferral();
   const {data:cloudData,error:readError}=await cloudClient.rpc('get_my_data_sync');
   if(readError)throw readError;
-  personalCloudRevision=Math.max(0,Number(cloudData?.revision)||0);
-  localStorage.setItem('mzp_cloud_revision_v1',String(personalCloudRevision));
-  if(localStorage.getItem('mzp_cloud_dirty')==='1'||!cloudData)await savePersonalCloudSnapshot();
-  else{
+  const uid=session.user.id,remoteRevision=cloudRevisionOf(cloudData),base=readPersonalBase();
+  if(cloudUser?.id!==uid)throw new Error('Аккаунт изменился во время синхронизации.');
+  const dirty=localStorage.getItem('mzp_cloud_dirty')==='1';
+  if((dirty||!cloudData)&&base&&base.uid!==uid){
+   markPersonalCloudConflict(JSON.stringify(buildPersonalCloudPayload()),remoteRevision);
+  }else if(dirty||!cloudData){
+   const snapshot=buildPersonalCloudPayload();
+   if(cloudData?.payload&&sameCloudSnapshot(snapshot,cloudData.payload)){
+    recordPersonalBase(uid,remoteRevision);localStorage.setItem('mzp_cloud_dirty','0');
+    setPersonalCloudStatus('Синхронизировано с облаком');
+   }else if(base?.revision===remoteRevision||(base===null&&cloudData==null)){
+    await savePersonalCloudSnapshot(uid,remoteRevision);
+   }else markPersonalCloudConflict(JSON.stringify(snapshot),remoteRevision);
+  }else{
    personalCloudApplying=true;
-   try{applyPersonalCloudSnapshot(cloudData.payload)}finally{personalCloudApplying=false}
-   if(localStorage.getItem('mzp_cloud_dirty')!=='1')localStorage.setItem('mzp_cloud_dirty','0');
+   try{applyPersonalCloudSnapshot(cloudData.payload,!base||base.uid===uid)}finally{personalCloudApplying=false}
+   recordPersonalBase(uid,remoteRevision);
    setPersonalCloudStatus(localStorage.getItem('mzp_cloud_dirty')==='1'?'Сохраняем локальный прогресс азкаров в облако':'Данные восстановлены из облака');
   }
   personalCloudReady=true;
@@ -4928,7 +4980,22 @@ supportForm?.addEventListener('submit',async event=>{
 /* AZKAR_PERSONAL_CABINET_V1: real profile, activity, achievements and account tools. */
 (function(){
  const root=document.getElementById('personalCabinetSettings');if(!root)return;
- let cabinetReferralCount=0,cabinetReferralLoaded=false;
+ let cabinetReferralCount=0,cabinetReferralLoaded=false,cabinetReferralUid=null,cabinetReferralBusy=false;
+ let nameEdited=false,nameUid=cloudUser?.id??null;
+ async function refreshCabinetReferrals(){
+  const uid=cloudUser?.id??null;
+  if(uid!==cabinetReferralUid){cabinetReferralUid=uid;cabinetReferralCount=0;cabinetReferralLoaded=false;cabinetReferralBusy=false;}
+  if(!uid||!cloudClient||cabinetReferralLoaded||cabinetReferralBusy)return;
+  cabinetReferralBusy=true;
+  try{
+   const {data,error}=await cloudClient.rpc('get_my_referral_stats');
+   if(error)throw error;
+   if(cabinetReferralUid!==uid||cloudUser?.id!==uid)return;
+   cabinetReferralCount=Math.max(0,Number(data?.total)||0);cabinetReferralLoaded=true;
+   if(root.open)render();
+  }catch(error){console.warn('Referral achievements unavailable',error)}
+  finally{if(cabinetReferralUid===uid)cabinetReferralBusy=false;}
+ }
  const byId=id=>document.getElementById(id),nameKey='mzp_profile_name_v1';
  function activityMap(){
   const dayKey=date=>/^\d{4}-\d{2}-\d{2}$/.test(date),items=Array.isArray(db.items)?db.items:[],keys=[...new Set([...Object.keys(db.history||{}),...items.flatMap(item=>Object.keys(item.counts||{})),...Object.keys(db.adhkarCounts||{})])].filter(dayKey),zikr={},azkar={};
@@ -4942,8 +5009,12 @@ supportForm?.addEventListener('submit',async event=>{
  }
  function render(){
   const activity=activityMap(),p={zikr:Object.values(activity.zikr).reduce((a,b)=>a+b,0),azkar:Object.values(activity.azkar).reduce((a,b)=>a+b,0),days:Object.values(activity.total).filter(n=>n>0).length},name=String(db.profileName||'').trim();
-  if(recoveredPersonalStats&&recoveredPersonalUser===cloudUser?.id){p.zikr=Math.max(p.zikr,statsNum(recoveredPersonalStats.zikr)||0);p.azkar=Math.max(p.azkar,statsNum(recoveredPersonalStats.azkar)||0)}
-  byId('mzpCabinetName').value=name;byId('mzpCabinetGreeting').textContent=name||'Мой профиль';byId('mzpCabinetAvatar').textContent=(name||'А').charAt(0).toLocaleUpperCase('ru-RU');
+  if(recoveredPersonalStats&&recoveredPersonalUser===cloudUser?.id){p.zikr=Math.max(p.zikr,statsNum(recoveredPersonalStats.zikr)||0);p.azkar=Math.max(p.azkar,statsNum(recoveredPersonalStats.azkar)||0);p.days=Math.max(p.days,statsNum(recoveredPersonalStats.days)||0)}
+  const uid=cloudUser?.id??null;
+  if(uid!==nameUid){nameUid=uid;nameEdited=false;}
+  if(uid!==cabinetReferralUid)cabinetReferralCount=0;
+  if(!nameEdited)byId('mzpCabinetName').value=name;
+  byId('mzpCabinetGreeting').textContent=name||'Мой профиль';byId('mzpCabinetAvatar').textContent=(name||'А').charAt(0).toLocaleUpperCase('ru-RU');
   byId('mzpCabinetZikr').textContent=statsFmt(p.zikr);byId('mzpCabinetAzkar').textContent=statsFmt(p.azkar);byId('mzpCabinetDays').textContent=statsFmt(p.days);
   const today=communityDateKey();
   const milestones=[['🌱','1 зикр',p.zikr>=1],['🌿','100 зикров',p.zikr>=100],['🌳','500 зикров',p.zikr>=500],['🏅','1 000 зикров',p.zikr>=1000],['🏆','5 000 зикров',p.zikr>=5000],['💎','10 000 зикров',p.zikr>=10000],['👑','50 000 зикров',p.zikr>=50000],['✨','100 000 зикров',p.zikr>=100000],['📿','1 азкар',p.azkar>=1],['🌙','10 азкаров',p.azkar>=10],['⭐','50 азкаров',p.azkar>=50],['🕌','100 азкаров',p.azkar>=100],['🌟','500 азкаров',p.azkar>=500],['💫','1 000 азкаров',p.azkar>=1000],['📅','1 активный день',p.days>=1],['🗓️','7 активных дней',p.days>=7],['🔥','30 активных дней',p.days>=30],['🏵️','100 активных дней',p.days>=100],['🥇','365 активных дней',p.days>=365],['🤝','1 приглашённый друг',cabinetReferralCount>=1],['👥','10 приглашённых друзей',cabinetReferralCount>=10],['💚','50 приглашённых друзей',cabinetReferralCount>=50],['🌍','100 приглашённых друзей',cabinetReferralCount>=100]];
@@ -4952,10 +5023,11 @@ supportForm?.addEventListener('submit',async event=>{
   const selected=Number(root.querySelector('.mzpCabinetPeriods button.is-selected')?.dataset.days)||7;const reportStart=new Date(today+'T12:00:00');reportStart.setDate(reportStart.getDate()-selected+1);const startKey=new Intl.DateTimeFormat('en-CA',{timeZone:COMMUNITY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(reportStart);const periodDates=[...new Set([...Object.keys(activity.zikr),...Object.keys(activity.azkar)])].filter(date=>date>=startKey&&date<=today);const periodZikr=periodDates.reduce((sum,date)=>sum+(activity.zikr[date]||0),0),periodAzkar=periodDates.reduce((sum,date)=>sum+(activity.azkar[date]||0),0),periodActive=periodDates.filter(date=>(activity.zikr[date]||0)+(activity.azkar[date]||0)>0).length;byId('mzpCabinetPeriodZikr').textContent=statsFmt(periodZikr);byId('mzpCabinetPeriodAzkar').textContent=statsFmt(periodAzkar);byId('mzpCabinetPeriodDays').textContent=statsFmt(periodActive);
 
  }
- window.addEventListener('mzp-personal-stats-ready',()=>{if(root.open)render()});
+ window.addEventListener('mzp-personal-stats-ready',()=>{if(root.open){render();refreshCabinetReferrals()}});
+ byId('mzpCabinetName').addEventListener('input',()=>{nameEdited=true});
  root.addEventListener('toggle',()=>{
   if(!root.open)return;render();loadRecoveredPersonalStats();
-  if(!cabinetReferralLoaded&&cloudClient&&cloudUser){cabinetReferralLoaded=true;cloudClient.rpc('get_my_referral_stats').then(({data,error})=>{if(error)throw error;cabinetReferralCount=Math.max(0,Number(data?.total)||0);if(root.open)render()}).catch(error=>console.warn('Referral achievements unavailable',error));}
+  refreshCabinetReferrals();
   if(cloudClient)cloudClient.auth.getUser().then(({data,error})=>{
    if(error||!data?.user){byId('mzpCabinetAccountType').textContent='Гостевой режим';return}
    const user=data.user;byId('mzpCabinetAccountType').textContent=user.is_anonymous?'Гостевой аккаунт · привяжи email для восстановления':(user.email||'Подтверждённый аккаунт');
@@ -4966,7 +5038,7 @@ supportForm?.addEventListener('submit',async event=>{
  byId('mzpCabinetNameSave').addEventListener('click',()=>{
   const name=String(byId('mzpCabinetName').value||'').trim().replace(/\s+/g,' ');
   if(name.length>40){byId('mzpCabinetProfileStatus').textContent='Имя должно быть не длиннее 40 символов.';return}
-  try{db.profileName=name;persist(false);byId('mzpCabinetProfileStatus').textContent='Имя профиля сохранено и добавлено в синхронизацию аккаунта.';render();toast('Профиль обновлён')}
+  try{db.profileName=name;persist(false);nameEdited=false;byId('mzpCabinetProfileStatus').textContent='Имя профиля сохранено и добавлено в синхронизацию аккаунта.';render();toast('Профиль обновлён')}
   catch(error){byId('mzpCabinetProfileStatus').textContent='Не удалось сохранить имя на устройстве.'}
  });
 
