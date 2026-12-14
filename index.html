@@ -4942,6 +4942,7 @@ supportForm?.addEventListener('submit',async event=>{
  }
  function render(){
   const activity=activityMap(),p={zikr:Object.values(activity.zikr).reduce((a,b)=>a+b,0),azkar:Object.values(activity.azkar).reduce((a,b)=>a+b,0),days:Object.values(activity.total).filter(n=>n>0).length},name=String(db.profileName||'').trim();
+  if(recoveredPersonalStats&&recoveredPersonalUser===cloudUser?.id){p.zikr=Math.max(p.zikr,statsNum(recoveredPersonalStats.zikr)||0);p.azkar=Math.max(p.azkar,statsNum(recoveredPersonalStats.azkar)||0)}
   byId('mzpCabinetName').value=name;byId('mzpCabinetGreeting').textContent=name||'Мой профиль';byId('mzpCabinetAvatar').textContent=(name||'А').charAt(0).toLocaleUpperCase('ru-RU');
   byId('mzpCabinetZikr').textContent=statsFmt(p.zikr);byId('mzpCabinetAzkar').textContent=statsFmt(p.azkar);byId('mzpCabinetDays').textContent=statsFmt(p.days);
   const today=communityDateKey();
