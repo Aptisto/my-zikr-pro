@@ -2416,11 +2416,13 @@ body.adminFullscreenOpen .bottom{display:none!important}
     }catch(_){}
   }
   window.addEventListener('error',function(event){
+    // Optional network resources can fail while the offline UI stays usable.
+    if(event.target!==window)return;
     report('ошибка запуска — '+(event.message||'неизвестная ошибка')+'; файл: '+(event.filename||'неизвестен')+'; строка: '+(event.lineno||'?')+'; столбец: '+(event.colno||'?'));
   },true);
   window.addEventListener('unhandledrejection',function(event){
     var reason=event.reason;
-    report('ошибка асинхронного запуска — '+(reason&&reason.stack||reason&&reason.message||String(reason||'неизвестная ошибка')));
+    report('ошибка асинхронного запуска — '+(reason&&reason.name||'неизвестная ошибка'));
   });
   setTimeout(function(){
     var loader=document.getElementById('startupLoader');
@@ -2856,11 +2858,12 @@ async function loadCommunityStats(){
  finally{communityStatsLoading=false}
 }
 const COMMUNITY_TIME_ZONE='Europe/Moscow';
-function communityDateKey(){return new Intl.DateTimeFormat('en-CA',{timeZone:COMMUNITY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+const communityCalendar=new Intl.DateTimeFormat('en-CA',{timeZone:COMMUNITY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'});
+function communityDateKey(){return communityCalendar.format(new Date())}
 let lastCommunityDate=communityDateKey();
 setInterval(()=>{const key=communityDateKey();if(key!==lastCommunityDate){lastCommunityDate=key;loadCommunityStats()}},60000);
 // Обновляем дневную статистику и при открытом приложении, а не только после смены даты.
-setInterval(()=>loadCommunityStats(),15*1000);
+setInterval(()=>{if(!document.hidden&&navigator.onLine)loadCommunityStats()},15*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDailyPeriod();const key=communityDateKey();if(key!==lastCommunityDate)lastCommunityDate=key;loadCommunityStats();if(localStorage.getItem(COMMUNITY_SNAPSHOT_DIRTY_KEY)==='1')scheduleCommunitySnapshotSync()}});
 
 
@@ -3958,14 +3961,31 @@ function scrollToNextZikr(){
  if(next)scrollReadingItemIntoView(next);
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function syncDailyHistory(k=periodKey()){db.history=db.history||{};db.history[k]=db.items.reduce((sum,item)=>sum+(Number(item.counts?.[k])||0),0)}
+function syncDailyHistory(k=periodKey(),added=0){
+ db.history=db.history||{};
+ const total=db.items.reduce((sum,item)=>sum+(Number(item.counts?.[k])||0),0);
+ db.history[k]=Math.max((Number(db.history[k])||0)+added,total);
+}
 function previousPeriodKey(k=periodKey()){let [year,month,day]=k.split('-').map(Number);return new Date(Date.UTC(year,month-1,day-1)).toISOString().slice(0,10)}
-function addToHistory(n){let k=periodKey();syncDailyHistory(k);if(n>0&&db.lastActive!==k){let yesterday=previousPeriodKey(k);db.streak=db.lastActive===yesterday?(db.streak||0)+1:1;db.lastActive=k}}
+function addToHistory(n,k){syncDailyHistory(k,n);if(n>0&&db.lastActive!==k){let yesterday=previousPeriodKey(k);db.streak=db.lastActive===yesterday?(db.streak||0)+1:1;db.lastActive=k}}
 function currentZikr(round=currentZikrRound()){return db.items.find(z=>getCount(z)<round*Math.max(1,Number(z.target)||1))||null}
-function changeCount(id,n){let x=db.items.find(z=>String(z.id)===String(id));if(!x)return;let amount=Number(n)||0;if(amount<=0)return;let round=currentZikrRound(),limit=round*Math.max(1,Number(x.target)||1);if(currentZikr()?.id!==x.id){toast("Сначала заверши предыдущий зикр");return}let k=periodKey();x.counts=x.counts||{};let old=Number(x.counts[k])||0,next=Math.max(0,Math.min(limit,old+amount)),actual=next-old;x.counts[k]=next;syncDailyHistory(k);if(actual>0){addToHistory(actual);recordCommunityActivity('zikr_repeat',actual);let before=getRoundCount({...x,counts:{[k]:old}},round),after=getRoundCount(x,round);if(before<33&&after>=33){playAppSound('milestone33');playAppVibration('milestone33')}if(before<66&&after>=66){playAppSound('milestone66');playAppVibration('milestone66')}if(after>=Number(x.target)||old<Number(x.target)&&next>=Number(x.target)){playAppSound('zikrComplete');playAppVibration('zikrComplete')}}let completedCurrent=next>=limit;persist();if(completedCurrent)scrollToNextZikr()}
+function changeCount(id,n){let x=db.items.find(z=>String(z.id)===String(id));if(!x)return;let amount=Number(n)||0;if(amount<=0)return;let round=currentZikrRound(),limit=round*Math.max(1,Number(x.target)||1);if(currentZikr()?.id!==x.id){toast("Сначала заверши предыдущий зикр");return}let k=periodKey();x.counts=x.counts||{};let old=Number(x.counts[k])||0,next=Math.max(0,Math.min(limit,old+amount)),actual=next-old;x.counts[k]=next;if(actual>0){addToHistory(actual,k);recordCommunityActivity('zikr_repeat',actual);let before=getRoundCount({...x,counts:{[k]:old}},round),after=getRoundCount(x,round);if(before<33&&after>=33){playAppSound('milestone33');playAppVibration('milestone33')}if(before<66&&after>=66){playAppSound('milestone66');playAppVibration('milestone66')}if(after>=Number(x.target)||old<Number(x.target)&&next>=Number(x.target)){playAppSound('zikrComplete');playAppVibration('zikrComplete')}}let completedCurrent=next>=limit;persist();if(completedCurrent)scrollToNextZikr()}
 function deleteZikr(id){if(!confirm('Удалить этот зикр и его счётчики?'))return;db.items=db.items.filter(x=>x.id!==id);persist()}
 function normalizeZikrLabel(value){return String(value||'').toLocaleLowerCase('ru').replace(/[ъьʻʼ'’`]/g,'').replace(/[\s\u200b\u200c\u200d\uFEFF\-‐‑‒–—.,:;!?()\[\]{}]/g,'')}
-function zikrCard(x,round,active){let done=getRoundCount(x,round)>=x.target,current=active?.id===x.id,state=done?'is-done':current?'is-current':'is-waiting',sameLabel=x.translation&&normalizeZikrLabel(x.name)===normalizeZikrLabel(x.translation);return `<article class="zikrCard ${state}"><div class="row"><b class="name">${esc(x.name)}</b><span class="pill">${pct(x,round)}%</span></div>${x.arabic?`<div class="arabic" dir="rtl">${esc(x.arabic)}</div>`:''}${x.translation&&!sameLabel?`<div class="desc">${esc(x.translation)}</div>`:''}<div class="row" style="margin-top:8px"><b class="count">${getRoundCount(x,round)}</b><span class="small">цель: ${x.target}</span></div><div class="row" style="margin:2px 0 7px"><span class="pill zikrRoundPill" title="Текущий круг за сегодня">◉ Круг ${round}</span><span class="tiny">За день: ${getCount(x)}</span></div><div class="bar"><i style="width:${pct(x,round)}%"></i></div><div class="zikrControls"><button class="btn zikrPlus" ${current?`onclick="changeCount(${x.id},1)"`:'disabled title="Сначала заверши предыдущий зикр"'} aria-label="Добавить одно повторение"><span>Нажми</span></button><button class="btn outline zikrSettings" aria-label="Настроить зикр" onclick="editZikr(${x.id})">⋯</button></div></article>`}
+$('zikrList').addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(!button||button.disabled)return;
+ if(button.hasAttribute('data-repeat'))changeCount(button.dataset.repeat,1);
+ if(button.hasAttribute('data-edit')){
+  const item=db.items.find(x=>String(x.id)===button.dataset.edit);
+  if(item)editZikr(item.id);
+ }
+});
+$('adhkarItems').addEventListener('click',event=>{
+ const button=event.target.closest('button[data-adhkar]');
+ if(button&&!button.disabled)changeAdhkar(button.dataset.adhkar,1);
+});
+function zikrCard(x,round,active){let done=getRoundCount(x,round)>=x.target,current=active?.id===x.id,state=done?'is-done':current?'is-current':'is-waiting',sameLabel=x.translation&&normalizeZikrLabel(x.name)===normalizeZikrLabel(x.translation);return `<article class="zikrCard ${state}"><div class="row"><b class="name">${esc(x.name)}</b><span class="pill">${pct(x,round)}%</span></div>${x.arabic?`<div class="arabic" dir="rtl" lang="ar">${esc(x.arabic)}</div>`:''}${x.translation&&!sameLabel?`<div class="desc">${esc(x.translation)}</div>`:''}<div class="row" style="margin-top:8px"><b class="count">${getRoundCount(x,round)}</b><span class="small">цель: ${esc(x.target)}</span></div><div class="row" style="margin:2px 0 7px"><span class="pill zikrRoundPill" title="Текущий круг за сегодня">◉ Круг ${round}</span><span class="tiny">За день: ${getCount(x)}</span></div><div class="bar"><i style="width:${pct(x,round)}%"></i></div><div class="zikrControls"><button class="btn zikrPlus" ${current?`data-repeat="${esc(x.id)}"`:'disabled title="Сначала заверши предыдущий зикр"'} aria-label="Добавить одно повторение"><span>Нажми</span></button><button class="btn outline zikrSettings" aria-label="Настроить зикр" data-edit="${esc(x.id)}">⋯</button></div></article>`}
 
 // Встроенные тексты утренних и вечерних азкаров по страницам Azkar.ru.
 // Для пунктов, где сайт не указывает число повторений, используется отметка «прочитано».
@@ -4033,9 +4053,10 @@ function renderAdhkar(){
   $('adhkarHeading').textContent=activeAdhkarTab==='morning'?'Утренние азкары':'Вечерние азкары';
   $('adhkarProgress').textContent=`${done} / ${items.length} прочитано`;$('adhkarBar').style.width=(items.length?done/items.length*100:0)+'%';
   const safeText=value=>{try{return esc(typeof value==='string'?value:String(value??''))}catch(_){return ''}};
-  const builtinHtml=items.map(x=>{const quranText=azkarThreeSuraText(x);let count=getAdhkarCount(x),complete=count>=x.target;let current=!complete&&items.find(y=>getAdhkarCount(y)<y.target)?.id===x.id;return `<article id="adhkar-${x.id}" class="adhkarItem ${complete?'done':''} ${current?'is-current':''}"><div class="row"><b class="name">${safeText(x.title)}</b>${complete?'':`<span class="pill">${x.target>1?count+' / '+x.target:'Не прочитано'}</span>`}</div><div class="arabic${quranText!==null?' quran-three-suras':''}" dir="rtl"${quranText!==null?' lang="ar"':''}>${safeText(quranText??x.arabic)}</div><div class="adhkarTranslation">${safeText(x.translation)}</div><div class="adhkarTranslit">${safeText(x.translit)}</div><div class="adhkarSource">Источник: ${safeText(x.source)}</div><div class="adhkarControls">${x.target>1&&!complete?`<b class="count grow" style="font-size:24px">${count} / ${x.target}</b>`:''}<button class="btn ${complete?'adhkarDone':'adhkarRepeat'}" ${complete?'disabled aria-disabled="true"':'onclick="changeAdhkar(\''+x.id+'\',1)"'} aria-label="${complete?'Прочитано':'Отметить прочтение'}">Прочитано</button></div></article>`}).join('');
+  const firstUnread=items.find(y=>getAdhkarCount(y)<y.target);
+  const builtinHtml=items.map(x=>{const quranText=azkarThreeSuraText(x);let count=getAdhkarCount(x),complete=count>=x.target;let current=!complete&&firstUnread?.id===x.id;return `<article id="adhkar-${safeText(x.id)}" class="adhkarItem ${complete?'done':''} ${current?'is-current':''}"><div class="row"><b class="name">${safeText(x.title)}</b>${complete?'':`<span class="pill">${x.target>1?count+' / '+x.target:'Не прочитано'}</span>`}</div><div class="arabic${quranText!==null?' quran-three-suras':''}" dir="rtl" lang="ar">${safeText(quranText??x.arabic)}</div><div class="adhkarTranslation">${safeText(x.translation)}</div><div class="adhkarTranslit">${safeText(x.translit)}</div><div class="adhkarSource">Источник: ${safeText(x.source)}</div><div class="adhkarControls">${x.target>1&&!complete?`<b class="count grow" style="font-size:24px">${count} / ${x.target}</b>`:''}<button class="btn ${complete?'adhkarDone':'adhkarRepeat'}" ${complete?'disabled aria-disabled="true"':'data-adhkar="'+safeText(x.id)+'"'} aria-label="${complete?'Прочитано':'Отметить прочтение'}">Прочитано</button></div></article>`}).join('');
   const custom=Array.isArray(db.items)?db.items.filter(x=>x&&x.group===activeAdhkarTab):[];
-  const customHtml=custom.length?`<h3 style="margin:18px 0 8px">Добавленные тобой азкары</h3>`+custom.map(x=>`<article class="adhkarItem"><div class="row"><b class="name">${safeText(x.name)}</b><span class="pill">${getCount(x)} / ${Number(x.target)||99}</span></div>${x.arabic?`<div class="arabic" dir="rtl">${safeText(x.arabic)}</div>`:''}${x.translation?`<div class="adhkarTranslation">${safeText(x.translation)}</div>`:''}<div class="adhkarControls">${getCount(x)<(Number(x.target)||99)?`<b class="count grow" style="font-size:24px">${getCount(x)} / ${Number(x.target)||99}</b>`:''}<button class="btn ${getCount(x)>=(Number(x.target)||99)?'adhkarDone':'adhkarRepeat'}" ${getCount(x)>=(Number(x.target)||99)?'disabled aria-disabled="true"':'onclick="changeCount('+Number(x.id)+',1)"'} aria-label="${getCount(x)>=(Number(x.target)||99)?'Прочитано':'Отметить прочтение'}">Прочитано</button></div></article>`).join(''):'';
+  const customHtml=custom.length?`<h3 style="margin:18px 0 8px">Добавленные тобой азкары</h3>`+custom.map(x=>`<article class="adhkarItem"><div class="row"><b class="name">${safeText(x.name)}</b><span class="pill">${getCount(x)} / ${Number(x.target)||99}</span></div>${x.arabic?`<div class="arabic" dir="rtl" lang="ar">${safeText(x.arabic)}</div>`:''}${x.translation?`<div class="adhkarTranslation">${safeText(x.translation)}</div>`:''}<div class="adhkarControls">${getCount(x)<(Number(x.target)||99)?`<b class="count grow" style="font-size:24px">${getCount(x)} / ${Number(x.target)||99}</b>`:''}<button class="btn ${getCount(x)>=(Number(x.target)||99)?'adhkarDone':'adhkarRepeat'}" ${getCount(x)>=(Number(x.target)||99)?'disabled aria-disabled="true"':'onclick="changeCount('+Number(x.id)+',1)"'} aria-label="${getCount(x)>=(Number(x.target)||99)?'Прочитано':'Отметить прочтение'}">Прочитано</button></div></article>`).join(''):'';
   $('adhkarItems').innerHTML=builtinHtml+customHtml;
  }catch(error){
   console.error('Azkar rendering failed:',error);
@@ -4577,7 +4598,7 @@ async function restoreAutomaticPushState(){
  }catch(error){console.warn('Push subscription restore failed',error);status.textContent='Не удалось автоматически восстановить уведомления: '+pushErrorText(error)+'. Нажми «Включить уведомления», если проблема сохраняется.';}finally{updatePushControl();}
 }
 function sendReminder(title,body){if('Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker?.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'./icon.svg',badge:'./icon.svg'})).catch(()=>{})}}
-$('resetCurrent').onclick=()=>{if(confirm('Обнулить все счётчики за текущий период? История прошлых периодов останется.')){db.items.forEach(x=>{x.counts=x.counts||{};x.counts[periodKey()]=0});syncDailyHistory();persist();toast('Текущий период обнулён')}};
+$('resetCurrent').onclick=()=>{if(confirm('Обнулить все счётчики за текущий период? История прошлых периодов останется.')){const day=periodKey();db.items.forEach(x=>{x.counts=x.counts||{};x.counts[day]=0});db.history[day]=0;persist();toast('Текущий период обнулён')}};
 
 let pendingAppUpdateRegistration = null;
 let pendingAppRelease = null;
