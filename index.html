@@ -2345,8 +2345,12 @@ body.adminFullscreenOpen .bottom{display:none!important}
  <div class="small" id="accountPasswordStatus" role="status" aria-live="polite" style="margin-top:9px"></div>
 </div>
 </div></details><details class="card mzpSettingsItem" id="automaticRemindersSettings"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><span class="mzpSettingCopy"><strong>Автоматические уведомления</strong><small>Пять намазов и азкары</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody"><div class="mzpPushPanel"><div class="mzpPushIntro"><span class="mzpPushGlyph" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><div><strong>Намазы и азкары</strong><span>Напоминания по вашему расписанию</span></div></div><button class="btn primary mzpPushEnable" id="toggleReminders" type="button" aria-pressed="false">Включить уведомления</button><div class="mzpPushStatus" id="reminderStatus" role="status">Уведомления выключены.</div></div></div></details><details class="card mzpSettingsItem" id="appDataSettings"><summary><span class="mzpSettingIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg></span><span class="mzpSettingCopy"><strong>Данные приложения</strong><small>Хранение, синхронизация и обновления</small></span><span class="mzpChevron" aria-hidden="true">›</span></summary><div class="mzpSettingsBody"><div class="mzpDataPanel"><div class="mzpDataRows">
-<div class="mzpDataRow"><span class="mzpDataLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 8h8v8H8zM9 12h6"/></svg>Версия приложения</span><strong id="appVersionLabel" class="mzpDataValue">1.2.78</strong></div>
-<div class="mzpDataRow"><span class="mzpDataLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h3M8 17h3"/></svg>Последнее обновление</span><strong id="appLastUpdatedLabel" class="mzpDataValue">Сегодня</strong></div><div class="mzpDataRow"><span class="mzpDataLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 8h8v8H8z"/></svg>Хранение</span><strong id="storageModeLabel" class="mzpDataValue">На устройстве + облако</strong></div><div class="mzpDataRow"><span class="mzpDataLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/></svg>Синхронизация</span><strong id="cloudSyncStatus" class="mzpDataValue">Подключение…</strong></div><div class="mzpDataRow"><span class="mzpDataLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a16 16 0 0 1 20 0"/><path d="M5 12.5a11 11 0 0 1 14 0"/><path d="M8.5 16a5.5 5.5 0 0 1 7 0"/><path d="M12 20h.01"/><path d="m3 3 18 18"/></svg>Офлайн-режим</span><strong id="offlineStatus" class="mzpDataValue">Проверка…</strong></div></div><button class="btn primary" id="manualAppUpdate" type="button" style="width:100%;margin-top:4px">Проверить обновления</button><div class="small" id="manualAppUpdateStatus" role="status" style="margin-top:8px"></div>
+<div class="mzpDataRow"><span class="mzpDataLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 8h8v8H8zM9 12h6"/></svg>Версия приложения</span><strong id="appVersionLabel" class="mzpDataValue">…</strong></div>
+<div class="mzpDataRow"><span class="mzpDataLabel">Сборка</span><strong id="appBuildVariant" class="mzpDataValue">Основная</strong></div>
+<div class="mzpDataRow"><span class="mzpDataLabel">Дата выпуска этой версии</span><strong id="appReleaseDate" class="mzpDataValue">—</strong></div>
+<div class="mzpDataRow"><span class="mzpDataLabel">Активный Service Worker</span><strong id="appWorkerVersion" class="mzpDataValue">—</strong></div>
+<div class="mzpDataRow"><span class="mzpDataLabel">Последняя доступная версия</span><strong id="appAvailableVersion" class="mzpDataValue">—</strong></div>
+<div class="mzpDataRow"><span class="mzpDataLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h3M8 17h3"/></svg>Установка на устройстве</span><strong id="appLastUpdatedLabel" class="mzpDataValue">—</strong></div><div class="mzpDataRow"><span class="mzpDataLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 8h8v8H8z"/></svg>Хранение</span><strong id="storageModeLabel" class="mzpDataValue">На устройстве + облако</strong></div><div class="mzpDataRow"><span class="mzpDataLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/></svg>Синхронизация</span><strong id="cloudSyncStatus" class="mzpDataValue">Подключение…</strong></div><div class="mzpDataRow"><span class="mzpDataLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a16 16 0 0 1 20 0"/><path d="M5 12.5a11 11 0 0 1 14 0"/><path d="M8.5 16a5.5 5.5 0 0 1 7 0"/><path d="M12 20h.01"/><path d="m3 3 18 18"/></svg>Офлайн-режим</span><strong id="offlineStatus" class="mzpDataValue">Проверка…</strong></div></div><button class="btn primary" id="manualAppUpdate" type="button" style="width:100%;margin-top:4px">Проверить обновления</button><div class="small" id="manualAppUpdateStatus" role="status" style="margin-top:8px"></div>
 <div id="personalSyncConflictPanel" hidden style="margin-top:12px;padding:12px;border:1px solid var(--border-color,#d8d8d8);border-radius:12px">
  <strong>Найдены разные версии данных</strong>
  <p class="mzpDataNote" style="margin:6px 0 10px">Обе версии сохранены. Выбери, какую оставить основной. Перед выбором текущая локальная база будет дополнительно сохранена.</p>
@@ -2416,6 +2420,8 @@ body.adminFullscreenOpen .bottom{display:none!important}
     }catch(_){}
   }
   window.addEventListener('error',function(event){
+    // Optional network resources can fail while the offline UI stays usable.
+    if(event.target!==window)return;
     report('ошибка запуска — '+(event.message||'неизвестная ошибка')+'; файл: '+(event.filename||'неизвестен')+'; строка: '+(event.lineno||'?')+'; столбец: '+(event.colno||'?'));
   },true);
   window.addEventListener('unhandledrejection',function(event){
@@ -2435,7 +2441,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.95';
+const APP_VERSION='1.2.124';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
@@ -2527,8 +2533,8 @@ if(!validLocalPersonalData(db)){
  if(recovered){db=recovered;try{localStorage.setItem('moyZikrPro',JSON.stringify(db));console.warn('AZKAR: recovered personal data from a local backup.')}catch(error){console.warn('Recovered data could not be written to primary storage',error)}}
  else db=null;
 }
-// Snapshot the last valid stored database before startup migrations.
-createLocalDataBackup();
+// Startup without a write must not rotate either local recovery slot.
+if(db&&(!(Number(db.defaultZikrCatalogVersion)>=2)||!readValidDataBackup(DATA_BACKUP_KEY)))createLocalDataBackup();
 if(!db){
   // Автоматическая миграция данных из предыдущих прототипов.
   let legacy=null;
@@ -2538,8 +2544,7 @@ if(!db){
     db={version:3,items:legacy.items.map((x,i)=>({id:Number(x.id)||i+1,name:x.name||'Зикр',arabic:x.arabic||'',translation:x.translation||'',target:Number(x.target)||100,group:['custom','morning','evening'].includes(x.group)?x.group:'custom',counts:x.counts&&typeof x.counts==='object'?x.counts:{[k]:Number(x.count)||0}})),tasks:legacy.tasks||[],history:legacy.history||{},nextId:Math.max(1,...legacy.items.map(x=>Number(x.id)||0))+1,maghrib:legacy.maghrib||'18:00',coords:legacy.coords||null,method:legacy.method||14,streak:legacy.streak||0,lastActive:legacy.lastActive||null,theme:legacy.theme||'system',reminders:legacy.reminders||{morning:'07:00',evening:'20:00',enabled:false},prayerTimes:legacy.prayerTimes||null,prayerDate:legacy.prayerDate||null};
   }else db={version:3,items:defaults.map((a,i)=>({id:i+1,name:a[0],arabic:a[1],translation:a[2],target:a[3],group:a[4],counts:{}})),tasks:[],history:{},nextId:7,maghrib:'18:00',coords:null,method:14,streak:0,lastActive:null,theme:'system',reminders:{morning:'07:00',evening:'20:00',enabled:false},prayerTimes:null,prayerDate:null};
 }
-// Snapshot the last valid stored database before any startup migration mutates it.
-createLocalDataBackup();
+// The startup snapshot was handled before migration.
 if(!Array.isArray(db.items))db.items=[];
 // Обновление стандартных зикров: сохраняем счётчики и настройки пользователя.
 // Однократная миграция встроенного каталога для старых установок и облачных копий.
@@ -4608,25 +4613,47 @@ function compareAppVersions(a,b){
  for(let i=0;i<Math.max(pa.length,pb.length);i++){const x=pa[i]||0,y=pb[i]||0;if(x!==y)return x-y;}
  return 0;
 }
-function initInstalledAppTracking(){
+function displayReleaseMetadata(release){
+ if(!release?.version)return;
+ $('appAvailableVersion').textContent=release.version;
+ if(release.version===APP_VERSION&&release.date){
+  $('appReleaseDate').textContent=new Date(release.date+'T00:00:00').toLocaleDateString('ru-RU');
+ }
+}
+async function refreshWorkerLabel(registration){
+ if(!registration)return;
+ const active=registration.active;
+ const version=active&&await workerRelease(active);
+ if(active===registration.active)$('appWorkerVersion').textContent=version||'—';
+}
+async function initInstalledAppTracking(){
+ recordInstalledAppVersion(APP_VERSION);
  try{
-  const version=localStorage.getItem('mzp_installed_app_version');
-  if($('appVersionLabel'))$('appVersionLabel').textContent=version||'Проверка…';
-  const at=localStorage.getItem('mzp_installed_app_at');
-  if($('appLastUpdatedLabel'))$('appLastUpdatedLabel').textContent=at?new Date(at).toLocaleDateString('ru-RU'):'Определяется';
- }catch(error){console.warn('Installed version tracking unavailable',error)}
+  // Use the metadata packaged with the displayed shell, even offline.
+  for(const key of (await caches.keys()).filter(k=>k.startsWith('moy-zikr-pro-'))){
+   const response=await caches.match('./release.json',{cacheName:key});
+   const release=await response?.json();
+   if(release?.version===APP_VERSION&&release.date){
+    $('appReleaseDate').textContent=new Date(release.date+'T00:00:00').toLocaleDateString('ru-RU');
+    break;
+   }
+  }
+ }catch(error){console.warn('Cached release date unavailable',error)}
 }
-function getInstalledAppVersion(){
- try{return localStorage.getItem('mzp_installed_app_version')||APP_VERSION}catch(error){return APP_VERSION}
-}
+function getInstalledAppVersion(){return APP_VERSION}
 function recordInstalledAppVersion(version){
+ $('appVersionLabel').textContent=APP_VERSION;
+ if(version!==APP_VERSION)return;
  try{
-  const value=String(version||APP_VERSION);
   const previous=localStorage.getItem('mzp_installed_app_version');
-  if(previous!==value){localStorage.setItem('mzp_installed_app_version',value);localStorage.setItem('mzp_installed_app_at',new Date().toISOString());}
-  if($('appVersionLabel'))$('appVersionLabel').textContent=value;
+  // A background tab must never move the installation timestamp backwards.
+  if(previous&&compareAppVersions(previous,APP_VERSION)>0)return;
+  if(previous!==APP_VERSION){
+   localStorage.setItem('mzp_installed_app_at',new Date().toISOString());
+   localStorage.setItem('mzp_installed_app_version',APP_VERSION);
+  }
   const at=localStorage.getItem('mzp_installed_app_at');
-  if($('appLastUpdatedLabel'))$('appLastUpdatedLabel').textContent=at?new Date(at).toLocaleDateString('ru-RU'):'Дата не сохранена';
+  $('appLastUpdatedLabel').textContent=at?new Date(at).toLocaleDateString('ru-RU'):'Дата не сохранена';
  }catch(error){console.warn('Could not record installed version',error)}
 }
 function isAppUpdateSnoozed(version){
@@ -4741,32 +4768,34 @@ async function checkAppRelease(registration){
  try{
   const response=await fetch('./release.json?check='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('Не удалось получить сведения о версии');
-  const release=await response.json();
+  const release=await response.json();displayReleaseMetadata(release);
   if(isAppUpdateSnoozed(release.version))return;
   pendingAppUpdateRegistration=registration;
-  // Compare the published release with the active Service Worker, not APP_VERSION:
-  // the HTML shell may already contain the new APP_VERSION before user approval.
-  if(registration.waiting){await showWaitingAppUpdate(registration);return;}
+  // A newer worker can be active while it serves an older approved shell.
+  if(registration.waiting&&await workerRelease(registration.waiting)===release.version){await showWaitingAppUpdate(registration);return;}
   const activeVersion=await workerRelease(registration.active);
+  if(activeVersion===release.version&&isNewerAppRelease(activeVersion)){
+   await showWaitingAppUpdate(registration);
+   return;
+  }
   if(activeVersion&&compareAppVersions(activeVersion,release.version)>=0)return;
   try{await registration.update()}catch(workerError){console.warn('Service Worker update check failed',workerError)}
   const deadline=Date.now()+120000;
   while(Date.now()<deadline&&navigator.onLine&&document.visibilityState==='visible'){
-   if(registration.waiting){await showWaitingAppUpdate(registration);return;}
+   if(registration.waiting&&await workerRelease(registration.waiting)===release.version){await showWaitingAppUpdate(registration);return;}
    await new Promise(resolve=>setTimeout(resolve,1000));
   }
   if(registration.waiting)await showWaitingAppUpdate(registration);
  }catch(error){console.warn('App release check failed',error)}finally{updateCheckInFlight=false}
 }
 function finishApprovedAppUpdate(){
- if(!appUpdateReloadApproved||appUpdateReloadStarted)return;
- const registration=pendingAppUpdateRegistration;
- if(pendingAppUpdateWorker?.state!=='activated')return;
+ const worker=pendingAppUpdateWorker;
+ if(!appUpdateReloadApproved||appUpdateReloadStarted||!worker||worker.state!=='activated')return;
+ if(pendingAppUpdateRegistration?.active!==worker||navigator.serviceWorker.controller!==worker)return;
  appUpdateReloadStarted=true;
- if(appUpdateInstallTimer){clearTimeout(appUpdateInstallTimer);appUpdateInstallTimer=null;}
- persist(false);
- $('appUpdateNow').textContent='Проверяем установленную версию…';
- setTimeout(()=>location.reload(),350);
+ clearTimeout(appUpdateInstallTimer);
+ // Progress is persisted on input. A stale tab must not overwrite newer edits on restart.
+ location.reload();
 }
 function reportAppUpdateFailure(){
  if(appUpdateReloadStarted)return;
@@ -4779,17 +4808,18 @@ function reportAppUpdateFailure(){
  if(status)status.textContent='Не удалось установить обновление. Проверь интернет и повтори попытку.';
 }
 async function showWaitingAppUpdate(registration){
- const worker=registration?.waiting;
+ const worker=registration?.waiting||registration?.active;
  if(!worker||!navigator.onLine||updateModalInFlight)return;
  updateModalInFlight=true;
  try{
   const response=await fetch('./release.json?'+Date.now(),{cache:'no-store'});
   if(!response.ok)throw new Error('release metadata unavailable');
-  const release=await response.json();
+  const release=await response.json();displayReleaseMetadata(release);
   if(isAppUpdateSnoozed(release.version)||appUpdateReloadApproved)return;
-  const installedVersion=await workerRelease(registration.active);
+  const activeVersion=await workerRelease(registration.active);
+  const installedVersion=activeVersion&&compareAppVersions(activeVersion,APP_VERSION)>0?APP_VERSION:activeVersion;
   const candidateVersion=await workerRelease(worker);
-  if(!installedVersion||compareAppVersions(installedVersion,release.version)>=0||candidateVersion!==release.version||registration.waiting!==worker)return;
+  if(!installedVersion||compareAppVersions(installedVersion,release.version)>=0||candidateVersion!==release.version||(registration.waiting||registration.active)!==worker)return;
   const historyResponse=await fetch('./release-history.json?'+Date.now(),{cache:'no-store'});
   const history=historyResponse.ok?await historyResponse.json():{releases:[]};
   const publicReleases=Array.isArray(history.releases)?history.releases.filter(entry=>entry.visibility!=='internal'):[];
@@ -4797,13 +4827,14 @@ async function showWaitingAppUpdate(registration){
   release.releases=publicReleases.filter(entry=>compareAppVersions(entry.version,installedVersion)>0&&compareAppVersions(entry.version,release.version)<=0).sort((a,b)=>compareAppVersions(b.version,a.version));
   if(!release.releases.length&&release.visibility!=='internal')release.releases=[{version:release.version,date:release.date||'2026-11-30',title:release.title,changes:release.changes||[]}];
   release.previousVersion=installedVersion;
-  recordInstalledAppVersion(installedVersion);
+  if(appUpdateReloadApproved||(registration.waiting||registration.active)!==worker||isAppUpdateSnoozed(release.version))return;
   verifiedWaitingWorker=worker;
   pendingAppUpdateRegistration=registration;
   openAppUpdateModal(release);
  }catch(error){console.warn('Could not load update history',error)}finally{updateModalInFlight=false}
 }
 $('appUpdateLater').onclick=()=>{
+ if(appUpdateReloadApproved)return;
  if(pendingAppRelease?.version)snoozeAppUpdate(pendingAppRelease.version);
  closeAppUpdateModal();
 };
@@ -4819,31 +4850,23 @@ $('appUpdateNow').onclick=()=>{
  const button=$('appUpdateNow');
  button.disabled=true;
  button.textContent='Устанавливаем…';
- if(worker===registration.active&&worker.state==='activated'){
-  const channel=new MessageChannel();
-  const timeout=setTimeout(()=>{channel.port1.close();reportAppUpdateFailure()},20000);
-  channel.port1.onmessage=event=>{
-   clearTimeout(timeout);channel.port1.close();
-   if(event.data?.ok){
-    appUpdateReloadStarted=true;
-    button.textContent='Перезапускаем приложение…';
-    setTimeout(()=>location.reload(),250);
-   }else reportAppUpdateFailure();
-  };
-  worker.postMessage({type:'MZP_APPROVE_UPDATE',version:pendingAppRelease.version},[channel.port2]);
-  return;
- }
- pendingAppUpdateWorker=worker;
- worker.addEventListener('statechange',()=>{
-  if(worker.state==='activated'){finishApprovedAppUpdate();setTimeout(finishApprovedAppUpdate,500);}
-  else if(worker.state==='redundant')reportAppUpdateFailure();
- });
- if(appUpdateInstallTimer)clearTimeout(appUpdateInstallTimer);
- appUpdateInstallTimer=setTimeout(()=>{
-  if(pendingAppUpdateWorker?.state==='activated')finishApprovedAppUpdate();
-  else if(!appUpdateReloadStarted)reportAppUpdateFailure();
- },20000);
- worker.postMessage({type:'MZP_SKIP_WAITING'});
+ pendingAppUpdateWorker=null;
+ const expected=pendingAppRelease.version;
+ const channel=new MessageChannel();
+ appUpdateInstallTimer=setTimeout(()=>{channel.port1.close();reportAppUpdateFailure()},20000);
+ channel.port1.onmessage=event=>{
+  channel.port1.close();
+  if(!event.data?.ok||event.data.version!==expected||!appUpdateReloadApproved){reportAppUpdateFailure();return;}
+  pendingAppUpdateWorker=worker;
+  worker.addEventListener('statechange',()=>{
+   if(worker.state==='redundant')reportAppUpdateFailure();
+   else finishApprovedAppUpdate();
+  });
+  finishApprovedAppUpdate();
+ };
+ try{
+  worker.postMessage({type:waiting?'MZP_SKIP_WAITING':'MZP_APPROVE_UPDATE',version:expected},[channel.port2]);
+ }catch(error){channel.port1.close();reportAppUpdateFailure();}
 };
 navigator.serviceWorker?.addEventListener('controllerchange',finishApprovedAppUpdate);
 /* 🔒 PROTECTED: Service Worker registration and update listeners. Do not alter without owner approval. */
@@ -4858,7 +4881,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
     .then(registration => {
-      workerRelease(registration.active).then(version=>{if(version)recordInstalledAppVersion(version);});
+      if(!registration)return;
+      refreshWorkerLabel(registration);
+      navigator.serviceWorker.ready.then(refreshWorkerLabel);
+      navigator.serviceWorker.addEventListener('controllerchange',()=>refreshWorkerLabel(registration));
       preparePushDependencies();
       $('offlineStatus').textContent = 'Офлайн-режим и проверка обновлений включены';
       // Проверяем обновления при запуске, возвращении в приложение и периодически.
@@ -4898,7 +4924,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     })
     .catch(() => $('offlineStatus').textContent = 'Не удалось включить офлайн-режим и автообновление');
 }
-$('manualAppUpdate').onclick=async()=>{const button=$('manualAppUpdate'),status=$('manualAppUpdateStatus');button.disabled=true;try{if(!navigator.onLine)throw Error('Нет интернета');const response=await fetch('./release.json?manual='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('Не удалось проверить версию');const release=await response.json();if(!isNewerAppRelease(release.version)){status.textContent='Установлена последняя версия';return}try{sessionStorage.removeItem('mzp_update_snoozed_version')}catch(_){}const registration=await navigator.serviceWorker.getRegistration();if(!registration)throw Error('Сервис обновлений недоступен');await registration.update();if(registration.waiting||registration.active)await showWaitingAppUpdate(registration);status.textContent='Проверка обновления завершена.'}catch(e){status.textContent=e.message}finally{button.disabled=false}};
+$('manualAppUpdate').onclick=async()=>{const button=$('manualAppUpdate'),status=$('manualAppUpdateStatus');button.disabled=true;try{if(!navigator.onLine)throw Error('Нет интернета');const response=await fetch('./release.json?manual='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('Не удалось проверить версию');const release=await response.json();displayReleaseMetadata(release);if(!isNewerAppRelease(release.version)){status.textContent='Установлена последняя версия';return}try{sessionStorage.removeItem('mzp_update_snoozed_version')}catch(_){}const registration=await navigator.serviceWorker.getRegistration();if(!registration)throw Error('Сервис обновлений недоступен');await registration.update();await showWaitingAppUpdate(registration);status.textContent='Проверка обновления завершена.'}catch(e){status.textContent=e.message}finally{button.disabled=false}};
 
 render();
 saveSettingsBackup();
@@ -5306,6 +5332,7 @@ supportForm?.addEventListener('submit',async event=>{
  }
 }
 
+</style>
 <style id="azkar-admin-scroll-recovery-v1">
 /* Keep the admin back bar visible and make one reliable iOS scroll surface for every admin section. */
 body.adminFullscreenOpen{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}
@@ -5335,7 +5362,6 @@ body.adminFullscreenOpen{position:fixed!important;inset:0!important;width:100%!i
 @supports not (height:100dvh){
  #adminPanelCard.adminFullscreen,#adminPanelCard.adminFullscreen>.mzpSettingsBody{height:100vh!important;max-height:100vh!important}
 }
-</style>
 </style>
 
 <style id="azkar-admin-header-normal-flow-v1">
