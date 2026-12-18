@@ -7,10 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Azkar">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest">
+<link rel="manifest" href="./manifest.webmanifest?icons=v1">
 <link rel="preconnect" href="https://rsms.me" crossorigin>
 <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"><link rel="apple-touch-icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./icons/azkar-v1-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/azkar-v1-32.png">
+<link rel="apple-touch-icon" type="image/png" sizes="180x180" href="./icons/azkar-v1-180.png">
 <title>Azkar</title>
 <script>
 window.__mzpStartupAt=Date.now();
@@ -2441,7 +2443,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous" onload="window.dispatchEvent(new Event('mzp-supabase-ready'))"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.124';
+const APP_VERSION='1.2.125';
 const $=id=>document.getElementById(id);
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
 window.addEventListener('error',event=>{
