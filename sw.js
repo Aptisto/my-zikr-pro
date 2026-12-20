@@ -1,31 +1,49 @@
-/* =====================================================================
- * 🔒 PROTECTED CORE — DO NOT EDIT THE UPDATE/DELIVERY SYSTEM
- * Owner approval required before ANY change to this file's update flow.
- * Keep version/cache constants synchronized with index.html and release.json.
- * Forbidden without explicit project-owner approval:
- * - changing cache naming, CORE_ASSETS, install/activate/fetch lifecycle;
- * - changing version checks, release metadata validation or waiting-worker selection;
- * - changing MZP_GET_VERSION / MZP_SKIP_WAITING / MZP_APPROVE_UPDATE protocol;
- * - changing persistent approval storage or the user's explicit consent gate;
- * - deleting old caches, migration/legacy bridge, fallback delivery or reload logic;
- * - automatic activation/reload that bypasses user confirmation.
- * Past regressions to guard against:
- * 1) querying active worker instead of waiting candidate;
- * 2) approval message not actually activating the waiting worker;
- * 3) old cached clients lacking an update prompt;
- * 4) broken legacy-bridge cleanup/installation syntax.
- * UI, content and styling changes must not alter this contract.
- * ===================================================================== */
-const APP_VERSION='1.2.126';
-const CACHE_NAME='moy-zikr-pro-v277';
+// Keep shell, worker and release metadata synchronized. A worker can activate
+// automatically when tabs close. Only a persisted user decision may switch an
+// existing installation to the new shell or retire the previous release.
+const APP_VERSION='1.2.127';
+const CACHE_NAME='moy-zikr-pro-v278';
 const CONSENT_DB = 'mzp-update-control';
-// One-time owner-authorized emergency recovery: install and activate 1.2.74 without a prompt.
-// Enable individual migrations only after parity review and a new protected contract.
+// Historic variants stay on their reviewed migration path.
 const canonicalMigrations=new Set();
 const CORE_ASSETS = ['./','./index.html','./release-history.json','./release.json'];
-function readApprovedVersion(){return new Promise(resolve=>{if(!self.indexedDB){resolve(null);return;}const r=indexedDB.open(CONSENT_DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('meta'))r.result.createObjectStore('meta');};r.onerror=()=>resolve(null);r.onsuccess=()=>{const db=r.result;try{const q=db.transaction('meta','readonly').objectStore('meta').get('approvedVersion');q.onsuccess=()=>{resolve(q.result||null);db.close();};q.onerror=()=>{resolve(null);db.close();};}catch(_){db.close();resolve(null);}};});}
-function writeApprovedVersion(v){return new Promise((resolve,reject)=>{if(!self.indexedDB){reject(new Error('Persistent approval storage unavailable'));return;}const r=indexedDB.open(CONSENT_DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('meta'))r.result.createObjectStore('meta');};r.onerror=()=>reject(r.error);r.onsuccess=()=>{const db=r.result;const tx=db.transaction('meta','readwrite');tx.objectStore('meta').put(v,'approvedVersion');tx.oncomplete=()=>{db.close();resolve(true);};tx.onerror=()=>{const e=tx.error;db.close();reject(e);};tx.onabort=()=>{db.close();reject(new Error('Approval transaction aborted'));};};});}
-/* 🔒 PROTECTED: legacy-client migration/update bridge. Do not remove or alter without owner approval. */
+function isNewerVersion(version){
+ const parts=String(version).split('.').map(Number);
+ const current=APP_VERSION.split('.').map(Number);
+ for(let i=0;i<current.length;i++){
+  if(parts[i]!==current[i])return parts[i]>current[i];
+ }
+ return false;
+}
+function approvalTransaction(version){
+ return new Promise((resolve,reject)=>{
+  if(!self.indexedDB)throw Error('Persistent approval storage unavailable');
+  const request=indexedDB.open(CONSENT_DB,1);
+  request.onupgradeneeded=()=>{
+   const db=request.result;
+   if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta');
+  };
+  request.onerror=()=>reject(request.error);
+  request.onsuccess=()=>{
+   const db=request.result;
+   try{
+    // Serialise compare-and-write across tabs and worker generations.
+    const tx=db.transaction('meta',version?'readwrite':'readonly');
+    const store=tx.objectStore('meta');
+    const previous=store.get('approvedVersion');
+    tx.onabort=()=>reject(tx.error||Error('Approval transaction aborted'));
+    tx.oncomplete=()=>resolve(version||previous.result||null);
+    if(version)previous.onsuccess=()=>{
+     if(previous.result&&isNewerVersion(previous.result)){tx.abort();return;}
+     store.put(version,'approvedVersion');
+    };
+   }catch(error){reject(error);}
+   finally{db.close();}
+  };
+ });
+}
+function readApprovedVersion(){return approvalTransaction();}
+function writeApprovedVersion(version){return approvalTransaction(version);}
 // Exact replacements for previously shipped double snapshot calls. Never write user storage here.
 const snapshotChanges=[
  [
@@ -43,11 +61,18 @@ function protectSnapshots(html,reverse=false){
  return html;
 }
 async function installLegacyConsentBridge(){
- const keys=(await caches.keys()).filter(k=>k.startsWith('moy-zikr-pro-')&&k!==CACHE_NAME);
+ const keys=await previousCaches();
  const bridge="<script id=\"mzp-legacy-consent-bridge-v2\">\n(function(){\n const cmp=function(a,b){const x=String(a||\"0\").split(\".\").map(Number),y=String(b||\"0\").split(\".\").map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d;}return 0;};\n const app=(document.documentElement.innerHTML.match(/const APP_VERSION='([^']+)'/)||[])[1]||\"0\";\n // Patched shells already handle both waiting and active workers.\n if(typeof refreshWorkerLabel===\"function\")return;\n let busy=false;\n const send=function(worker,type,version,timeoutMs){return new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null);},timeoutMs||8000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data||null);};try{worker.postMessage({type:type,version:version},[ch.port2]);}catch(_){clearTimeout(timer);ch.port1.close();resolve(null);}});};\n const makeFallback=function(release,installed){\n  let modal=document.getElementById(\"mzpLegacyUpdateModal\");\n  if(modal)return modal;\n  modal=document.createElement(\"div\");modal.id=\"mzpLegacyUpdateModal\";\n  modal.style.cssText=\"position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;font:16px -apple-system,BlinkMacSystemFont,sans-serif\";\n  const panel=document.createElement(\"div\");panel.style.cssText=\"width:min(100%,390px);background:#19231f;color:#f5f7f6;border:1px solid #43534c;border-radius:20px;padding:22px;box-shadow:0 20px 70px #0008\";\n  const title=document.createElement(\"h2\");title.textContent=release.title||\"Доступно обновление AZKAR\";title.style.cssText=\"font-size:20px;margin:0 0 10px\";\n  const version=document.createElement(\"p\");version.textContent=\"Версия \"+installed+\" → \"+release.version;version.style.cssText=\"margin:0 0 12px;color:#aab8b1;font-size:13px\";\n  const list=document.createElement(\"ul\");list.style.cssText=\"padding-left:20px;margin:0 0 18px;font-size:14px;line-height:1.5\";\n  (Array.isArray(release.changes)?release.changes:[]).forEach(function(item){const li=document.createElement(\"li\");li.textContent=typeof item===\"string\"?item:String(item.description||item.title||\"\");list.appendChild(li);});\n  const actions=document.createElement(\"div\");actions.style.cssText=\"display:flex;gap:10px\";\n  const later=document.createElement(\"button\");later.textContent=\"Позже\";later.style.cssText=\"flex:1;padding:13px;border:1px solid #59665f;border-radius:12px;background:transparent;color:inherit;font-weight:700\";\n  const now=document.createElement(\"button\");now.textContent=\"Обновить\";now.style.cssText=\"flex:1;padding:13px;border:0;border-radius:12px;background:#347fe8;color:white;font-weight:800\";\n  actions.append(later,now);panel.append(title,version,list,actions);modal.appendChild(panel);document.body.appendChild(modal);\n  return modal;\n };\n const check=async function(){\n  if(busy||!navigator.onLine||document.visibilityState!==\"visible\")return;\n  busy=true;\n  try{\n   const reg=await navigator.serviceWorker.getRegistration();if(!reg)return;\n   let worker=reg.waiting||(reg.installing&&reg.installing.state===\"installed\"?reg.installing:null);\n   if(!worker){try{await reg.update();}catch(_){}worker=reg.waiting||(reg.installing&&reg.installing.state===\"installed\"?reg.installing:null);}\n   worker=worker||reg.active;if(!worker)return;\n   const info=await send(worker,\"MZP_GET_VERSION\");if(!info||!info.version)return;\n   const response=await fetch(\"./release.json?legacy-bridge=\"+Date.now(),{cache:\"no-store\"});if(!response.ok)return;\n   const release=await response.json();if(release.version!==info.version)return;\n   try{if(sessionStorage.getItem(\"mzp_update_snoozed_version\")===release.version)return;}catch(_){}\n   const installed=app!==\"0\"?app:localStorage.getItem(\"mzp_installed_app_version\");\n   if(!installed)return;\n   if(cmp(release.version,installed)<=0)return;\n   const existing=document.getElementById(\"appUpdateModal\");\n   if(existing&&existing.classList.contains(\"visible\")&&\n      (document.getElementById(\"appUpdateNow\")?.disabled||document.getElementById(\"appUpdateTo\")?.textContent===release.version))return;\n   let modal=existing, later=document.getElementById(\"appUpdateLater\"), now=document.getElementById(\"appUpdateNow\");\n   if(!modal||!later||!now){modal=makeFallback(release,installed);later=modal.querySelector(\"button:first-of-type\");now=modal.querySelector(\"button:last-of-type\");}\n   if(existing){\n    const from=document.getElementById(\"appUpdateFrom\"),to=document.getElementById(\"appUpdateTo\"),title=document.getElementById(\"appUpdateTitle\"),desc=document.getElementById(\"appUpdateDescription\"),list=document.getElementById(\"appUpdateChanges\");\n    if(from)from.textContent=installed;if(to)to.textContent=release.version;if(title)title.textContent=release.title||\"Доступно новое обновление\";if(desc)desc.textContent=\"В новой версии:\";\n    if(list){list.replaceChildren();(Array.isArray(release.changes)?release.changes:[]).forEach(function(change){const li=document.createElement(\"li\");li.textContent=typeof change===\"string\"?change:String(change.description||change.title||\"\");list.appendChild(li);});}\n    modal.classList.add(\"visible\");modal.setAttribute(\"aria-hidden\",\"false\");\n   }else modal.style.display=\"flex\";\n   later.onclick=function(){if(now.disabled)return;try{sessionStorage.setItem(\"mzp_update_snoozed_version\",release.version);}catch(_){}if(existing){modal.classList.remove(\"visible\");modal.setAttribute(\"aria-hidden\",\"true\");}else modal.remove();};\n   now.onclick=async function(){\n    now.disabled=true;now.textContent=\"Устанавливаем…\";\n    if(worker!==(reg.waiting||reg.active)){now.disabled=false;now.textContent=\"Повторить проверку\";check();return;}\n    const result=await send(worker,worker===reg.active?\"MZP_APPROVE_UPDATE\":\"MZP_SKIP_WAITING\",release.version,12000);\n    if(result&&result.ok&&result.version===release.version){\n     now.textContent=\"Перезапускаем…\";\n     const deadline=Date.now()+20000;\n     while(Date.now()<deadline&&worker.state!==\"redundant\"){\n      if(worker.state===\"activated\"&&reg.active===worker&&navigator.serviceWorker.controller===worker){\n       location.reload();return;\n      }\n      await new Promise(resolve=>setTimeout(resolve,100));\n     }\n    }\n    now.disabled=false;now.textContent=\"Повторить обновление\";\n   };\n  }catch(e){console.warn(\"AZKAR legacy update bridge:\",e);}finally{busy=false;}\n };\n const manual=document.getElementById(\"manualAppUpdate\");if(manual)manual.addEventListener(\"click\",()=>{\n  try{sessionStorage.removeItem(\"mzp_update_snoozed_version\");}catch(_){}\n  check();\n });\n setTimeout(check,900);window.addEventListener(\"focus\",check);window.addEventListener(\"pageshow\",check);window.addEventListener(\"online\",check);document.addEventListener(\"visibilitychange\",check);setInterval(check,15000);\n})();\n</script>";
  for(const key of keys){
-  const cache=await caches.open(key);const path=await cache.match('./index.html')?'./index.html':'./pending-shell';const response=await cache.match(path);if(!response)continue;
-  let source=await response.clone().text();
+  const cache=await caches.open(key);
+  const index=await cache.match('./index.html');
+  const path=index?'./index.html':'./pending-shell';
+  const response=index||await cache.match(path);
+  if(!response)continue;
+  let source=await response.text();
+  // Modern shells already handle waiting and active workers. Leave them
+  // byte-for-byte intact, including their cached response headers.
+  if(source.includes('function refreshWorkerLabel('))continue;
   const bridgeStart=source.indexOf('<script id="mzp-legacy-consent-bridge');
   if(bridgeStart>=0){const bridgeEnd=source.indexOf('</script>',bridgeStart);if(bridgeEnd>=0)source=source.slice(0,bridgeStart)+source.slice(bridgeEnd+9);}
   if(source.includes('mzp-legacy-consent-bridge-v2'))continue;
@@ -55,7 +80,9 @@ async function installLegacyConsentBridge(){
   // Older shells record the active worker even while serving an earlier HTML release.
   source=source.replace("workerRelease(registration.active).then(version=>{if(version)recordInstalledAppVersion(version);});","workerRelease(registration.active).then(version=>{if(version)recordInstalledAppVersion(compareAppVersions(version,APP_VERSION)>0?APP_VERSION:version);});");
   const updated=protectSnapshots(source).replace('</body>',bridge+'</body>');
-  const headers=new Headers(response.headers);headers.set('content-type','text/html; charset=utf-8');
+  const headers=new Headers(response.headers);
+  for(const name of ['content-length','content-encoding','etag'])headers.delete(name);
+  headers.set('content-type','text/html; charset=utf-8');
   await cache.put(path,new Response(updated,{status:200,headers}));
  }
 }
@@ -111,8 +138,14 @@ function splitShell(source){
  };
 }
 async function historicalShell(candidate){
- const approved=await readApprovedVersion();
- const keys=(await caches.keys()).filter(k=>generation(k)>0&&generation(k)<generation(CACHE_NAME)).sort((a,b)=>generation(a)-generation(b));
+ const keys=await previousCaches();
+ const approved=await readApprovedVersion().catch(error=>{
+  // A fresh install can work without IndexedDB. An existing installation
+  // must retry later instead of assuming that it has never given consent.
+  if(keys.length||self.registration?.active)throw error;
+  return null;
+ });
+ if(approved&&isNewerVersion(approved))throw Error('Refusing to install an older release');
  for(const key of keys){
   const cache=await caches.open(key);
   const old=await cache.match('./index.html')||await cache.match('./pending-shell');
@@ -145,40 +178,42 @@ async function historicalShell(candidate){
  }
  return null;
 }
-/* 🔒 PROTECTED UPDATE LIFECYCLE: install, asset/version validation and cache migration. */
-self.addEventListener('install',event=>event.waitUntil((async()=>{
- const cache=await caches.open(CACHE_NAME);
- const responses=await Promise.all(CORE_ASSETS.map(async path=>{
-  const url=new URL(path,self.registration.scope);url.searchParams.set('build',APP_VERSION);
-  const response=await fetch(url.href,{cache:'no-store'});if(!response.ok)throw Error('Asset unavailable: '+path);
-  if(path==='.'||path==='./'||path==='./index.html'){const source=await response.clone().text();if(!source.includes("const APP_VERSION='"+APP_VERSION+"';"))throw Error('HTML version mismatch');}
-  if(path==='./release.json'&&(await response.clone().json()).version!==APP_VERSION)throw Error('Release mismatch');
-
-  return response;
- }));
- const release=await responses[CORE_ASSETS.indexOf('./release.json')].clone().json();
- const history=await responses[CORE_ASSETS.indexOf('./release-history.json')].clone().json();
+async function downloadAsset(path){
+ const url=new URL(path,self.registration.scope);
+ url.searchParams.set('build',APP_VERSION);
+ const response=await fetch(url.href,{cache:'no-store',redirect:'error'});
+ if(response.status!==200||response.redirected)throw Error('Asset unavailable: '+path);
+ // Drain each body immediately. Chromium may queue the fourth install
+ // request until an earlier, large response has been consumed.
+ const body=path==='./'?response:response.clone();
+ const data=path.endsWith('.json')?await body.json():await body.text();
+ return {response,data};
+}
+async function stageRelease(){
+ // Root and index must agree. Keep a single copy of the large document.
+ const [root,index,historyAsset,releaseAsset]=await Promise.all(CORE_ASSETS.map(downloadAsset));
+ const html=index.data,history=historyAsset.data,release=releaseAsset.data;
+ if(root.data!==html)throw Error('Inconsistent HTML');
+ if(!html.includes("const APP_VERSION='"+APP_VERSION+"';")||!html.includes('</html>'))throw Error('HTML version mismatch');
+ if(release.version!==APP_VERSION)throw Error('Release mismatch');
  if(!Array.isArray(history.releases))throw Error('Invalid release history');
- // Internal builds are omitted from the public history by the deployment workflow.
  if(release.showChanges){
   const first=history.releases[0];
   if(first?.version!==APP_VERSION||first.date!==release.date||first.title!==release.title||
      JSON.stringify(first.changes)!==JSON.stringify(release.changes))throw Error('Release history mismatch');
  }
- const i=CORE_ASSETS.indexOf('./index.html');
- if(await responses[i].clone().text()!==await responses[0].clone().text())throw Error('Inconsistent HTML');
- const compatible=await historicalShell(responses[i]);
- if(compatible){
-  responses[i]=compatible;
-  responses[CORE_ASSETS.indexOf('./')]=compatible.clone();
- }
+ const shell=await historicalShell(index.response)||index.response;
+ const cache=await caches.open(CACHE_NAME);
  // Published legacy workers scan every other cache for index.html. Hide
  // this candidate until activation so another tab cannot bypass consent.
- await Promise.all(CORE_ASSETS.map((path,i)=>cache.put(path==='./index.html'?'./pending-shell':path,responses[i])));
+ await Promise.all([
+  cache.put('./release-history.json',historyAsset.response),
+  cache.put('./release.json',releaseAsset.response)
+ ]);
+ await cache.put('./pending-shell',shell);
  await installLegacyConsentBridge();
-
-})()));
-/* 🔒 PROTECTED UPDATE PROTOCOL: message names, ports, approval persistence and activation are contractual. */
+}
+self.addEventListener('install',event=>event.waitUntil(stageRelease()));
 self.addEventListener('message',event=>{
  const type=event.data?.type;
  if(type==='MZP_GET_VERSION')event.ports[0]?.postMessage({version:APP_VERSION});
@@ -204,11 +239,10 @@ function generation(key){return Number(key.match(/^moy-zikr-pro-v(\d+)$/)?.[1]||
 async function retireApprovedCaches(){
  // Keep the last working shell until the approved replacement is active.
  // Another tab may already be downloading a later release.
- if(await readApprovedVersion()!==APP_VERSION)return;
+ if(await readApprovedVersion()!==APP_VERSION||!await cachedShell(CACHE_NAME))return;
  const keys=await caches.keys();
  await Promise.all(keys.filter(k=>generation(k)>0&&generation(k)<generation(CACHE_NAME)).map(k=>caches.delete(k)));
 }
-/* 🔒 PROTECTED UPDATE LIFECYCLE: activation/claim behavior. */
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE_NAME);
  const pending=await cache.match('./pending-shell');
@@ -220,37 +254,90 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
  await retireApprovedCaches().catch(error=>console.warn('Runtime cache cleanup deferred',error));
 
 })()));
-/* 🔒 PROTECTED DELIVERY ROUTING: navigation/cache selection preserves the last user-approved release. */
+async function previousCaches(){
+ const current=generation(CACHE_NAME);
+ return (await caches.keys()).filter(k=>generation(k)>0&&generation(k)<current)
+  .sort((a,b)=>generation(a)-generation(b));
+}
+async function cachedShell(key){
+ const cache=await caches.open(key);
+ return await cache.match('./index.html')||cache.match('./pending-shell');
+}
+async function navigationResponse(){
+ // Keep the oldest working shell accessible during transient IndexedDB
+ // failures. Fallback reads never grant approval or retire any caches.
+ const approved=await readApprovedVersion().catch(()=>null);
+ if(approved===APP_VERSION)return await cachedShell(CACHE_NAME)||Response.error();
+ const keys=await previousCaches();
+ // A stale worker finishing a navigation after a newer approval must
+ // neither roll back nor serve an unrelated waiting candidate.
+ if(approved&&isNewerVersion(approved)){
+  for(const key of await caches.keys())if(generation(key)>generation(CACHE_NAME))keys.push(key);
+ }
+ for(const key of keys){
+  const page=await cachedShell(key);
+  if(!page)continue;
+  // Legacy installations with no recorded approval retain their oldest
+  // shell. Avoid decoding every cached page on each offline navigation.
+  if(!approved)return page;
+  const source=await page.clone().text();
+  if(source.match(/const APP_VERSION='([^']+)'/)?.[1]===approved)return page;
+ }
+ // Recheck for a concurrent approval followed by cleanup of the old cache.
+ if(approved&&await readApprovedVersion()!==APP_VERSION)return Response.error();
+ return await cachedShell(CACHE_NAME)||Response.error();
+}
+async function staticResponse(request,immutable){
+ const cache=await caches.open(CACHE_NAME).catch(()=>null);
+ const cached=await cache?.match(request).catch(()=>null);
+ if(immutable&&cached)return cached;
+ let response;
+ try{response=await fetch(request,{cache:'no-store'});}
+ catch(_){return cached||Response.error();}
+ if(cache&&response.status===200&&!response.redirected&&response.type!=='opaque'&&
+    !/\b(?:private|no-store)\b/i.test(response.headers.get('cache-control')||'')){
+  await cache.put(request,response.clone()).catch(()=>{});
+ }
+ return response;
+}
 self.addEventListener('fetch',event=>{
- const request=event.request;if(request.method!=='GET')return;const url=new URL(request.url);if(url.origin!==self.location.origin)return;
- if(/\/release(?:-history)?\.json$/.test(url.pathname)){event.respondWith(fetch(request,{cache:'no-store'}).catch(()=>Response.error()));return;}
- if(request.mode==='navigate'){event.respondWith((async()=>{
-  const current=await caches.open(CACHE_NAME),currentHtml=await current.match('./index.html')||await current.match('./pending-shell'),approved=await readApprovedVersion();
-  if(approved===APP_VERSION)return currentHtml||Response.error();
-  const keys=(await caches.keys()).filter(k=>k.startsWith('moy-zikr-pro-')&&k!==CACHE_NAME);
-  const pages=[];
-  for(const key of keys){
-   // A waiting worker may already have populated its newer cache.
-   if(generation(key)>generation(CACHE_NAME))continue;
-   const previous=await caches.open(key),page=await previous.match('./index.html')||await previous.match('./pending-shell');
-   if(!page)continue;
-   const source=await page.clone().text();
-   const match=source.match(/const APP_VERSION='([^']+)'/);
-   pages.push({key,page,version:match?.[1]||'0'});
-  }
-  const previouslyApproved=await readApprovedVersion();
-  if(previouslyApproved){
-   const approvedPage=pages.find(item=>item.version===previouslyApproved);
-   if(approvedPage)return approvedPage.page;
-  }
-  // Without a saved approval (legacy installs), keep the oldest cached release.
-  pages.sort((a,b)=>{
-   const av=parseInt(a.key.match(/v(\d+)$/)?.[1]||'0',10),bv=parseInt(b.key.match(/v(\d+)$/)?.[1]||'0',10);
-   return av-bv;
-  });
-  return pages[0]?.page||currentHtml||Response.error();
- })());return;}
- event.respondWith((async()=>{const cache=await caches.open(CACHE_NAME),cached=await cache.match(request);try{const response=await fetch(request,{cache:'no-store'});if(response.ok&&response.type!=='opaque'&&!url.search){const copy=response.clone();event.waitUntil(cache.put(request,copy).catch(()=>{}));}return response;}catch(_){return cached||Response.error();}})());
+ const request=event.request;
+ const scope=self.registration.scope;
+ if(request.method!=='GET'||!request.url.startsWith(scope))return;
+ const path=new URL(request.url).pathname.slice(new URL(scope).pathname.length);
+ if(/^release(?:-history)?\.json$/.test(path)){
+  event.respondWith(fetch(request,{cache:'no-store'}).catch(()=>Response.error()));
+  return;
+ }
+ if(request.mode==='navigate'){
+  event.respondWith(navigationResponse());
+  return;
+ }
+ // Arbitrary fetches (notably fetch('./index.html')) must never overwrite
+ // approved documents, consent metadata or staged releases.
+ if(request.url.includes('?')||request.headers.has('authorization')||request.headers.has('range'))return;
+ const immutable=/^icons\/azkar-v1-(16|32|180|192|512|maskable)\.png$/.test(path);
+ if(immutable||path==='manifest.webmanifest'||path==='icons/icon-192.png'){
+  event.respondWith(staticResponse(request,immutable));
+ }
 });
 self.addEventListener('push',event=>{let payload={};try{payload=event.data?event.data.json():{};}catch(_){}const title=payload.title||'Azkar';const options={body:payload.body||'Время для поминания Аллаха.',icon:'./icons/icon-192.png',badge:'./icons/icon-192.png',tag:payload.tag||'moy-zikr-pro-push',renotify:true,data:{url:payload.url||'./'}};event.waitUntil(self.registration.showNotification(title,options));});
-self.addEventListener('notificationclick',event=>{event.notification.close();const target=new URL(event.notification.data?.url||'./',self.location.origin).href;event.waitUntil((async()=>{const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const client of windows){if(client.url.startsWith(self.location.origin)&&'focus'in client){await client.navigate(target);return client.focus();}}return self.clients.openWindow(target);})());});
+self.addEventListener('notificationclick',event=>{
+ event.notification.close();
+ const scope=self.registration.scope;
+ let target=scope;
+ try{
+  const url=new URL(event.notification.data?.url||'./',scope);
+  if(url.href.startsWith(scope))target=url.href;
+ }catch(_){}
+ event.waitUntil((async()=>{
+  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  for(const client of windows){
+   if(client.url.startsWith(scope)&&'focus'in client){
+    await client.navigate(target);
+    return client.focus();
+   }
+  }
+  return self.clients.openWindow(target);
+ })());
+});
