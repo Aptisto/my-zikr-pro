@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="./manifest.webmanifest?icons=v1">
 <link rel="preconnect" href="https://rsms.me" crossorigin>
-<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<link rel="preload" as="style" href="https://rsms.me/inter/inter.css" id="interFont">
 <link rel="icon" type="image/png" sizes="16x16" href="./icons/azkar-v1-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/azkar-v1-32.png">
 <link rel="apple-touch-icon" type="image/png" sizes="180x180" href="./icons/azkar-v1-180.png">
@@ -67,7 +67,9 @@ function reloadProfile(){
  location.reload();
 }
 function profileMatches(user){
- if(leavingAccount)return false;
+ // A late SDK callback must never claim guest data for a superseded session.
+ const saved=storedUser();
+ if(leavingAccount||user?.id!==saved?.id||accountId(user)!==accountId(saved))return false;
  const uid=accountId(user);
  if((activeAccount&&uid!==activeAccount)||selectProfile(uid)!==profilePrefix){
   leavingAccount=true;
@@ -98,7 +100,6 @@ window.addEventListener('storage',e=>{
  if(e.key===authStorageKey||e.key===profileIndexKey||!e.key)checkProfile();
 });
 window.addEventListener('pageshow',checkProfile);
-window.__mzpStartupAt=Date.now();
 window.__azkarEarlyInstallPrompt=null;
 window.__azkarInstallCompleted=false;
 window.addEventListener('beforeinstallprompt',function(event){
@@ -2498,7 +2499,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 </main>
 <div class="bottom"><nav class="bottomTabs" aria-label="Основная навигация"><button type="button" data-page="adhkar" aria-current="page" class="active"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 20 6v5.1c0 5-3.3 8.2-8 10.1V2.8Z" fill="#2879DB" fill-opacity=".95" stroke="none"/><path d="M12 2.8 20 6v5.1c0 5-3.3 8.2-8 10.1-4.7-1.9-8-5.1-8-10.1V6l8-3.2Z"/></svg></span><span>Азкары</span></button><button type="button" data-page="home"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><rect x="7" y="6.5" width="10" height="5" rx="1.2"/><path d="M9 9h6M8 15h2m4 0h2M8 18h2m4 0h2"/><path d="M12 1.8v1.7"/></svg></span><span>Зикры</span></button><button type="button" data-page="namaz"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-0.8 0) scale(0.8 1)"><path d="M5 21.5h22M7 21.5v-7.2h18v7.2"/><path d="M9 14.3c.4-3.2 2.1-5.5 7-7.2 4.9 1.7 6.6 4 7 7.2H9Z"/><path d="M2.8 21.5V5.8h2.4v15.7M2.2 5.8h3.6M2.3 11.1h3.4M2.8 5.8 4 3.4l1.2 2.4"/><path d="M26.8 21.5V5.8h2.4v15.7M26.2 5.8h3.6M26.3 11.1h3.4M26.8 5.8 28 3.4l1.2 2.4"/><path d="M14 21.5v-4.3a2 2 0 0 1 4 0v4.3M10 15.8v2.1m12-2.1v2.1"/></g></svg></span><span>Намаз</span></button><button type="button" data-page="settings"><span class="tabIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5v2M12 18.5v2M3.5 12h2m13 0h2M6 6l1.5 1.5m9 9L18 18m0-12-1.5 1.5m-9 9L6 18"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.8"/></svg></span><span>Настройки</span></button></nav></div><div class="appModal" id="appUpdateModal" aria-hidden="true"><div class="appModalBackdrop"></div><section class="appModalPanel updateModalPanel" role="dialog" aria-modal="true" aria-labelledby="appUpdateTitle" aria-describedby="appUpdateDescription"><div class="appModalMark" aria-hidden="true"><span>↑</span></div><h3 id="appUpdateTitle">Доступно новое обновление</h3><div class="updateVersionLine"><span id="appUpdateFrom">1.0.0</span><span aria-hidden="true">→</span><strong id="appUpdateTo">1.0.1</strong></div><p id="appUpdateDescription">В новой версии:</p><ul class="updateReleaseList" id="appUpdateChanges"></ul><div class="appModalActions"><button class="btn" id="appUpdateLater" type="button">Позже</button><button class="btn primary" id="appUpdateNow" type="button">Обновить</button></div></section></div><div class="appModal" id="editZikrModal" aria-hidden="true"><div class="appModalBackdrop" id="editZikrBackdrop"></div><section class="appModalPanel zikrEditPanel" role="dialog" aria-modal="true" aria-labelledby="editZikrTitle"><div class="appModalMark" aria-hidden="true">✎</div><h3 id="editZikrTitle">Редактировать зикр</h3><label for="editZikrName">Название зикра</label><input id="editZikrName" type="text" maxlength="100" autocomplete="off" placeholder="Название зикра"><label for="editZikrTarget">Цель повторений</label><input id="editZikrTarget" type="number" min="1" step="1" inputmode="numeric"><div class="appModalActions"><button class="btn" id="cancelEditZikr" type="button">Отмена</button><button class="btn primary" id="saveEditZikr" type="button">Сохранить</button></div></section></div><div class="toast" id="toast"></div><div class="appModal azkarInstallModal" id="azkarInstallModal" aria-hidden="true"><div class="appModalBackdrop" id="azkarInstallBackdrop"></div><section class="appModalPanel" role="dialog" aria-modal="true" aria-labelledby="azkarInstallTitle"><div class="appModalMark" aria-hidden="true">↓</div><h3 id="azkarInstallTitle">Установить AZKAR</h3><p id="azkarInstallDescription">Добавь приложение на главный экран для быстрого доступа к азкарам.</p><div class="azkarInstallActions"><button class="btn primary" id="azkarInstallAction" type="button">Установить</button><button class="btn" id="azkarInstallGuide" type="button">Инструкция</button></div><p class="azkarInstallHint" id="azkarInstallHint">Установка выполняется с подтверждением на устройстве.</p></section></div><div class="appModal shareInviteModal" id="shareInviteModal" aria-hidden="true"><div class="appModalBackdrop" id="shareInviteBackdrop"></div><section class="appModalPanel" role="dialog" aria-modal="true" aria-labelledby="shareInviteTitle"><div class="appModalMark" aria-hidden="true">↗</div><h3 id="shareInviteTitle">Поделиться</h3><div class="shareInviteCount"><strong id="referralInviteTotal">—</strong><span>Всего приглашено</span></div><label class="shareLinkLabel" for="referralLinkInput">Твоя персональная ссылка</label><input class="shareLinkInput" id="referralLinkInput" type="text" readonly value="Создаём ссылку…" aria-label="Персональная ссылка для приглашения"><div class="shareInviteActions"><button class="btn primary" id="shareInviteAction" type="button" disabled>Поделиться</button><button class="btn" id="copyReferralLink" type="button" disabled>Копировать ссылку</button></div></section></div>
 <script>
-/* Temporary startup diagnostics: capture runtime errors and prevent an endless splash screen. */
+// Do not display exception messages, URLs or rejection payloads on a shared screen.
 (function(){
   function report(message){
     try{
@@ -2515,11 +2516,11 @@ body.adminFullscreenOpen .bottom{display:none!important}
   window.addEventListener('error',function(event){
     // Optional network resources can fail while the offline UI stays usable.
     if(event.target!==window)return;
-    report('ошибка запуска — '+(event.message||'неизвестная ошибка')+'; файл: '+(event.filename||'неизвестен')+'; строка: '+(event.lineno||'?')+'; столбец: '+(event.colno||'?'));
+    const location=Number.isSafeInteger(event.lineno)?' · строка '+event.lineno:'';
+    report('ошибка приложения'+location+'. Попробуй перезапустить приложение.');
   },true);
-  window.addEventListener('unhandledrejection',function(event){
-    var reason=event.reason;
-    report('ошибка асинхронного запуска — '+(reason&&reason.name||'неизвестная ошибка'));
+  window.addEventListener('unhandledrejection',function(){
+    report('не удалось завершить действие. Попробуй ещё раз.');
   });
   setTimeout(function(){
     var loader=document.getElementById('startupLoader');
@@ -2534,7 +2535,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.127';
+const APP_VERSION='1.2.128';
 const $=id=>document.getElementById(id);
 document.querySelector('script[src]').addEventListener('load',()=>window.dispatchEvent(new Event('mzp-supabase-ready')),{once:true});
 const installBanner=document.querySelector('.azkarInstallBanner');
@@ -2546,19 +2547,6 @@ $('morningTab').addEventListener('click',()=>setAdhkarTab('morning'));
 $('eveningTab').addEventListener('click',()=>setAdhkarTab('evening'));
 document.querySelector('.prayerConfigButton').addEventListener('click',()=>navigate('settings'));
 const appVersionLabel=$('appVersionLabel');if(appVersionLabel)appVersionLabel.textContent=APP_VERSION;
-window.addEventListener('error',event=>{
-  try{
-    let panel=document.getElementById('runtimeError');
-    if(!panel){
-      panel=document.createElement('div');panel.id='runtimeError';
-      panel.style.cssText='position:fixed;z-index:99999;left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom));padding:12px 14px;border:1px solid #b84444;border-radius:12px;background:#fff0f0;color:#711;font:14px/1.45 system-ui;white-space:normal;overflow-wrap:anywhere;box-shadow:0 4px 20px #0002';
-      document.body.appendChild(panel);
-    }
-    panel.textContent='Ошибка приложения: '+(event.message||'неизвестная ошибка')+(event.lineno?' · строка '+event.lineno:'')+'. Сообщи этот текст разработчику.';
-  }catch(_){}
-});
-
-
 // iOS Safari: suppress double-tap zoom on page areas while preserving
 // scrolling, pinch zoom, and native clicks on interactive controls.
 (function(){
@@ -2950,7 +2938,8 @@ async function loadCommunityStats(){
    communityLastShownDay=date;
    cachedForToday=true;
    // Кэш нужен для мгновенного отображения, но не должен замораживать дневные цифры до полуночи.
-   const fresh=Number.isFinite(Number(snapshot.fetchedAt))&&Date.now()-Number(snapshot.fetchedAt)<15*1000;
+   const age=Date.now()-Number(snapshot.fetchedAt);
+   const fresh=age>=0&&age<15000;
    if(fresh)return;
   }
  }catch(error){console.warn('Community statistics cache unreadable:',error)}
@@ -2964,6 +2953,7 @@ async function loadCommunityStats(){
   const response=await fetch(COMMUNITY_STATS_URL+'get_community_stats',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},body:'{}',cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
+  if(date!==communityDateKey())return;
   if(!applyCommunityDaily(data))throw new Error('Invalid community statistics');
   try{profileStore.setItem(COMMUNITY_DAILY_CACHE_KEY,JSON.stringify({date,data,fetchedAt:Date.now()}))}catch(error){console.warn('Community statistics cache unavailable:',error)}
  }catch(error){console.warn('Daily community statistics unavailable:',error)}
@@ -2972,11 +2962,6 @@ async function loadCommunityStats(){
 const COMMUNITY_TIME_ZONE='Europe/Moscow';
 const communityCalendar=new Intl.DateTimeFormat('en-CA',{timeZone:COMMUNITY_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'});
 function communityDateKey(){return communityCalendar.format(new Date())}
-let lastCommunityDate=communityDateKey();
-setInterval(()=>{const key=communityDateKey();if(key!==lastCommunityDate){lastCommunityDate=key;loadCommunityStats()}},60000);
-// Обновляем дневную статистику и при открытом приложении, а не только после смены даты.
-setInterval(()=>{if(!document.hidden&&navigator.onLine)loadCommunityStats()},15*1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDailyPeriod();const key=communityDateKey();if(key!==lastCommunityDate)lastCommunityDate=key;loadCommunityStats();if(profileStore.getItem(COMMUNITY_SNAPSHOT_DIRTY_KEY)==='1')scheduleCommunitySnapshotSync()}});
 
 
 function saveSettingsBackup(){
@@ -3056,7 +3041,7 @@ function queuePersonalCloudSync(){
  profileStore.setItem('mzp_cloud_dirty','1');
  if(!personalCloudReady||!cloudUser||!navigator.onLine)return;
  clearTimeout(personalCloudTimer);
- personalCloudTimer=setTimeout(()=>syncPersonalCloud(),850);
+ personalCloudTimer=setTimeout(()=>syncPersonalCloud('queued'),850);
 }
 async function savePersonalCloudSnapshot(uid,expectedRevision){
  requireSyncOwner(uid);
@@ -3077,7 +3062,6 @@ async function savePersonalCloudSnapshot(uid,expectedRevision){
   profileStore.setItem('mzp_cloud_dirty','0');
   setPersonalCloudStatus('Синхронизировано с облаком');
  }else{
-  profileStore.setItem('mzp_cloud_dirty','1');
   queuePersonalCloudSync();
  }
  return true;
@@ -3094,13 +3078,13 @@ async function resolvePersonalCloudConflict(choice){
  [localButton,cloudButton].forEach(button=>{if(button)button.disabled=true});
  if(status)status.textContent='Проверяем актуальность обеих версий…';
  try{
+  const localPayload=buildPersonalCloudPayload();
   createLocalDataBackup();
   const {data:sessionData,error:sessionError}=await cloudClient.auth.getSession();
   if(sessionError)throw sessionError;
   if(!sessionData.session)throw new Error('Сессия не найдена. Повтори вход в облако.');
   if(!profileMatches(sessionData.session.user))return;
   const uid=sessionData.session.user.id;
-  const localPayload=choice==='local'?buildPersonalCloudPayload():null;
   if(choice==='local'&&!validLocalPersonalData(localPayload?.db))throw new Error('Локальная конфликтующая копия не найдена или повреждена.');
   const {data:cloudData,error:readError}=await cloudClient.rpc('get_my_data_sync');
   if(readError)throw readError;
@@ -3117,6 +3101,7 @@ async function resolvePersonalCloudConflict(choice){
   }else{
    if(!cloudData?.payload)throw new Error('В облаке нет сохранённой версии для восстановления.');
    const revision=cloudRevisionOf(cloudData);
+   if(!sameCloudSnapshot(buildPersonalCloudPayload(),localPayload))throw new Error('Локальные данные изменились. Обе версии сохранены, повтори выбор.');
    applyPersonalCloudSnapshot(cloudData.payload,false);
    recordPersonalBase(uid,revision);
   }
@@ -3970,28 +3955,53 @@ $('accountSetPasswordButton')?.addEventListener('click',async()=>{
  finally{button.disabled=false;button.textContent='Установить пароль'}
 });
 
-async function syncPersonalCloud(){
+let personalSyncExtras=null;
+function refreshPersonalSyncExtras(uid){
+ if(personalSyncExtras||leavingAccount||storedUser()?.id!==uid)return;
+ personalSyncExtras=Promise.allSettled([
+  Promise.resolve().then(()=>{if(!leavingAccount&&storedUser()?.id===uid)return refreshAdminPanelAccess()}),
+  Promise.resolve().then(()=>{if(!leavingAccount&&storedUser()?.id===uid)return processIncomingReferral()})
+ ]).finally(()=>{personalSyncExtras=null});
+}
+async function syncPersonalCloud(mode='refresh'){
  if(personalCloudBusy||!cloudClient||!navigator.onLine)return;
  if(personalCloudConflict||profileStore.getItem('mzp_cloud_conflict_v1')==='1'){
   personalCloudConflict=true;
   setPersonalCloudStatus('Конфликт синхронизации: локальные данные сохранены на устройстве');
   return;
  }
+ if(mode==='queued'&&profileStore.getItem('mzp_cloud_dirty')!=='1')return;
  personalCloudBusy=true;
  try{
   setPersonalCloudStatus('Синхронизация…');
   const {data:sessionData,error:sessionError}=await cloudClient.auth.getSession();
   if(sessionError)throw sessionError;
   let session=sessionData.session;
-  if(!profileMatches(session?.user))return;
-  if(!session){const {data,error}=await cloudClient.auth.signInAnonymously();if(error)throw error;session=data.session}
+  if(!session){
+   if(!profileMatches(null))return;
+   const {data,error}=await cloudClient.auth.signInAnonymously();
+   if(error)throw error;
+   session=data.session;
+  }
+  const uid=session.user.id;
+  if(!uid||storedUser()?.id!==uid||!profileMatches(session.user))throw new Error('Сессия изменилась.');
   cloudUser=session.user;
+  if(mode==='queued'&&personalCloudReady){
+   const known=readPersonalBase();
+   // Only an acknowledged revision for this page and account can skip the read.
+   // save_my_data_sync checks the revision atomically and archives conflicts.
+   if(known?.uid===uid&&known.revision>0&&known.revision===personalCloudRevision){
+    await savePersonalCloudSnapshot(uid,known.revision);
+    return;
+   }
+  }
   refreshAccountSecurityPanel();
-  await refreshAdminPanelAccess();
-  await processIncomingReferral();
-  const {data:cloudData,error:readError}=await cloudClient.rpc('get_my_data_sync');
+  const cloudRead=Promise.resolve(cloudClient.rpc('get_my_data_sync'));
+  // Account extras must not delay reading or saving personal progress.
+  refreshPersonalSyncExtras(session.user.id);
+  const {data:cloudData,error:readError}=await cloudRead;
   if(readError)throw readError;
-  const uid=session.user.id,remoteRevision=cloudRevisionOf(cloudData),base=readPersonalBase();
+  const remoteRevision=cloudRevisionOf(cloudData),base=readPersonalBase();
   requireSyncOwner(uid);
   if(base?.uid===uid&&cloudData&&remoteRevision<base.revision)throw new Error('Получена устаревшая ревизия.');
   const dirty=profileStore.getItem('mzp_cloud_dirty')==='1';
@@ -4002,7 +4012,8 @@ async function syncPersonalCloud(){
    if(cloudData?.payload&&sameCloudSnapshot(snapshot,cloudData.payload)){
     recordPersonalBase(uid,remoteRevision);profileStore.setItem('mzp_cloud_dirty','0');
     setPersonalCloudStatus('Синхронизировано с облаком');
-   }else if(base?.revision===remoteRevision||(base===null&&cloudData==null)){
+   }else if(base?.revision===remoteRevision&&(!personalCloudRevision||personalCloudRevision===remoteRevision)||
+            (base===null&&cloudData==null&&personalCloudRevision===0)){
     await savePersonalCloudSnapshot(uid,remoteRevision);
    }else markPersonalCloudConflict(JSON.stringify(snapshot),remoteRevision);
   }else{
@@ -4427,13 +4438,77 @@ function prayerCardIcon(key){return '<svg viewBox="0 0 24 24" fill="none" stroke
  }
 })();
 
+// Device-local calendar for AlAdhan and push. Progress uses Moscow time.
+const prayerKeys=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
+function localPrayerDate(now=new Date()){
+ return [now.getDate(),now.getMonth()+1,now.getFullYear()].map(n=>String(n).padStart(2,'0')).join('-');
+}
+function validPrayerTimes(times){
+ return prayerKeys.every(key=>typeof times?.[key]==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(times[key]));
+}
+function parsePrayerTimes(timings){
+ const clean={};
+ for(const key of prayerKeys){
+  const time=timings?.[key];
+  if(typeof time!=='string')throw Error('Missing timing');
+  clean[key]=time.split(/\s/,1)[0];
+ }
+ if(!validPrayerTimes(clean))throw Error('Invalid timing');
+ return clean;
+}
+
+let pendingPrayerRequest, nextPrayerRetry=0;
+function refreshPrayerForCurrentDate(){
+ if(document.hidden||!navigator.onLine||pendingPrayerRequest||Date.now()<nextPrayerRetry)return;
+ if(!Number.isFinite(db.coords?.lat)||!Number.isFinite(db.coords?.lon))return;
+ if(db.prayerDate===localPrayerDate()&&validPrayerTimes(db.prayerTimes))return;
+ nextPrayerRetry=Date.now()+300000;
+ return loadPrayer(db.coords.lat,db.coords.lon);
+}
+function loadPrayer(lat,lon){
+ const date=localPrayerDate(),method=db.method||14;
+ const params=new URLSearchParams({latitude:lat,longitude:lon,method,school:0,latitudeAdjustmentMethod:db.latitudeAdjustmentMethod||1});
+ const url='https://api.aladhan.com/v1/timings/'+date+'?'+params;
+ // Startup, push restoration and a manual refresh can need the same data.
+ if(pendingPrayerRequest?.url===url)return pendingPrayerRequest.result;
+ pendingPrayerRequest?.controller.abort();
+ const request={url,controller:new AbortController()};
+ pendingPrayerRequest=request;
+ request.result=fetchPrayer(request,{lat,lon,date,method});
+ return request.result;
+}
+async function fetchPrayer(request,{lat,lon,date,method}){
+ const timeout=setTimeout(()=>request.controller.abort(),15000);
+ try{
+  setPrayerStatus('Загружаем расчётное расписание…');
+  const response=await fetch(request.url,{signal:request.controller.signal});
+  if(!response.ok)throw Error('network');
+  const result=await response.json();
+  if(request!==pendingPrayerRequest)return;
+  if(date!==localPrayerDate()){nextPrayerRetry=0;return}
+  if(result.code!==200||request.controller.signal.aborted)throw Error('api');
+  const clean=parsePrayerTimes(result.data.timings);
+  nextPrayerRetry=0;
+  Object.assign(db,{prayerTimes:clean,prayerDate:date,maghrib:clean.Maghrib,coords:{lat,lon}});
+  persist();
+  setPrayerStatus(`Расчёт AlAdhan, метод ${method}. Магриб: ${clean.Maghrib}. Сверь расписание с местной мечетью.`);
+  toast('Расписание обновлено');
+ }catch(error){
+  if(request!==pendingPrayerRequest)return;
+  setPrayerStatus('Не удалось загрузить расписание. Проверь доступ к геолокации и подключение к интернету.');
+  toast('Ошибка загрузки расписания');
+ }finally{
+  clearTimeout(timeout);
+  if(pendingPrayerRequest===request)pendingPrayerRequest=null;
+ }
+}
 function noPrayerSchedule(){return '<div class="small">Включи геолокацию в настройках, чтобы получить расписание.</div>'}
 function prayerCard({key,label,time,next}){
  return '<div class="prayer '+(next?'next':'')+'"><span class="prayerCardIcon" aria-hidden="true">'+prayerCardIcon(key)+'</span><div class="prayerCardCopy"><span class="prayerCardLabel">'+label+'</span><b class="prayerCardTime">'+esc(time)+'</b></div></div>';
 }
 function renderPrayer(){
  let p=db.prayerTimes;
- if(!p){
+ if(!validPrayerTimes(p)){
   delete $('prayerCountdown').dataset.target;
   const grid=$('prayerGrid');
   if(paintedCards.get(grid.firstElementChild)?.draw===noPrayerSchedule)return;
@@ -4492,9 +4567,51 @@ refreshAzkarInstallUI();
 $('azkarInstallBackdrop')?.addEventListener('click',closeAzkarInstallModal);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('azkarInstallModal')?.classList.contains('visible'))closeAzkarInstallModal()});
 
-const pageScrollPositions={};const visitedPages=new Set(['adhkar']);
-function navigate(page){if(!page)return;if(cloudClient&&navigator.onLine&&(page==='adhkar'||page==='home'))loadPublicAdCampaigns();const navTabs=Array.from(document.querySelectorAll('.bottomTabs [data-page]'));const oldIndex=navTabs.findIndex(b=>b.dataset.page===currentPage),newIndex=navTabs.findIndex(b=>b.dataset.page===page);document.documentElement.dataset.navDirection=(newIndex>=0&&oldIndex>=0&&newIndex<oldIndex)?'back':'forward';if(window.__mzpRuntimeSettings?.sections&&['adhkar','home','namaz'].includes(page)&&window.__mzpRuntimeSettings.sections[page]===false){toast('Этот раздел временно отключён');return;}if(page===currentPage){requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'auto'}));return;}if(page!=='adhkar'){const statsButton=$('statsExpandButton'),statsPanel=$('statsExpandPanel');if(statsButton&&statsPanel){statsButton.setAttribute('aria-expanded','false');statsButton.setAttribute('aria-label','Раскрыть статистику за всё время');statsPanel.classList.remove('open');statsPanel.setAttribute('aria-hidden','true')}}const previous=currentPage;pageScrollPositions[previous]=window.scrollY||document.documentElement.scrollTop||0;currentPage=page;document.documentElement.dataset.currentPage=page;document.querySelectorAll('.bottomTabs button').forEach(b=>{if(b.classList.toggle('active',b.dataset.page===page))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));const targetY=visitedPages.has(page)?(pageScrollPositions[page]||0):0;visitedPages.add(page);requestAnimationFrame(()=>{window.scrollTo({top:targetY,left:0,behavior:'auto'});requestAnimationFrame(()=>window.scrollTo(0,targetY))});if(page==='adhkar')loadCommunityStats()}
-document.querySelectorAll('.bottomTabs button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+const pageScrollPositions=new Map();
+const navTabs=Array.from(document.querySelectorAll('.bottomTabs [data-page]'));
+const navEntries=new Map(navTabs.map((tab,index)=>[tab.dataset.page,{tab,index,panel:$('page-'+tab.dataset.page)}]));
+let navScrollFrame=0;
+
+function schedulePageScroll(page,y){
+ if(navScrollFrame)cancelAnimationFrame(navScrollFrame);
+ navScrollFrame=requestAnimationFrame(()=>{
+  navScrollFrame=0;
+  if(currentPage===page)window.scrollTo({top:y,left:0,behavior:'auto'});
+ });
+}
+function navigate(page){
+ const next=navEntries.get(page);
+ if(!next?.panel)return;
+ if(window.__mzpRuntimeSettings?.sections?.[page]===false&&page!=='settings'){
+  toast('Этот раздел временно отключён');return;
+ }
+ if(page===currentPage){schedulePageScroll(page,0);return;}
+ const previous=navEntries.get(currentPage);
+ document.documentElement.dataset.navDirection=previous&&next.index<previous.index?'back':'forward';
+ if(page!=='adhkar'){
+  const statsButton=$('statsExpandButton'),statsPanel=$('statsExpandPanel');
+  if(statsButton&&statsPanel){
+   statsButton.setAttribute('aria-expanded','false');
+   statsButton.setAttribute('aria-label','Раскрыть статистику за всё время');
+   statsPanel.classList.remove('open');
+   statsPanel.setAttribute('aria-hidden','true');
+  }
+ }
+ if(!navScrollFrame)pageScrollPositions.set(currentPage,window.scrollY||document.documentElement.scrollTop||0);
+ currentPage=page;
+ document.documentElement.dataset.currentPage=page;
+ previous?.tab.classList.remove('active');
+ previous?.tab.removeAttribute('aria-current');
+ previous?.panel?.classList.remove('active');
+ next.tab.classList.add('active');
+ next.tab.setAttribute('aria-current','page');
+ next.panel.classList.add('active');
+ schedulePageScroll(page,pageScrollPositions.get(page)||0);
+ if(cloudClient&&navigator.onLine&&(page==='adhkar'||page==='home'))loadPublicAdCampaigns();
+ syncPrayerClock();
+ if(page==='adhkar'&&!document.hidden)loadCommunityStats();
+}
+navTabs.forEach(tab=>tab.addEventListener('click',()=>navigate(tab.dataset.page)));
 
 // Горизонтальные свайпы для основных экранов и административной панели.
 (function initSwipeNavigation(){
@@ -4516,7 +4633,7 @@ document.querySelectorAll('.bottomTabs button').forEach(b=>b.addEventListener('c
   return false;
  }
  function pageSwipe(direction){
-  const tabs=Array.from(document.querySelectorAll('.bottomTabs [data-page]')).filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
+  const tabs=navTabs.filter(b=>!b.hidden&&getComputedStyle(b).display!=='none');
   const index=tabs.findIndex(b=>b.dataset.page===currentPage),next=tabs[index+(direction<0?1:-1)];
   if(next){navigate(next.dataset.page);return true}
   return false;
@@ -4608,33 +4725,6 @@ document.querySelectorAll('input[name="mzpPrayerMethodChoice"],input[name="mzpLa
  });
 });
 function setPrayerStatus(message){document.querySelectorAll('[data-prayer-status]').forEach(node=>{node.textContent=message})}
-let pendingPrayerRequest, nextPrayerRetry=0;
-function refreshPrayerForCurrentDate(){
- if(document.hidden||!navigator.onLine||pendingPrayerRequest||Date.now()<nextPrayerRetry)return;
- if(!Number.isFinite(db.coords?.lat)||!Number.isFinite(db.coords?.lon))return;
- const now=new Date();
- const date=[now.getDate(),now.getMonth()+1,now.getFullYear()].map(v=>String(v).padStart(2,'0')).join('-');
- if(db.prayerDate===date)return;
- nextPrayerRetry=Date.now()+300000;
- return loadPrayer(db.coords.lat,db.coords.lon);
-}
-window.addEventListener('pageshow',refreshPrayerForCurrentDate);
-window.addEventListener('online',refreshPrayerForCurrentDate);
-async function loadPrayer(lat,lon){
- pendingPrayerRequest?.abort();
- const request=new AbortController();
- pendingPrayerRequest=request;
- const timeout=setTimeout(()=>request.abort(),15000);
- let method=db.method||14,school=0,latitudeAdjustmentMethod=db.latitudeAdjustmentMethod||1;let d=new Date(),date=`${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;setPrayerStatus('Загружаем расчётное расписание…');try{let url=`https://api.aladhan.com/v1/timings/${date}?latitude=${lat}&longitude=${lon}&method=${method}&school=${school}&latitudeAdjustmentMethod=${latitudeAdjustmentMethod}`;let r=await fetch(url,{signal:request.signal});if(!r.ok)throw Error('network');
- let j=await r.json();
- if(request!==pendingPrayerRequest)return;
- if(j.code!==200)throw Error('api');let t=j.data.timings;let clean={};for(let k of ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha']){
-  if(typeof t[k]!=='string'||!/^([01]\d|2[0-3]):[0-5]\d(?:\s|$)/.test(t[k]))throw Error('invalid timing');
-  clean[k]=t[k].slice(0,5);
- }
- nextPrayerRetry=0;db.prayerTimes=clean;db.prayerDate=date;db.maghrib=clean.Maghrib;db.coords={lat,lon};persist();setPrayerStatus(`Расчёт AlAdhan, метод ${method}. Магриб: ${clean.Maghrib}. Сверь расписание с местной мечетью.`);toast('Расписание обновлено')}catch(e){if(request!==pendingPrayerRequest)return;setPrayerStatus('Не удалось загрузить расписание. Проверь доступ к геолокации и подключение к интернету.');toast('Ошибка загрузки расписания')}
- finally{clearTimeout(timeout);if(pendingPrayerRequest===request)pendingPrayerRequest=null}
-}
 $('locatePrayer').onclick=()=>{if(!navigator.geolocation){toast('Геолокация недоступна');return}setPrayerStatus('Запрашиваем разрешение на геолокацию…');navigator.geolocation.getCurrentPosition(pos=>loadPrayer(pos.coords.latitude,pos.coords.longitude),()=>{setPrayerStatus('Доступ к геолокации не получен. Разреши геолокацию и повтори попытку.');toast('Не удалось определить местоположение')},{enableHighAccuracy:false,timeout:12000,maximumAge:3600000})};
 $('refreshPrayer').onclick=()=>{if(db.coords)loadPrayer(db.coords.lat,db.coords.lon);else navigate('settings')};
 function syncThemeChoices(){document.querySelectorAll('input[name="mzpThemeChoice"]').forEach(input=>{input.checked=input.value===(db.theme||'system')})}document.querySelectorAll('input[name="mzpThemeChoice"]').forEach(input=>input.addEventListener('change',()=>{if(!input.checked)return;db.theme=input.value;applyTheme();syncThemeToggle();persist(false)}));function applyTheme(){let t=db.theme||'system',dark=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';let meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',dark?'#101916':'#f3f6f4')}applyTheme();
@@ -4856,10 +4946,10 @@ async function enableAutomaticPush(){
   const latitude=Number(db.coords?.lat),longitude=Number(db.coords?.lon);
   if(!Number.isFinite(latitude)||!Number.isFinite(longitude))throw new Error('Не удалось сохранить координаты. Разреши доступ к геолокации и повтори попытку.');
   stage='проверка расписания внутри приложения';
-  const now=new Date(),todayKey=String(now.getDate()).padStart(2,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+now.getFullYear();
-  if(db.prayerDate!==todayKey){status.textContent='Обновляем расписание намазов для сохранённого местоположения…';await loadPrayer(latitude,longitude);}
+  const now=new Date(),todayKey=localPrayerDate(now);
+  if(db.prayerDate!==todayKey||!validPrayerTimes(db.prayerTimes)){status.textContent='Обновляем расписание намазов для сохранённого местоположения…';await loadPrayer(latitude,longitude);}
   const prayerTimes=db.prayerTimes;
-  if(!prayerTimes||!/^\d{2}:\d{2}$/.test(String(prayerTimes.Fajr||''))||!/^\d{2}:\d{2}$/.test(String(prayerTimes.Asr||''))||db.prayerDate!==todayKey){
+  if(!validPrayerTimes(prayerTimes)||db.prayerDate!==todayKey){
    throw new Error('Не удалось получить актуальное расписание. Проверь интернет и доступ к геолокации во вкладке «Намаз».');
   }
   const prayerDate=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
@@ -4929,11 +5019,10 @@ async function restoreAutomaticPushState(){
   }
   if(!db.coords||!Number.isFinite(Number(db.coords.lat))||!Number.isFinite(Number(db.coords.lon))){status.textContent='Push-подписка устройства найдена. Для восстановления расписания открой вкладку «Намаз» и укажи местоположение.';return;}
   const latitude=Number(db.coords.lat),longitude=Number(db.coords.lon);
-  const now=new Date(),todayKey=String(now.getDate()).padStart(2,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+now.getFullYear();
+  const now=new Date(),todayKey=localPrayerDate(now);
   let prayerTimes=db.prayerTimes;
-  const validTimes=times=>times&&/^\d{2}:\d{2}$/.test(String(times.Fajr||''))&&/^\d{2}:\d{2}$/.test(String(times.Asr||''));
-  if(db.prayerDate!==todayKey||!validTimes(prayerTimes)){status.textContent='Подписка найдена. Обновляем расписание без повторного запроса разрешения…';await loadPrayer(latitude,longitude);prayerTimes=db.prayerTimes;}
-  if(!validTimes(prayerTimes)||db.prayerDate!==todayKey){status.textContent='Подписка устройства сохранена, но актуальное расписание не удалось обновить. Проверь интернет и повтори попытку.';return;}
+  if(db.prayerDate!==todayKey||!validPrayerTimes(prayerTimes)){status.textContent='Подписка найдена. Обновляем расписание без повторного запроса разрешения…';await loadPrayer(latitude,longitude);prayerTimes=db.prayerTimes;}
+  if(!validPrayerTimes(prayerTimes)||db.prayerDate!==todayKey){status.textContent='Подписка устройства сохранена, но актуальное расписание не удалось обновить. Проверь интернет и повтори попытку.';return;}
   const prayerDate=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
   const response=await withPushTimeout(fetch(PUSH_PROJECT_URL+'/functions/v1/push',{method:'POST',headers:await pushHeaders(),body:JSON.stringify({action:'register',...pushIdentity(),subscription:subscription.toJSON(),latitude,longitude,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',method:Number(db.method||14),school:0,latitudeAdjustmentMethod:Number(db.latitudeAdjustmentMethod||1),prayerDate,fajrTime:prayerTimes.Fajr,asrTime:prayerTimes.Asr})}),'Сервер не ответил при восстановлении Push-подписки за 20 секунд.',20000);
   const raw=await response.text();let result={};try{result=raw?JSON.parse(raw):{}}catch(_){result={error:raw}}
@@ -4944,6 +5033,102 @@ async function restoreAutomaticPushState(){
 }
 function sendReminder(title,body){if('Notification'in window&&Notification.permission==='granted'&&navigator.serviceWorker?.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,{body,icon:'./icon.svg',badge:'./icon.svg'})).catch(()=>{})}}
 $('resetCurrent').onclick=()=>{if(confirm('Обнулить все счётчики за текущий период? История прошлых периодов останется.')){const day=periodKey();db.items.forEach(x=>{x.counts=x.counts||{};x.counts[day]=0});db.history[day]=0;persist();toast('Текущий период обнулён')}};
+
+const refreshRamadanCountdown=(()=>{
+ const root=document.getElementById('ramadanCountdown');
+ const label=document.getElementById('ramadanCountdownLabel');
+ const value=document.getElementById('ramadanCountdownValue');
+ if(!root||!label||!value)return ()=>{};
+ let hijriFormatter=null;
+ try{hijriFormatter=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric'});}catch(_){}
+ function hijriParts(date){
+  if(!hijriFormatter)return null;
+  try{
+   const parts=hijriFormatter.formatToParts(date);
+   return {day:Number(parts.find(part=>part.type==='day')?.value),month:Number(parts.find(part=>part.type==='month')?.value)};
+  }catch(_){return null;}
+ }
+ function nextRamadanStart(today){
+  const base=new Date(today.getFullYear(),today.getMonth(),today.getDate(),12);
+  if(hijriFormatter){
+   for(let offset=0;offset<=370;offset++){
+    const candidate=new Date(base.getFullYear(),base.getMonth(),base.getDate()+offset,12);
+    const parts=hijriParts(candidate);
+    if(parts&&parts.month===9&&parts.day===1)return new Date(candidate.getFullYear(),candidate.getMonth(),candidate.getDate());
+   }
+  }
+  let fallback=new Date(2027,1,8);
+  while(fallback<=today)fallback.setDate(fallback.getDate()+354);
+  return fallback;
+ }
+ let dayStart,target,lastMinute;
+ function render(){
+  if(document.hidden)return;
+  const now=new Date();
+  const minute=Math.floor(now.getTime()/60000);
+  if(minute===lastMinute)return;
+  lastMinute=minute;
+  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  if(today!==dayStart){
+   dayStart=today;
+   target=hijriParts(now)?.month===9?null:nextRamadanStart(now);
+  }
+  if(!target){
+   label.textContent='БЛАГОСЛОВЕННЫЙ МЕСЯЦ';
+   value.textContent='Рамадан Мубарак';
+   root.setAttribute('aria-label','Рамадан наступил. Рамадан Мубарак.');
+   return;
+  }
+  const remaining=Math.max(0,target.getTime()-now.getTime());
+  const days=Math.floor(remaining/86400000);
+  const hours=Math.floor((remaining%86400000)/3600000);
+  const minutes=Math.floor((remaining%3600000)/60000);
+  label.textContent='ДО РАМАДАНА';
+  value.textContent=days+' дн · '+hours+' ч · '+minutes+' мин';
+  root.setAttribute('aria-label','До ожидаемого начала Рамадана осталось '+days+' дней, '+hours+' часов и '+minutes+' минут. Дата ориентировочная и зависит от наблюдения луны.');
+  root.title='Ожидаемое начало Рамадана: '+target.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})+'. Окончательная дата зависит от наблюдения луны.';
+ }
+ return render;
+})();
+// One foreground clock for the daily boundary, schedule and visible statistics.
+// Restart from wall time after suspension, without replaying missed ticks.
+let displayedPeriod, dailyClock, prayerClock;
+function refreshDailyPeriod(){
+ const key=periodKey();
+ if(key!==displayedPeriod){
+  displayedPeriod=key;
+  render();
+ }
+ refreshPrayerForCurrentDate();
+}
+function refreshVisibleData(){
+ if(document.hidden)return;
+ refreshDailyPeriod();
+ if(currentPage==='adhkar')loadCommunityStats();
+ refreshRamadanCountdown();
+}
+function syncPrayerClock(){
+ clearInterval(prayerClock);
+ if(!document.hidden&&currentPage==='namaz'){
+  renderPrayer();
+  prayerClock=setInterval(updatePrayerCountdown,1000);
+ }
+}
+function syncForeground(){
+ clearInterval(dailyClock);
+ syncPrayerClock();
+ if(document.hidden)return;
+ dailyClock=setInterval(refreshVisibleData,15000);
+ refreshVisibleData();
+ if(profileStore.getItem(COMMUNITY_SNAPSHOT_DIRTY_KEY)==='1')scheduleCommunitySnapshotSync();
+}
+function startForeground(){
+ displayedPeriod=periodKey();
+ document.addEventListener('visibilitychange',syncForeground);
+ window.addEventListener('pageshow',event=>{if(event.persisted)syncForeground()});
+ window.addEventListener('online',refreshVisibleData);
+ syncForeground();
+}
 
 // Keep the workerRelease → manualAppUpdate segment self-contained for historical shells.
 let pendingAppUpdateRegistration = null;
@@ -5304,33 +5489,30 @@ $('manualAppUpdate').onclick=async()=>{
 render();
 saveSettingsBackup();
 initPersonalCloudSync();
-// Восстанавливаем сохранённое расписание и обновляем его, если наступил новый день.
-if(db.coords&&Number.isFinite(db.coords.lat)&&Number.isFinite(db.coords.lon)){
- const now=new Date();
- const todayPrayerDate=`${String(now.getDate()).padStart(2,'0')}-${String(now.getMonth()+1).padStart(2,'0')}-${now.getFullYear()}`;
- if(db.prayerDate!==todayPrayerDate)loadPrayer(db.coords.lat,db.coords.lon);
-}
 // Проверяем существующую Push-подписку без повторного запроса разрешений и геолокации.
 restoreAutomaticPushState();
-// Показываем стартовый экран не менее 2 секунд, чтобы интерфейс успел отрисоваться.
-const startupLoader=document.getElementById('startupLoader');
+// The local view has rendered; release the overlay at the next paint without
+// waiting for a minimum duration, the network, or a suspended tab's frame.
+const startupLoader=$('startupLoader');
 if(startupLoader){
-  const startupDelay=Math.max(0,2000-(Date.now()-(window.__mzpStartupAt||Date.now())));
-  setTimeout(()=>{
-    startupLoader.classList.add('is-hidden');
-    setTimeout(()=>startupLoader.remove(),450);
-  },startupDelay);
+ let fallback;
+ function revealStartup(){
+  if(startupLoader.classList.contains('is-hidden'))return;
+  clearTimeout(fallback);
+  startupLoader.classList.add('is-hidden');
+  // Preload in parallel. Attach the stylesheet only once the local UI is usable.
+  const font=$('interFont');
+  if(font)font.rel='stylesheet';
+  setTimeout(()=>startupLoader.remove(),450);
+ }
+ fallback=setTimeout(revealStartup,120);
+ requestAnimationFrame(revealStartup);
 }
-loadCommunityStats();
-window.addEventListener('online',loadCommunityStats);
-window.addEventListener('pageshow',()=>loadCommunityStats());
 const requestedAzkar=new URLSearchParams(location.search).get('azkar');
 if(requestedAzkar==='morning'||requestedAzkar==='evening'){navigate('adhkar');setAdhkarTab(requestedAzkar)}
-function refreshDailyPeriod(){let k=periodKey();if(k!==window.__period){window.__period=k;render()}refreshPrayerForCurrentDate()}
-setInterval(refreshDailyPeriod,15000);window.__period=periodKey();
 const notificationPage=new URLSearchParams(location.search).get('page');
-if(notificationPage==='home')navigate('home')
-setInterval(updatePrayerCountdown,1000);
+if(notificationPage==='home')navigate('home');
+startForeground();
 
 const supportForm=$('supportForm');
 $('supportOpen')?.addEventListener('click',()=>{
@@ -5877,31 +6059,41 @@ body.adminFullscreenOpen{position:fixed!important;inset:0!important;width:100%!i
   }
   if(out===null){if(lang==='uzc'&&/[a-zA-Z]/.test(t)&&!/[А-Яа-яЁё]/.test(t))return toUzbekCyrillic(s);return s;}const rendered=s.replace(t,out);return lang==='uzc'?toUzbekCyrillic(rendered):rendered;
  }
+ // The root is checked once. FILTER_REJECT skips each excluded subtree, including
+ // Arabic and user-editable content, without walking all ancestors for every node.
  function textNode(node){
-  if(!node.parentElement||node.parentElement.closest(exclude))return;
   const val=node.nodeValue,prev=originalText.get(node);
   const source=prev&&val===prev.last?prev.source:val;
-  const next=translate(source);originalText.set(node,{source,last:next});
+  const next=translate(source);
+  if(next!==source)originalText.set(node,{source,last:next});
+  else if(prev)originalText.delete(node);
   if(val!==next)node.nodeValue=next;
  }
  function attributes(el){
-  if(el.closest(exclude))return;
   let cache=originalAttrs.get(el);
   for(const name of attrs){
    const val=el.getAttribute(name);
-   if(val===null)continue;
-   if(!cache){cache={};originalAttrs.set(el,cache)}
-   const prev=cache[name],source=prev&&prev.last===val?prev.source:val,next=translate(source);
-   cache[name]={source,last:next};
+   if(val===null){if(cache)delete cache[name];continue}
+   const prev=cache?.[name],source=prev&&prev.last===val?prev.source:val,next=translate(source);
+   if(next!==source){
+    if(!cache){cache={};originalAttrs.set(el,cache)}
+    cache[name]={source,last:next};
+   }else if(prev)delete cache[name];
    if(val!==next)el.setAttribute(name,next);
   }
  }
  function walk(root){
-  if(root.nodeType===3){textNode(root);return;}
+  if(root.nodeType===3){
+   if(root.parentElement&&!root.parentElement.closest(exclude))textNode(root);
+   return;
+  }
   if(root.nodeType!==1||root.closest(exclude))return;
   attributes(root);
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode(n){if(n.nodeType===1&&n.matches(exclude))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});
   for(let n=walker.nextNode();n;n=walker.nextNode()){if(n.nodeType===3)textNode(n);else attributes(n)}
+ }
+ function observe(){
+  observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs});
  }
  let translated=false;
  function apply(){
@@ -5912,7 +6104,7 @@ body.adminFullscreenOpen{position:fixed!important;inset:0!important;width:100%!i
   if(lang!=='ru'||translated)walk(document.body);
   translated=lang!=='ru';
   if(translated){
-   observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs});
+   observe();
   }else{
    originalText=new WeakMap();
    originalAttrs=new WeakMap();
@@ -5921,7 +6113,19 @@ body.adminFullscreenOpen{position:fixed!important;inset:0!important;width:100%!i
  document.querySelectorAll('input[name="azkarLanguage"]').forEach(el=>el.addEventListener('change',()=>{if(!el.checked)return;lang=el.value;try{localStorage.setItem(key,lang)}catch(_){}apply()}));
  window.azkarTranslate=translate;
  const nativeConfirm=window.confirm.bind(window);window.confirm=message=>nativeConfirm(translate(String(message)));
- const observer=new MutationObserver(records=>{for(const r of records){if(r.type==='characterData')textNode(r.target);else if(r.type==='attributes')attributes(r.target);else for(const n of r.addedNodes)walk(n)}});
+ const observer=new MutationObserver(records=>{
+  // Do not feed translated text and labels back into the observer.
+  observer.disconnect();
+  try{
+   for(const r of records){
+    if(!r.target.isConnected)continue;
+    if(r.type==='characterData')walk(r.target);
+    else if(r.type==='attributes'){
+     if(!r.target.closest(exclude))attributes(r.target);
+    }else for(const n of r.addedNodes)if(n.isConnected)walk(n);
+   }
+  }finally{observe()}
+ });
  apply();
 })();
 </script>
@@ -5975,63 +6179,7 @@ body.adminFullscreenOpen{
 }
 @media(prefers-reduced-motion:no-preference){.ramadanCountdown{transition:box-shadow .25s ease,border-color .25s ease}.ramadanCountdown:active{box-shadow:0 0 0 1px rgba(213,174,99,.16),0 2px 8px rgba(192,148,65,.1)}}
 </style>
-<script id="mzp-ramadan-countdown-script-v1">
-(function(){
- const root=document.getElementById('ramadanCountdown');
- const label=document.getElementById('ramadanCountdownLabel');
- const value=document.getElementById('ramadanCountdownValue');
- if(!root||!label||!value)return;
- let hijriFormatter=null;
- try{hijriFormatter=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric'});}catch(_){}
- function hijriParts(date){
-  if(!hijriFormatter)return null;
-  try{
-   const parts=hijriFormatter.formatToParts(date);
-   return {day:Number(parts.find(part=>part.type==='day')?.value),month:Number(parts.find(part=>part.type==='month')?.value)};
-  }catch(_){return null;}
- }
- function nextRamadanStart(today){
-  const base=new Date(today.getFullYear(),today.getMonth(),today.getDate(),12);
-  if(hijriFormatter){
-   for(let offset=0;offset<=370;offset++){
-    const candidate=new Date(base.getFullYear(),base.getMonth(),base.getDate()+offset,12);
-    const parts=hijriParts(candidate);
-    if(parts&&parts.month===9&&parts.day===1)return new Date(candidate.getFullYear(),candidate.getMonth(),candidate.getDate());
-   }
-  }
-  let fallback=new Date(2027,1,8);
-  while(fallback<=today)fallback.setDate(fallback.getDate()+354);
-  return fallback;
- }
- let dayStart,target;
- function render(){
-  if(document.hidden)return;
-  const now=new Date();
-  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
-  if(today!==dayStart){
-   dayStart=today;
-   target=hijriParts(now)?.month===9?null:nextRamadanStart(now);
-  }
-  if(!target){
-   label.textContent='БЛАГОСЛОВЕННЫЙ МЕСЯЦ';
-   value.textContent='Рамадан Мубарак';
-   root.setAttribute('aria-label','Рамадан наступил. Рамадан Мубарак.');
-   return;
-  }
-  const remaining=Math.max(0,target.getTime()-now.getTime());
-  const days=Math.floor(remaining/86400000);
-  const hours=Math.floor((remaining%86400000)/3600000);
-  const minutes=Math.floor((remaining%3600000)/60000);
-  label.textContent='ДО РАМАДАНА';
-  value.textContent=days+' дн · '+hours+' ч · '+minutes+' мин';
-  root.setAttribute('aria-label','До ожидаемого начала Рамадана осталось '+days+' дней, '+hours+' часов и '+minutes+' минут. Дата ориентировочная и зависит от наблюдения луны.');
-  root.title='Ожидаемое начало Рамадана: '+target.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})+'. Окончательная дата зависит от наблюдения луны.';
- }
- render();
- document.addEventListener('visibilitychange',render);
- window.setInterval(render,15000);
-})();
-</script>
+
 
 
 <style id="azkar-sun-moon-theme-switch-v1">

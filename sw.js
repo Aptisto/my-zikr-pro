@@ -1,8 +1,8 @@
 // Keep shell, worker and release metadata synchronized. A worker can activate
 // automatically when tabs close. Only a persisted user decision may switch an
 // existing installation to the new shell or retire the previous release.
-const APP_VERSION='1.2.127';
-const CACHE_NAME='moy-zikr-pro-v278';
+const APP_VERSION='1.2.128';
+const CACHE_NAME='moy-zikr-pro-v279';
 const CONSENT_DB = 'mzp-update-control';
 // Historic variants stay on their reviewed migration path.
 const canonicalMigrations=new Set();
@@ -15,26 +15,35 @@ function isNewerVersion(version){
  }
  return false;
 }
-function approvalTransaction(version){
+function approvalTransaction({version,digest,readDigest=false}={}){
  return new Promise((resolve,reject)=>{
   if(!self.indexedDB)throw Error('Persistent approval storage unavailable');
   const request=indexedDB.open(CONSENT_DB,1);
+  // A blocked request can still succeed after a client reports failure.
+  // Never perform a delayed approval when another tab releases the lock.
+  let blocked=false;
+  request.onblocked=()=>{blocked=true;reject(Error('Approval database blocked'));};
   request.onupgradeneeded=()=>{
+   if(blocked){request.transaction.abort();return;}
    const db=request.result;
    if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta');
   };
   request.onerror=()=>reject(request.error);
   request.onsuccess=()=>{
    const db=request.result;
+   if(blocked){db.close();return;}
    try{
     // Serialise compare-and-write across tabs and worker generations.
     const tx=db.transaction('meta',version?'readwrite':'readonly');
     const store=tx.objectStore('meta');
     const previous=store.get('approvedVersion');
+    const fingerprint=readDigest&&store.get('approvedShellSHA256');
     tx.onabort=()=>reject(tx.error||Error('Approval transaction aborted'));
-    tx.oncomplete=()=>resolve(version||previous.result||null);
+    tx.oncomplete=()=>resolve(readDigest?
+      (previous.result===APP_VERSION?fingerprint.result:null):version||previous.result||null);
     if(version)previous.onsuccess=()=>{
      if(previous.result&&isNewerVersion(previous.result)){tx.abort();return;}
+     store.put(digest,'approvedShellSHA256');
      store.put(version,'approvedVersion');
     };
    }catch(error){reject(error);}
@@ -43,7 +52,16 @@ function approvalTransaction(version){
  });
 }
 function readApprovedVersion(){return approvalTransaction();}
-function writeApprovedVersion(version){return approvalTransaction(version);}
+async function shellDigest(response){
+ const bytes=await crypto.subtle.digest('SHA-256',await response.arrayBuffer());
+ return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+}
+async function writeApprovedVersion(version){
+ const shell=await cachedShell(CACHE_NAME);
+ if(!shell)throw Error('Missing update shell');
+ const digest=await shellDigest(shell);
+ return approvalTransaction({version,digest});
+}
 // Exact replacements for previously shipped double snapshot calls. Never write user storage here.
 const snapshotChanges=[
  [
@@ -178,11 +196,15 @@ async function historicalShell(candidate){
  }
  return null;
 }
-async function downloadAsset(path){
+async function requestAsset(path){
  const url=new URL(path,self.registration.scope);
  url.searchParams.set('build',APP_VERSION);
  const response=await fetch(url.href,{cache:'no-store',redirect:'error'});
  if(response.status!==200||response.redirected)throw Error('Asset unavailable: '+path);
+ return response;
+}
+async function downloadAsset(path){
+ const response=await requestAsset(path);
  // Drain each body immediately. Chromium may queue the fourth install
  // request until an earlier, large response has been consumed.
  const body=path==='./'?response:response.clone();
@@ -195,13 +217,14 @@ async function stageRelease(){
  const html=index.data,history=historyAsset.data,release=releaseAsset.data;
  if(root.data!==html)throw Error('Inconsistent HTML');
  if(!html.includes("const APP_VERSION='"+APP_VERSION+"';")||!html.includes('</html>'))throw Error('HTML version mismatch');
- if(release.version!==APP_VERSION)throw Error('Release mismatch');
+ if(release.version!==APP_VERSION||release.showChanges!==true||release.visibility==='internal'||
+    !Array.isArray(release.changes)||!release.changes.length)throw Error('Release mismatch');
  if(!Array.isArray(history.releases))throw Error('Invalid release history');
- if(release.showChanges){
-  const first=history.releases[0];
-  if(first?.version!==APP_VERSION||first.date!==release.date||first.title!==release.title||
-     JSON.stringify(first.changes)!==JSON.stringify(release.changes))throw Error('Release history mismatch');
- }
+ const [first,previous]=history.releases;
+ if(first?.version!==APP_VERSION||first.date!==release.date||first.title!==release.title||
+    first.visibility==='internal'||first.showChanges!==true||!release.previousVersion||
+    first.previousVersion!==release.previousVersion||previous?.version!==release.previousVersion||
+    JSON.stringify(first.changes)!==JSON.stringify(release.changes))throw Error('Release history mismatch');
  const shell=await historicalShell(index.response)||index.response;
  const cache=await caches.open(CACHE_NAME);
  // Published legacy workers scan every other cache for index.html. Hide
@@ -224,8 +247,6 @@ self.addEventListener('message',event=>{
     // Previously shipped waiting clients omit version. Active approvals never may.
     const expected=event.data.version;
     if((type==='MZP_APPROVE_UPDATE'||expected!==undefined)&&expected!==APP_VERSION)throw Error('Release version mismatch');
-    const cache=await caches.open(CACHE_NAME);
-    if(!(await cache.match('./index.html')||await cache.match('./pending-shell')))throw Error('Missing update shell');
     if(type==='MZP_APPROVE_UPDATE'&&self.registration?.waiting)throw Error('A newer candidate is waiting');
     await writeApprovedVersion(APP_VERSION);
     if(type==='MZP_SKIP_WAITING')await self.skipWaiting();
@@ -263,11 +284,33 @@ async function cachedShell(key){
  const cache=await caches.open(key);
  return await cache.match('./index.html')||cache.match('./pending-shell');
 }
+// Cache Storage can be evicted separately from IndexedDB. A version string
+// alone cannot identify the approved bytes (including compatibility builds).
+let recoveringShell=null;
+async function restoreApprovedShell(){
+ const digest=await approvalTransaction({readDigest:true});
+ if(!digest)return null;
+ const response=await requestAsset('./index.html');
+ if(!/^text\/html(?:;|$)/i.test(response.headers.get('content-type')||'')||
+    await shellDigest(response.clone())!==digest)return null;
+ const cache=await caches.open(CACHE_NAME);
+ if(await readApprovedVersion()!==APP_VERSION)return null;
+ await cache.put('./index.html',response.clone()).catch(()=>{});
+ return response;
+}
+async function approvedShell(){
+ const cached=await cachedShell(CACHE_NAME);
+ if(cached)return cached;
+ if(!recoveringShell)recoveringShell=restoreApprovedShell().catch(()=>null).finally(()=>{recoveringShell=null});
+ const response=await recoveringShell;
+ if(!response||await readApprovedVersion()!==APP_VERSION)return Response.error();
+ return response.clone();
+}
 async function navigationResponse(){
  // Keep the oldest working shell accessible during transient IndexedDB
  // failures. Fallback reads never grant approval or retire any caches.
  const approved=await readApprovedVersion().catch(()=>null);
- if(approved===APP_VERSION)return await cachedShell(CACHE_NAME)||Response.error();
+ if(approved===APP_VERSION)return approvedShell();
  const keys=await previousCaches();
  // A stale worker finishing a navigation after a newer approval must
  // neither roll back nor serve an unrelated waiting candidate.
