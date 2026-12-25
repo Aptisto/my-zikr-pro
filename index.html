@@ -21,26 +21,114 @@
 // before reading a different database, including in suspended tabs.
 const authStorageKey='sb-npuzokbkpkabsccxazkq-auth-token';
 const profileIndexKey='mzp_profiles_v1';
+const profileIndexBackupKey='mzp_profiles_backup_v1';
+let profileRecoveryNotice='';
+const newProfilePrefix=()=> 'mzp_guest_'+crypto.randomUUID()+':';
+const validProfilePrefix=value=>typeof value==='string'&&(value===''||/^mzp_guest_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:$/i.test(value));
 function storedUser(){
  try{return JSON.parse(localStorage.getItem(authStorageKey))?.user||null}catch(_){return null}
 }
 function accountId(user){return user?.id&&!user.is_anonymous?user.id:null}
+function parseProfileIndex(raw){
+ try{
+  const index=JSON.parse(raw);
+  if(!index||!validProfilePrefix(index.guest)||!index.accounts||
+     typeof index.accounts!=='object'||Array.isArray(index.accounts))return null;
+  const prefixes=[index.guest,...Object.values(index.accounts)];
+  if(!prefixes.every(validProfilePrefix)||new Set(prefixes).size!==prefixes.length)return null;
+  return {guest:index.guest,accounts:Object.assign(Object.create(null),index.accounts)};
+ }catch(_){return null}
+}
+function profileIndexExtends(next,previous){
+ if(!Object.entries(previous.accounts).every(([uid,prefix])=>next.accounts[uid]===prefix))return false;
+ const owners=Object.values(next.accounts);
+ return owners.length===Object.keys(previous.accounts).length?next.guest===previous.guest:owners.includes(previous.guest);
+}
+function mirrorProfileIndex(raw){
+ try{
+  if(localStorage.getItem(profileIndexBackupKey)!==raw)localStorage.setItem(profileIndexBackupKey,raw);
+ }catch(error){
+  // Never leave an older backup available if the current index could not be mirrored.
+  try{localStorage.removeItem(profileIndexBackupKey)}catch(_){}
+  console.warn('Profile index backup unavailable',error);
+ }
+}
+function writeProfileIndex(index){
+ const raw=JSON.stringify(index);
+ // Invalidate the old mirror before changing ownership. An interrupted write
+ // must not leave a stale recovery map assigning the previous guest namespace.
+ if(localStorage.getItem(profileIndexBackupKey)!==raw)localStorage.removeItem?.(profileIndexBackupKey);
+ localStorage.setItem(profileIndexKey,raw);
+ mirrorProfileIndex(raw);
+}
+function recoverProfileIndex(raw,backupRaw,discardConflictingMirror=false){
+ const backup=discardConflictingMirror?null:parseProfileIndex(backupRaw);
+ const index=backup||{guest:newProfilePrefix(),accounts:Object.create(null)};
+ if(raw!=null||(!backup&&backupRaw!=null)){
+  // Keep the damaged index without touching any existing profile records.
+  localStorage.setItem('mzp_profiles_damaged_'+crypto.randomUUID(),JSON.stringify({primary:raw,backup:backupRaw}));
+ }
+ const uid=accountId(storedUser());
+ if(!backup||(uid&&!Object.hasOwn(index.accounts,uid))){
+  // In older installations there is no index backup. Recover only a unique
+  // namespace whose acknowledged cloud revision explicitly belongs to this user.
+  if(uid){
+   const suffix='mzp_cloud_base_v2',matches=[];
+   for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(!key?.endsWith(suffix))continue;
+    const prefix=key.slice(0,-suffix.length);
+    if(!validProfilePrefix(prefix))continue;
+    try{
+     const base=JSON.parse(localStorage.getItem(key));
+     if(base?.uid===uid&&Number.isSafeInteger(base.revision)&&base.revision>=0&&!Object.values(index.accounts).includes(prefix))matches.push(prefix);
+    }catch(_){}
+   }
+   if(matches.length===1){
+    index.accounts[uid]=matches[0];
+    if(index.guest===matches[0])index.guest=newProfilePrefix();
+   }else if(backup){
+    // A previous guest namespace in a recovered index may already have been
+    // claimed by a different account. Do not assign it to an unknown account.
+    index.accounts[uid]=newProfilePrefix();
+   }
+  }
+ }
+ profileRecoveryNotice=backup?'Индекс профилей восстановлен из резервной копии.':
+  'Индекс профилей восстановлен. Старые данные не удалены; проверь синхронизацию в личном кабинете.';
+ writeProfileIndex(index);
+ return index;
+}
 function profileIndex(){
- const raw=localStorage.getItem(profileIndexKey);
- if(raw)return JSON.parse(raw);
+ const raw=localStorage.getItem(profileIndexKey),backupRaw=localStorage.getItem(profileIndexBackupKey);
+ const index=parseProfileIndex(raw);
+ if(index){
+  const backup=parseProfileIndex(backupRaw);
+  if(backup&&!profileIndexExtends(index,backup)){
+   // Account claims are append-only. A partially valid index cannot silently
+   // discard an owner, and divergent ownership must never expose another profile.
+   return recoverProfileIndex(raw,backupRaw,!profileIndexExtends(backup,index));
+  }
+  mirrorProfileIndex(raw);return index;
+ }
+ // An absent index is a legacy installation only if no prior indexed namespace
+ // or backup exists. Never guess its ownership after corruption.
+ if(raw!=null||backupRaw!=null)return recoverProfileIndex(raw,backupRaw);
+ const indexedData=Array.from({length:localStorage.length||0},(_,i)=>localStorage.key(i)).some(key=>key?.startsWith('mzp_guest_'));
+ if(indexedData)return recoverProfileIndex(raw,backupRaw);
  // Legacy backups and the primary record must remain together.
  let owner=null;
  try{owner=JSON.parse(localStorage.getItem('mzp_cloud_base_v2'))?.uid}catch(_){}
  const user=storedUser();
  if(user?.is_anonymous&&owner===user.id)owner=null;
  else owner=owner||accountId(user);
- const index={guest:'',accounts:{}};
+ const legacy={guest:'',accounts:Object.create(null)};
  if(owner){
-  index.accounts[owner]='';
-  index.guest='mzp_guest_'+crypto.randomUUID()+':';
+  legacy.accounts[owner]='';
+  legacy.guest=newProfilePrefix();
  }
- localStorage.setItem(profileIndexKey,JSON.stringify(index));
- return index;
+ writeProfileIndex(legacy);
+ return legacy;
 }
 function selectProfile(uid){
  const index=profileIndex();
@@ -48,8 +136,8 @@ function selectProfile(uid){
  if(!Object.hasOwn(index.accounts,uid)){
   // Claim the guest dataset atomically, without copying or deleting its records.
   index.accounts[uid]=index.guest;
-  index.guest='mzp_guest_'+crypto.randomUUID()+':';
-  localStorage.setItem(profileIndexKey,JSON.stringify(index));
+  index.guest=newProfilePrefix();
+  writeProfileIndex(index);
  }
  return index.accounts[uid];
 }
@@ -112,15 +200,17 @@ window.addEventListener('appinstalled',function(){
  window.__azkarInstallCompleted=true;
  if(typeof window.__azkarRefreshInstallUI==='function')window.__azkarRefreshInstallUI();
 });
+function applyDocumentTheme(theme){
+ const dark=theme==='dark'||(theme==='system'&&window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.setAttribute('content',dark?'#101916':'#f3f6f4');
+}
 (function(){
   try {
     var saved = JSON.parse(profileStore.getItem('moyZikrPro') || 'null');
     if (!saved) saved = JSON.parse(profileStore.getItem('myZikrV2') || profileStore.getItem('myZikrData') || 'null');
-    var theme = saved && saved.theme ? saved.theme : 'system';
-    var dark = theme === 'dark' || (theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#101916' : '#f3f6f4');
+    applyDocumentTheme(saved?.theme||'system');
   } catch (e) {
     document.documentElement.dataset.theme = 'light';
   }
@@ -1526,7 +1616,6 @@ body{
 .mzpPrayerAccordionCopy strong{font-size:13px;font-weight:750;color:var(--ink);line-height:1.35}
 .mzpPrayerAccordionCopy small{margin-top:3px;font-size:11px;color:var(--muted);line-height:1.35}
 .mzpPrayerAccordionChevron{color:var(--muted);font-size:20px;line-height:1;transition:transform .2s ease}
-.mzpPrayerAccordion[open]>.mzpPrayerAccordion summary{}
 .mzpPrayerAccordion[open]>summary{border-bottom:1px solid var(--line)}
 .mzpPrayerAccordion[open] .mzpPrayerAccordionChevron{transform:rotate(180deg)}
 .mzpPrayerAccordionBody{padding:10px;display:grid;gap:8px}
@@ -1712,10 +1801,10 @@ body{
 #page-settings .adminContentGroupRows .adminContentRow{margin:0;padding:9px 10px;background:var(--surface2);border-radius:11px}
 </style>
 <style id="azkar-admin-fullscreen-v1">
-#adminPanelCard.adminFullscreen{position:fixed!important;inset:0!important;z-index:10000!important;display:flex!important;flex-direction:column!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:linear-gradient(145deg,#111d2b,#18283a)!important;color:#f5f1e8!important;box-shadow:none!important}
+#adminPanelCard.adminFullscreen{z-index:10000!important;flex-direction:column!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 #adminPanelCard.adminFullscreen[hidden]{display:none!important}
 #adminPanelCard.adminFullscreen>summary{display:none!important}
-#adminPanelCard.adminFullscreen>.mzpSettingsBody{display:block!important;flex:1 1 0%!important;min-height:0!important;height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;scrollbar-gutter:stable!important;padding: max(14px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))!important;background:transparent!important;box-sizing:border-box!important}
+#adminPanelCard.adminFullscreen>.mzpSettingsBody{flex:1 1 0%!important;scrollbar-gutter:stable!important}
 .adminFullscreenTop{display:flex;align-items:center;gap:12px;padding:3px 0 15px;margin-bottom:14px;border-bottom:1px solid rgba(213,183,121,.24)}
 .adminFullscreenTop>div{display:grid;gap:3px;flex:1;min-width:0}
 .adminFullscreenTop strong{font-size:17px;color:#f5f1e8}
@@ -1728,12 +1817,7 @@ body.adminFullscreenOpen{overflow:hidden!important}
 @media(min-width:700px){#adminPanelCard.adminFullscreen>.mzpSettingsBody{padding-left:max(24px,calc((100vw - 900px)/2))!important;padding-right:max(24px,calc((100vw - 900px)/2))!important}}
 
 /* AZKAR admin: use the same full-page canvas as the main app */
-#adminPanelCard.adminFullscreen{background:var(--bg)!important;color:var(--ink)!important}
-#adminPanelCard.adminFullscreen>.mzpSettingsBody{background:var(--bg)!important;color:var(--ink)!important;padding: max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))!important}
 #adminPanelCard.adminFullscreen .adminFullscreenTop{border-color:var(--line)!important}
-#adminPanelCard.adminFullscreen .adminFullscreenTop strong{color:var(--ink)!important}
-#adminPanelCard.adminFullscreen .adminFullscreenTop small{color:var(--muted)!important}
-#adminPanelCard.adminFullscreen .adminFullscreenBack{border-color:var(--line)!important;background:var(--surface2)!important;color:var(--ink)!important}
 #adminPanelCard.adminFullscreen .adminDashboardContent{margin:0!important;padding:0 0 24px!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
 #adminPanelCard.adminFullscreen .adminDashboardContent .adminViewPanel{background:transparent!important}
 #adminPanelCard.adminFullscreen .adminDashboardContent .card,
@@ -1751,14 +1835,9 @@ body.adminFullscreenOpen{overflow:hidden!important}
 #adminPanelCard.adminFullscreen .adminDashboardContent textarea{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
 
 /* iOS admin dashboard scrolling: independent, momentum-enabled full-screen scroll area */
-#adminPanelCard.adminFullscreen{display:block!important;position:fixed!important;inset:0!important;height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
-#adminPanelCard.adminFullscreen>.mzpSettingsBody{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-height:100%!important;min-height:0!important;box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;scrollbar-gutter:stable;touch-action:pan-y pinch-zoom}
-#adminPanelCard.adminFullscreen #adminDashboardContent,
-#adminPanelCard.adminFullscreen .adminViewPanel,
-#adminPanelCard.adminFullscreen .adminAnalytics,
-#adminPanelCard.adminFullscreen .adminAnalyticsGrid{height:auto!important;min-height:0!important;overflow:visible!important}
+#adminPanelCard.adminFullscreen{display:block!important}
+
 #adminPanelCard.adminFullscreen .adminBarChart{touch-action:pan-x pan-y;overscroll-behavior-x:contain}
-@supports not (height:100dvh){#adminPanelCard.adminFullscreen{height:100vh!important;max-height:100vh!important}}
 </style>
 <style id="azkar-admin-navigation-v2">
 body.adminFullscreenOpen .bottom{display:none!important}
@@ -2535,7 +2614,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.128';
+const APP_VERSION='1.2.130';
 const $=id=>document.getElementById(id);
 document.querySelector('script[src]').addEventListener('load',()=>window.dispatchEvent(new Event('mzp-supabase-ready')),{once:true});
 const installBanner=document.querySelector('.azkarInstallBanner');
@@ -4035,16 +4114,17 @@ $('keepLocalSyncVersion')?.addEventListener('click',()=>resolvePersonalCloudConf
 $('keepCloudSyncVersion')?.addEventListener('click',()=>resolvePersonalCloudConflict('cloud'));
 refreshPersonalCloudConflictControls();
 let adVisitorFallbackId='';
+function newAdVisitorId(){return window.crypto?.randomUUID?window.crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:(r&3|8)).toString(16)})}
 function getAdVisitorId(){
  try{
   let id=profileStore.getItem('mzp_ad_visitor_id');
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id||'')){
-   id=window.crypto?.randomUUID?window.crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:(r&3|8)).toString(16)});
+   id=newAdVisitorId();
    profileStore.setItem('mzp_ad_visitor_id',id);
   }
   return id;
  }catch(_){
-  if(!adVisitorFallbackId)adVisitorFallbackId=window.crypto?.randomUUID?window.crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:(r&3|8)).toString(16)});
+  if(!adVisitorFallbackId)adVisitorFallbackId=newAdVisitorId();
   return adVisitorFallbackId;
  }
 }
@@ -4727,7 +4807,7 @@ document.querySelectorAll('input[name="mzpPrayerMethodChoice"],input[name="mzpLa
 function setPrayerStatus(message){document.querySelectorAll('[data-prayer-status]').forEach(node=>{node.textContent=message})}
 $('locatePrayer').onclick=()=>{if(!navigator.geolocation){toast('Геолокация недоступна');return}setPrayerStatus('Запрашиваем разрешение на геолокацию…');navigator.geolocation.getCurrentPosition(pos=>loadPrayer(pos.coords.latitude,pos.coords.longitude),()=>{setPrayerStatus('Доступ к геолокации не получен. Разреши геолокацию и повтори попытку.');toast('Не удалось определить местоположение')},{enableHighAccuracy:false,timeout:12000,maximumAge:3600000})};
 $('refreshPrayer').onclick=()=>{if(db.coords)loadPrayer(db.coords.lat,db.coords.lon);else navigate('settings')};
-function syncThemeChoices(){document.querySelectorAll('input[name="mzpThemeChoice"]').forEach(input=>{input.checked=input.value===(db.theme||'system')})}document.querySelectorAll('input[name="mzpThemeChoice"]').forEach(input=>input.addEventListener('change',()=>{if(!input.checked)return;db.theme=input.value;applyTheme();syncThemeToggle();persist(false)}));function applyTheme(){let t=db.theme||'system',dark=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';let meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',dark?'#101916':'#f3f6f4')}applyTheme();
+function syncThemeChoices(){document.querySelectorAll('input[name="mzpThemeChoice"]').forEach(input=>{input.checked=input.value===(db.theme||'system')})}document.querySelectorAll('input[name="mzpThemeChoice"]').forEach(input=>input.addEventListener('change',()=>{if(!input.checked)return;db.theme=input.value;applyTheme();syncThemeToggle();persist(false)}));function applyTheme(){applyDocumentTheme(db.theme||'system')}applyTheme();
 function syncThemeToggle(){let dark=document.documentElement.dataset.theme==='dark';let input=$('themeQuickToggle');if(input){input.checked=dark;input.setAttribute('aria-label',dark?'Включить светлую тему':'Включить тёмную тему');input.title=dark?'Светлая тема':'Тёмная тема'}syncThemeChoices()}
 $('themeQuickToggle').addEventListener('click',()=>{let dark=document.documentElement.dataset.theme==='dark';db.theme=dark?'light':'dark';applyTheme();syncThemeToggle();persist(false)});
 syncThemeToggle();
@@ -4737,6 +4817,14 @@ function mapAzkarContent(rows){
  const next={morning:[],evening:[]};
  (Array.isArray(rows)?rows:[]).filter(x=>x&&x.is_published!==false&&x.content_type==='adhkar'&&['morning','evening'].includes(x.collection)).sort((a,b)=>a.collection.localeCompare(b.collection)||Number(a.sort_order)-Number(b.sort_order)).forEach(x=>next[x.collection].push({id:String(x.slug),title:String(x.title||''),arabic:String(x.arabic||''),translation:String(x.translation||''),translit:String(x.transliteration||''),source:String(x.source||''),target:Math.max(1,Number(x.target)||1)}));
  return next;
+}
+function restoreCachedAdhkar(){
+ try{
+  const mapped=mapAzkarContent(JSON.parse(profileStore.getItem(AZKAR_CONTENT_CACHE_KEY)||'null'));
+  if(!mapped.morning.length||!mapped.evening.length)return false;
+  BUILTIN_ADHKAR=mapped;
+  return true;
+ }catch(_){return false}
 }
 async function loadPublishedAdhkar(){
  if(!cloudClient)return;
@@ -4749,9 +4837,11 @@ async function loadPublishedAdhkar(){
   renderAdhkar();renderAllTime();
  }catch(error){
   console.warn('Published adhkar loading failed:',error);
-  try{const cached=JSON.parse(profileStore.getItem(AZKAR_CONTENT_CACHE_KEY)||'null'),mapped=mapAzkarContent(cached);if(mapped.morning.length&&mapped.evening.length){BUILTIN_ADHKAR=mapped;renderAdhkar();renderAllTime()}}catch(_){}
+  if(restoreCachedAdhkar()){renderAdhkar();renderAllTime()}
  }
 }
+// Restore on every local launch, even when the SDK never loads.
+restoreCachedAdhkar();
 let adminContentRows=[];
 let activeAdminContentType='adhkar';
 function setAdminContentType(type){
@@ -5487,6 +5577,7 @@ $('manualAppUpdate').onclick=async()=>{
 };
 
 render();
+if(profileRecoveryNotice)toast(profileRecoveryNotice);
 saveSettingsBackup();
 initPersonalCloudSync();
 // Проверяем существующую Push-подписку без повторного запроса разрешений и геолокации.
@@ -5836,15 +5927,14 @@ supportForm?.addEventListener('submit',async event=>{
 </style>
 <style id="azkar-settings-system-v5">
 /* AZKAR_SETTINGS_SYSTEM_V5 — shared sizing and typography for every settings section. */
-#page-settings .settingsGrid{gap:8px}
 #page-settings .settingsGrid>.mzpSettingsItem{border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:none}
-#page-settings .settingsGrid>.mzpSettingsItem>summary{min-height:64px;padding:10px 12px;gap:10px;display:flex;align-items:center}
-#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingIcon{width:40px;height:40px;flex:0 0 40px;border-radius:11px;display:grid;place-items:center;background:var(--surface2);color:var(--muted)}
+#page-settings .settingsGrid>.mzpSettingsItem>summary{display:flex}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingIcon{display:grid;place-items:center;background:var(--surface2);color:var(--muted)}
 #page-settings .settingsGrid>.mzpSettingsItem .mzpSettingIcon svg{width:20px;height:20px;display:block}
-#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy{display:grid;gap:3px;min-width:0}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy{display:grid;min-width:0}
 #page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy strong{font:700 13px/1.35 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.01em}
 #page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy small{font:400 11px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--muted)}
-#page-settings .settingsGrid>.mzpSettingsItem .mzpChevron{font-size:21px;color:var(--muted);line-height:1}
+#page-settings .settingsGrid>.mzpSettingsItem .mzpChevron{color:var(--muted)}
 #page-settings .settingsGrid>.mzpSettingsItem[open]>summary{border-bottom:1px solid var(--line)}
 #page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody{display:grid;gap:10px;margin:9px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:12px;line-height:1.45;letter-spacing:-.01em;min-width:0}
 #page-settings .settingsGrid>#appDataSettings>.mzpSettingsBody{display:block;margin:9px;padding:0;border:0;background:transparent}
@@ -5873,7 +5963,7 @@ supportForm?.addEventListener('submit',async event=>{
 #page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody .mzpDataNote{font-size:10px}
 #page-settings #supportForm{gap:8px!important;margin-top:10px!important}
 #page-settings #supportForm textarea{min-height:84px}
-@media(max-width:380px){#page-settings .settingsGrid>.mzpSettingsItem>summary{min-height:60px;padding:9px 10px;gap:9px}#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingIcon{width:38px;height:38px;flex-basis:38px}#page-settings .settingsGrid>.mzpSettingsItem .mzpSettingCopy strong{font-size:12px}#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody{margin:8px;padding:10px}#page-settings .settingsGrid>#appDataSettings>.mzpSettingsBody{padding:0}#page-settings .settingsGrid>#appDataSettings .mzpDataPanel{padding:10px}}
+@media(max-width:380px){#page-settings .settingsGrid>.mzpSettingsItem>.mzpSettingsBody{margin:8px;padding:10px}#page-settings .settingsGrid>#appDataSettings>.mzpSettingsBody{padding:0}#page-settings .settingsGrid>#appDataSettings .mzpDataPanel{padding:10px}}
 </style>
 
 
@@ -5896,12 +5986,12 @@ supportForm?.addEventListener('submit',async event=>{
 
 </style>
 <style id="azkar-admin-scroll-recovery-v1">
-/* Keep the admin back bar visible and make one reliable iOS scroll surface for every admin section. */
-body.adminFullscreenOpen{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}
-#adminPanelCard.adminFullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
+/* One reliable iOS scroll surface. Header position and viewport width are set by the final layout rules. */
+body.adminFullscreenOpen{position:fixed!important;inset:0!important;height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}
+#adminPanelCard.adminFullscreen{position:fixed!important;inset:0!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
 #adminPanelCard.adminFullscreen>.mzpSettingsBody{
  position:fixed!important;inset:0!important;z-index:10001!important;
- display:block!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ display:block!important;height:100vh!important;height:100dvh!important;
  max-height:none!important;min-height:0!important;box-sizing:border-box!important;
  overflow-x:hidden!important;overflow-y:scroll!important;
  -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
@@ -5910,7 +6000,6 @@ body.adminFullscreenOpen{position:fixed!important;inset:0!important;width:100%!i
  scroll-padding-top:calc(env(safe-area-inset-top) + 8px)!important;
 }
 #adminPanelCard.adminFullscreen .adminFullscreenTop{
- position:sticky!important;top:0!important;z-index:10002!important;
  display:flex!important;visibility:visible!important;opacity:1!important;
  background:var(--bg)!important;
  padding:8px 0 12px!important;margin:0 0 14px!important;
