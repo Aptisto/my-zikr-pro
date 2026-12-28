@@ -1,8 +1,8 @@
 // Keep shell, worker and release metadata synchronized. A worker can activate
 // automatically when tabs close. Only a persisted user decision may switch an
 // existing installation to the new shell or retire the previous release.
-const APP_VERSION='1.2.176';
-const CACHE_NAME='moy-zikr-pro-v327';
+const APP_VERSION='1.2.177';
+const CACHE_NAME='moy-zikr-pro-v328';
 const CONSENT_DB = 'mzp-update-control';
 // Historic variants stay on their reviewed migration path.
 const canonicalMigrations=new Set();
@@ -335,7 +335,7 @@ async function staticResponse(request,immutable){
  const cached=await cache?.match(request).catch(()=>null);
  if(immutable&&cached)return cached;
  let response;
- try{response=await fetch(request,{cache:'no-store'});}
+ try{response=await fetch(request,{cache:'no-store',redirect:'error'});}
  catch(_){return cached||Response.error();}
  if(cache&&response.status===200&&!response.redirected&&response.type!=='opaque'&&
     !/\b(?:private|no-store)\b/i.test(response.headers.get('cache-control')||'')){
@@ -349,7 +349,7 @@ self.addEventListener('fetch',event=>{
  if(request.method!=='GET'||!request.url.startsWith(scope))return;
  const path=new URL(request.url).pathname.slice(new URL(scope).pathname.length);
  if(/^release(?:-history)?\.json$/.test(path)){
-  event.respondWith(fetch(request,{cache:'no-store'}).catch(()=>Response.error()));
+  event.respondWith(fetch(request,{cache:'no-store',redirect:'error'}).catch(()=>Response.error()));
   return;
  }
  if(request.mode==='navigate'){

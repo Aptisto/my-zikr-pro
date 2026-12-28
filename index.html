@@ -2,7 +2,7 @@
 <html lang="ru" data-current-page="dashboard">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'sha256-+afFf36SFpcrUf1RakuaCMRtdZbkRcKkDXQl4GAyogs=' 'sha256-/znGkiy1NoyE1wNxaeV1dtDTux3PSFUMohDzXs6LB40=' 'sha256-WSVQoX3bCGy9rSl7fgn3PBMXY2+xDa++hhy0lnpaaFY=' 'sha256-TNt2Xjs+jEXbcZWYL7EKFrn2aGVs4yQhDr0Bdbvlg5U=' 'sha256-lDREFi1WBl1/R9QXphd4yI4DcMVrHZ5h5A8aNy5551Q=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://rsms.me; img-src 'self' data: https:; font-src 'self' data: https://rsms.me; connect-src 'self' https://npuzokbkpkabsccxazkq.supabase.co https://api.aladhan.com; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'sha256-E462DIl95DBREGONhcqsBhNMS7/q3a+D8kmk14b2evU=' 'sha256-+afFf36SFpcrUf1RakuaCMRtdZbkRcKkDXQl4GAyogs=' 'sha256-/znGkiy1NoyE1wNxaeV1dtDTux3PSFUMohDzXs6LB40=' 'sha256-kvgQNbr2uVgxrXw/GTOuKPIVFJk9IzTL+ND0c1EcPNU=' 'sha256-TNt2Xjs+jEXbcZWYL7EKFrn2aGVs4yQhDr0Bdbvlg5U=' 'sha256-lDREFi1WBl1/R9QXphd4yI4DcMVrHZ5h5A8aNy5551Q=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://npuzokbkpkabsccxazkq.supabase.co https://api.aladhan.com; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -14,6 +14,18 @@
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/azkar-v2-32.png">
 <link rel="apple-touch-icon" type="image/png" sizes="180x180" href="./icons/azkar-v2-180.png">
 <title>Azkar</title>
+<style id="frameGuard">html:not([data-top-level]){display:none!important}</style>
+<script>
+// Pages cannot send frame-ancestors. Keep framed documents inert before profile or SDK startup.
+if(window.self===window.top){
+ document.documentElement.setAttribute('data-top-level','');
+}else{
+ const block=document.createElement('meta');
+ block.httpEquiv='Content-Security-Policy';
+ block.content="default-src 'none'";
+ document.head.append(block);
+}
+</script>
 <script>
 // One immutable storage prefix per open page. Switching profiles always reloads
 // before reading a different database, including in suspended tabs.
@@ -1884,23 +1896,28 @@ body{
  text-align:left;background:var(--panel);border:0;box-shadow:0 16px 54px #07193830
 }
 #appUpdateModal .releaseHeading{
- flex:none;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
- padding:21px 0 17px;gap:6px 12px;border-bottom:1px solid var(--line)
+ flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+ padding:20px 0 17px;gap:3px 12px;border-bottom:1px solid var(--line)
 }
-#appUpdateTitle{font-size:calc(21px * var(--text-scale, 1));line-height:1.28;font-weight:700}
+.releaseIcon{grid-row:1/3;align-self:center;display:grid;place-items:center;width:46px;height:46px;background:var(--pale);color:var(--green);border-radius:15px}
+.releaseIcon svg{width:24px;height:24px}
+#appUpdateTitle{font-size:calc(21px * var(--text-scale, 1));line-height:1.28;font-weight:700;outline:none}
+.historyOnly #appUpdateTitle{grid-row:1/3}
 #appUpdateDescription,.releaseMeta{font-variant-numeric:tabular-nums;font-size:calc(13px * var(--text-scale, 1));color:var(--sub)}
-#appUpdateTo,.releaseMeta span{color:var(--green);font-weight:650}
+#appUpdateDescription{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#appUpdateTo,.releaseMeta span{color:var(--green);font-weight:700}
 #appUpdateChanges{
  min-height:0;margin:0;padding:0;overflow-y:auto;overscroll-behavior:contain;
- list-style:none;overflow-wrap:anywhere;scrollbar-width:thin
+ list-style:none;overflow-wrap:anywhere;scrollbar-width:thin;border-radius:12px
 }
-#appUpdateChanges:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+#appUpdateChanges:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 #appUpdateChanges li{padding:18px 0}
 #appUpdateChanges li+li{border-top:1px solid var(--line)}
 #appUpdateChanges .releaseMeta{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-#appUpdateChanges h4{margin:6px 0 0;font-weight:650;font-size:calc(16px * var(--text-scale, 1));line-height:1.4;letter-spacing:-.012em}
-#appUpdateChanges p{margin:6px 0 0;color:var(--sub);font-size:calc(14px * var(--text-scale, 1));line-height:1.55}
-#appUpdateChanges p+p{margin-top:10px}
+#appUpdateModal:not(.historyOnly) li:only-child .releaseMeta span{display:none}
+#appUpdateChanges h4{margin:5px 0 0;font-weight:700;font-size:calc(17px * var(--text-scale, 1));line-height:1.4;letter-spacing:-.012em}
+#appUpdateChanges p{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;margin:12px 0 0;color:var(--ink);font-size:calc(15px * var(--text-scale, 1));line-height:1.5}
+#appUpdateChanges p::before{content:"";width:6px;height:11px;margin:.2em auto 0;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(45deg)}
 #appUpdateModal .appModalActions{
  flex:none;padding:14px 0 16px;border-top:1px solid var(--line);
  grid-template-columns:1fr 1.45fr
@@ -3526,6 +3543,19 @@ html:has(#logoutDialog[open]){overflow:hidden}
  .strengthBars i:nth-child(3){--delay:120ms}
  .strengthBars i:nth-child(4){--delay:180ms}
 }
+
+/* Shrink only mask glyphs. Keep the 16px input metrics for Safari focus. */
+@font-face{
+ font-family:AzkarMask;src:local("Arial"),local("Helvetica"),local("Liberation Sans");
+ unicode-range:U+2022,U+25CF,U+26AB;size-adjust:82%
+}
+@layer interface{
+ #page-settings #accountPasswordAuth input[type=password]{
+  font-family:AzkarMask,var(--interface-font,Manrope),sans-serif!important;
+  letter-spacing:2px
+ }
+ #page-settings #accountPasswordAuth input[type=password]::placeholder{letter-spacing:normal}
+}
 #azHeader .bottomTabs svg{transition:transform .18s ease-out}
 #azHeader .bottomTabs .wash{fill:color-mix(in srgb,currentColor 23%,var(--panel))}
 #azHeader .bottomTabs .gold{stroke:none;fill:#efa932}
@@ -4477,7 +4507,8 @@ html[data-density="2"]{--inset:12px;--space:8px;--row:44px}
  </div>
 </dialog>
 <div class="appModal" id="appUpdateModal" aria-hidden="true"><div class="appModalBackdrop"></div><section class="appModalPanel updateModalPanel" role="dialog" aria-modal="true" aria-labelledby="appUpdateTitle" aria-describedby="appUpdateDescription"><div class="releaseHeading">
- <h3 id="appUpdateTitle">Что нового</h3>
+ <span class="releaseIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+ <h3 id="appUpdateTitle" tabindex="-1">Что нового</h3>
  <div id="appUpdateDescription"><span id="appUpdateFrom"></span> <span aria-hidden="true">→</span> <strong id="appUpdateTo"></strong></div>
 </div>
 <ol id="appUpdateChanges" tabindex="0" aria-labelledby="appUpdateTitle"></ol>
@@ -4519,7 +4550,7 @@ html[data-density="2"]{--inset:12px;--space:8px;--row:44px}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.176';
+const APP_VERSION='1.2.177';
 const $=id=>document.getElementById(id);
 document.querySelector('script[src]')?.addEventListener('load',()=>window.dispatchEvent(new Event('mzp-supabase-ready')),{once:true});
 $('morningTab').addEventListener('click',()=>setAdhkarTab('morning'));
@@ -4925,7 +4956,7 @@ async function loadLifetimeCommunityStats(){
  $('globalTotalsStatus').textContent='Получаем суммарные данные сообщества…';
  try{
   try{await syncCommunityPersonalHistory()}catch(syncError){console.warn('Personal activity history sync deferred:',syncError)}
-  const response=await fetch(COMMUNITY_STATS_URL+'get_community_stats_all_time',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},body:'{}',cache:'no-store'});
+  const response=await fetch(COMMUNITY_STATS_URL+'get_community_stats_all_time',{method:'POST',redirect:'error',credentials:'omit',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},body:'{}',cache:'no-store'});
   if(!response.ok)throw Error('HTTP '+response.status);
   const totals=parseCommunityTotals(await response.json());
   if(!totals)throw Error('Missing totals');
@@ -4974,7 +5005,7 @@ async function loadDailyCommunityStats(){
  if(communityStatsLoading||!navigator.onLine||Date.now()-communityLastAttempt<15000)return;
  communityStatsLoading=true;communityLastAttempt=Date.now();
  try{
-  const response=await fetch(COMMUNITY_STATS_URL+'get_community_stats',{method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},body:'{}',cache:'no-store'});
+  const response=await fetch(COMMUNITY_STATS_URL+'get_community_stats',{method:'POST',redirect:'error',credentials:'omit',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},body:'{}',cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
   const data=await response.json();
   if(date!==communityDateKey())return;
@@ -7456,6 +7487,10 @@ $('adminArchiveContentButton')?.addEventListener('click',archiveAdminContent);
 const PUSH_PROJECT_URL='https://npuzokbkpkabsccxazkq.supabase.co';
 const PUSH_ANON_KEY='sb_publishable_kKMikuTaZJUCJsw7UxYrRg_GOYuH_ZT';
 
+// Push registration carries coordinates and subscription keys. Never replay it at a redirect.
+function pushRequest(path,options){
+ return fetch(PUSH_PROJECT_URL+'/functions/v1/push'+path,{...options,redirect:'error',cache:'no-store',credentials:'omit'});
+}
 let pushRegistrationCache=null,pushPublicKeyBytesCache=null,pushSubscriptionCache=null,pushPreparationError=null,pushPreparationPromise=null;
 function withPushTimeout(promise,label,ms=20000){
  let timer;
@@ -7467,7 +7502,7 @@ function preparePushDependencies(){
   try{
    const [registration,keyResponse]=await Promise.all([
     navigator.serviceWorker.ready,
-    fetch(PUSH_PROJECT_URL+'/functions/v1/push?action=public-key',{headers:{apikey:PUSH_ANON_KEY}})
+    pushRequest('?action=public-key',{headers:{apikey:PUSH_ANON_KEY}})
    ]);
    if(!keyResponse.ok)throw new Error('Не удалось получить публичный Push-ключ (HTTP '+keyResponse.status+').');
    const keyData=await keyResponse.json();
@@ -7517,7 +7552,7 @@ async function detachAccountPush(){
  if(subscription)await subscription.unsubscribe();
  pushSubscriptionCache=null;
  if(navigator.onLine){
-  const response=await fetch(PUSH_PROJECT_URL+'/functions/v1/push',{method:'POST',headers:await pushHeaders(),
+  const response=await pushRequest('',{method:'POST',headers:await pushHeaders(),
    body:JSON.stringify({action:'unregister',...pushIdentity()}),signal:AbortSignal.timeout(2500)});
   if(response.ok)rotatePushIdentity();
  }
@@ -7582,7 +7617,7 @@ async function enableAutomaticPush(){
   }
   const prayerDate=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
   stage='регистрация устройства';status.textContent='Регистрируем Push-подписку на сервере…';
-  const response=await withPushTimeout(fetch(PUSH_PROJECT_URL+'/functions/v1/push',{
+  const response=await withPushTimeout(pushRequest('',{
    method:'POST',headers:await pushHeaders(),
    body:JSON.stringify({action:'register',...pushIdentity(),subscription:subscription.toJSON(),latitude,longitude,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',method:Number(db.method||14),school:0,latitudeAdjustmentMethod:Number(db.latitudeAdjustmentMethod||1),prayerDate,fajrTime:prayerTimes.Fajr,asrTime:prayerTimes.Asr})
   }),'Сервер не ответил при регистрации устройства за 20 секунд.',20000);
@@ -7606,7 +7641,7 @@ async function disableAutomaticPush(){
   const subscription=await registration.pushManager.getSubscription();
   if(subscription)await subscription.unsubscribe();
   pushSubscriptionCache=null;
-  const response=await fetch(PUSH_PROJECT_URL+'/functions/v1/push',{
+  const response=await pushRequest('',{
    method:'POST',headers:await pushHeaders(),
    body:JSON.stringify({action:'unregister',...pushIdentity()})
   });
@@ -7652,7 +7687,7 @@ async function restoreAutomaticPushState(){
   if(db.prayerDate!==todayKey||!validPrayerTimes(prayerTimes)){status.textContent='Подписка найдена. Обновляем расписание без повторного запроса разрешения…';await loadPrayer(latitude,longitude);prayerTimes=db.prayerTimes;}
   if(!validPrayerTimes(prayerTimes)||db.prayerDate!==todayKey){status.textContent='Подписка устройства сохранена, но актуальное расписание не удалось обновить. Проверь интернет и повтори попытку.';return;}
   const prayerDate=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-  const response=await withPushTimeout(fetch(PUSH_PROJECT_URL+'/functions/v1/push',{method:'POST',headers:await pushHeaders(),body:JSON.stringify({action:'register',...pushIdentity(),subscription:subscription.toJSON(),latitude,longitude,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',method:Number(db.method||14),school:0,latitudeAdjustmentMethod:Number(db.latitudeAdjustmentMethod||1),prayerDate,fajrTime:prayerTimes.Fajr,asrTime:prayerTimes.Asr})}),'Сервер не ответил при восстановлении Push-подписки за 20 секунд.',20000);
+  const response=await withPushTimeout(pushRequest('',{method:'POST',headers:await pushHeaders(),body:JSON.stringify({action:'register',...pushIdentity(),subscription:subscription.toJSON(),latitude,longitude,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',method:Number(db.method||14),school:0,latitudeAdjustmentMethod:Number(db.latitudeAdjustmentMethod||1),prayerDate,fajrTime:prayerTimes.Fajr,asrTime:prayerTimes.Asr})}),'Сервер не ответил при восстановлении Push-подписки за 20 секунд.',20000);
   const raw=await response.text();let result={};try{result=raw?JSON.parse(raw):{}}catch(_){result={error:raw}}
   if(!response.ok)throw new Error(pushErrorText(result.error||result)||('HTTP '+response.status));
   db.pushEnabled=true;persist(false);updatePushControl();
@@ -7880,7 +7915,8 @@ function showReleaseList(entries,release){
  modal.classList.add('visible');
  modal.setAttribute('aria-hidden','false');
  list.scrollTop=0;
- list.focus({preventScroll:true});
+ list.tabIndex=list.scrollHeight>list.clientHeight?0:-1;
+ $('appUpdateTitle').focus({preventScroll:true});
 }
 
 function openAppUpdateModal(release){
@@ -7910,8 +7946,11 @@ document.addEventListener('keydown',event=>{
   $('appUpdateLater').click();
  }
  if(event.key!=='Tab')return;
- const first=$('appUpdateChanges'),last=$('appUpdateNow').offsetWidth&&!$('appUpdateNow').disabled?$('appUpdateNow'):$('appUpdateLater');
- if(!modal.contains(event.target)||(event.shiftKey?event.target===first:event.target===last)){
+ const list=$('appUpdateChanges');
+ list.tabIndex=list.scrollHeight>list.clientHeight?0:-1;
+ const first=list.tabIndex===0?list:$('appUpdateLater');
+ const last=$('appUpdateNow').offsetWidth&&!$('appUpdateNow').disabled?$('appUpdateNow'):$('appUpdateLater');
+ if(event.target===$('appUpdateTitle')||!modal.contains(event.target)||(event.shiftKey?event.target===first:event.target===last)){
   event.preventDefault();
   (event.shiftKey?last:first).focus();
  }
@@ -7926,7 +7965,7 @@ async function fetchUpdateJson(path){
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),15000);
  try{
-  const response=await fetch(path+'?check='+Date.now(),{cache:'no-store',signal:controller.signal});
+  const response=await fetch(path+'?check='+Date.now(),{cache:'no-store',redirect:'error',signal:controller.signal});
   if(!response.ok)throw Error('Не удалось проверить версию');
   return await response.json();
  }finally{clearTimeout(timeout)}
@@ -8276,7 +8315,7 @@ supportForm?.addEventListener('submit',async event=>{
    attachment={name:file.name,mimeType:file.type,base64:String(dataUrl).split(',')[1]};
   }
   const response=await fetch(PUSH_PROJECT_URL+'/functions/v1/support-submit',{
-   method:'POST',
+   method:'POST',redirect:'error',cache:'no-store',credentials:'omit',
    headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
    body:JSON.stringify({requestId:supportRequestId??=crypto.randomUUID(),category,message,contact:contact||null,appVersion:APP_VERSION,deviceInfo:{platform:navigator.platform||'',userAgent:navigator.userAgent||'',language:navigator.language||'',screen:screen?screen.width+'x'+screen.height:''},attachment})
   });
