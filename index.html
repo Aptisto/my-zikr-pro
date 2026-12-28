@@ -2,7 +2,7 @@
 <html lang="ru" data-current-page="adhkar">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; script-src-attr 'none'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'sha256-OjpTT3sOE6PU/F/rO3nuCpRWaxZ0P131CXROpKxaI9E=' 'sha256-/znGkiy1NoyE1wNxaeV1dtDTux3PSFUMohDzXs6LB40=' 'sha256-w4xJfZ+afF1+SmcxyEefdC8qbmK3r8X8NPATpirjef8=' 'sha256-uexjsN3cUyez8u2uqZBwX6CcValf5K+5uH1YTt4GLSM=' 'sha256-nrGUQv9Le8E2Jc4Hl3g3X9s164814Ob4TTj7nalFhjU=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://rsms.me; img-src 'self' data: https:; font-src 'self' data: https://rsms.me; connect-src 'self' https://npuzokbkpkabsccxazkq.supabase.co https://api.aladhan.com; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F4F1E8">
@@ -2614,7 +2614,7 @@ body.adminFullscreenOpen .bottom{display:none!important}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.132';
+const APP_VERSION='1.2.173';
 const $=id=>document.getElementById(id);
 document.querySelector('script[src]').addEventListener('load',()=>window.dispatchEvent(new Event('mzp-supabase-ready')),{once:true});
 const installBanner=document.querySelector('.azkarInstallBanner');
@@ -2821,6 +2821,29 @@ function pct(x,round,count=getRoundCount(x,round)){
 }
 const COMMUNITY_STATS_URL='https://npuzokbkpkabsccxazkq.supabase.co/rest/v1/rpc/';
 function getCommunityInstallationId(){let id=profileStore.getItem('mzp_community_installation');if(!id){id=crypto.randomUUID();profileStore.setItem('mzp_community_installation',id)}return id}
+// Device proof is profile-local, never put it into URLs or analytics.
+const COMMUNITY_PROOF_KEY='mzp_community_proof_v2';
+async function communityIdentity(){
+ const read=()=>{
+  let secret=profileStore.getItem(COMMUNITY_PROOF_KEY);
+  if(!/^[a-f0-9]{64}$/.test(secret||'')){
+   secret=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
+   profileStore.setItem(COMMUNITY_PROOF_KEY,secret);
+  }
+  return {installationId:getCommunityInstallationId(),secret};
+ };
+ return navigator.locks?.request?await navigator.locks.request('azkar-community-proof',read):read();
+}
+async function writeCommunity(kind,data){
+ const identity=await communityIdentity();
+ if(leavingAccount)throw Error('Profile changed');
+ const response=await fetch(PUSH_PROJECT_URL+'/functions/v1/community-write',{
+  method:'POST',headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
+  body:JSON.stringify({...identity,kind,data}),cache:'no-store',redirect:'error'
+ });
+ if(!response.ok)throw Error('Community write HTTP '+response.status);
+ return response.json();
+}
 function recordCommunityActivity(eventType,amount=1){
  if(!Number.isFinite(Number(amount))||Number(amount)<=0)return;
  if(eventType==='zikr_repeat'||eventType==='azkar_repeat'){
@@ -2828,13 +2851,7 @@ function recordCommunityActivity(eventType,amount=1){
   return;
  }
  if(eventType==='azkar_complete'){
-  try{
-   fetch(COMMUNITY_STATS_URL+'record_community_activity',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY,'Prefer':'return=minimal'},
-    body:JSON.stringify({p_installation_id:getCommunityInstallationId(),p_event_type:eventType,p_amount:Math.trunc(Number(amount))})
-   }).catch(error=>console.warn('Community completion event will retry on next activity:',error));
-  }catch(error){console.warn('Community completion event unavailable:',error)}
+  writeCommunity('complete',{}).catch(()=>console.warn('Community completion not recorded'));
  }
 }
 let communityStatsLoading=false;
@@ -2917,31 +2934,15 @@ function scheduleCommunitySnapshotSync(){
 async function syncCommunityPersonalHistory(){
  if(communitySnapshotSyncBusy){try{profileStore.setItem(COMMUNITY_SNAPSHOT_DIRTY_KEY,'1')}catch(_){};return null}
  communitySnapshotSyncBusy=true;
- const personal=personalAllTime(),date=communityDateKey(),installationId=getCommunityInstallationId();
+ const personal=personalAllTime(),date=communityDateKey();
  const zikrTotal=Math.max(0,Math.trunc(Number(personal.zikr)||0));
  const azkarTotal=Math.max(0,Math.trunc(Number(personal.azkar)||0));
  const zikrToday=Math.max(0,Math.trunc(Number(personal.todayZikr)||0));
  const azkarToday=Math.max(0,Math.trunc(Number(personal.todayAzkar)||0));
  try{
-  if(zikrTotal>0||azkarTotal>0){
-   const historyResponse=await fetch(COMMUNITY_STATS_URL+'sync_community_activity_history',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
-    body:JSON.stringify({p_installation_id:installationId,p_zikr_repeats:zikrTotal,p_azkar_repeats:azkarTotal}),
-    cache:'no-store'
-   });
-   if(!historyResponse.ok)throw Error('Lifetime sync HTTP '+historyResponse.status);
-  }
   let result=null;
-  if(zikrToday>0||azkarToday>0){
-   const dailyResponse=await fetch(COMMUNITY_STATS_URL+'sync_community_activity_snapshot',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','apikey':PUSH_ANON_KEY},
-    body:JSON.stringify({p_installation_id:installationId,p_activity_date:date,p_zikr_repeats:zikrToday,p_azkar_repeats:azkarToday}),
-    cache:'no-store'
-   });
-   if(!dailyResponse.ok)throw Error('Daily snapshot sync HTTP '+dailyResponse.status);
-   result=await dailyResponse.json();
+  if(zikrTotal>0||azkarTotal>0||zikrToday>0||azkarToday>0){
+   result=await writeCommunity('snapshot',{date,zikr:zikrTotal,azkar:azkarTotal,todayZikr:zikrToday,todayAzkar:azkarToday});
   }
   const latest=personalAllTime();
   if(latest.zikr===zikrTotal&&latest.azkar===azkarTotal&&latest.todayZikr===zikrToday&&latest.todayAzkar===azkarToday){
@@ -2950,6 +2951,9 @@ async function syncCommunityPersonalHistory(){
    scheduleCommunitySnapshotSync();
   }
   return result;
+ }catch(error){
+  try{profileStore.setItem(COMMUNITY_SNAPSHOT_DIRTY_KEY,'1')}catch(_){}
+  throw error;
  }finally{
   communitySnapshotSyncBusy=false;
  }
@@ -4113,26 +4117,11 @@ async function syncPersonalCloud(mode='refresh'){
 $('keepLocalSyncVersion')?.addEventListener('click',()=>resolvePersonalCloudConflict('local'));
 $('keepCloudSyncVersion')?.addEventListener('click',()=>resolvePersonalCloudConflict('cloud'));
 refreshPersonalCloudConflictControls();
-let adVisitorFallbackId='';
-function newAdVisitorId(){return window.crypto?.randomUUID?window.crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==='x'?r:(r&3|8)).toString(16)})}
-function getAdVisitorId(){
- try{
-  let id=profileStore.getItem('mzp_ad_visitor_id');
-  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id||'')){
-   id=newAdVisitorId();
-   profileStore.setItem('mzp_ad_visitor_id',id);
-  }
-  return id;
- }catch(_){
-  if(!adVisitorFallbackId)adVisitorFallbackId=newAdVisitorId();
-  return adVisitorFallbackId;
- }
-}
 function trackAdCampaignEvent(campaignId,eventType){
  if(!cloudClient||!navigator.onLine)return;
- cloudClient.rpc('log_ad_campaign_event',{p_campaign_id:campaignId,p_event_type:eventType,p_visitor_id:getAdVisitorId()})
-  .then(({error})=>{if(error)console.warn('Ad event tracking failed:',error)})
-  .catch(error=>console.warn('Ad event tracking failed:',error));
+ writeCommunity('ad',{campaign:campaignId,event:eventType})
+  .catch(()=>console.warn('Ad event tracking unavailable'));
+
 }
 function publicCampaignUrl(value){
  try{
@@ -4215,11 +4204,13 @@ async function initPersonalCloudSync(){
   cloudClient=window.supabase.createClient(PUSH_PROJECT_URL,PUSH_ANON_KEY,{
    global:{fetch:(input,options)=>{
     // The SDK resolves the current bearer asynchronously, after an RPC starts.
-    if(String(input).startsWith(PUSH_PROJECT_URL+'/rest/v1/')&&
+    const url=new URL(input instanceof Request?input.url:input,location.href);
+    if(url.origin!==new URL(PUSH_PROJECT_URL).origin)throw new Error('Неизвестный адрес сервиса');
+    if(url.pathname.startsWith('/rest/v1/')&&
        (leavingAccount||accountId(storedUser())!==activeAccount)){
      throw new Error('Сессия изменилась. Операция отменена.');
     }
-    return fetch(input,options);
+    return fetch(input,{...options,redirect:'error',cache:'no-store'});
    }},
    auth:{storage:sessionStorageAdapter,storageKey:authStorageKey,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   cloudClient.auth.onAuthStateChange((_event,session)=>{if(!profileMatches(session?.user))return;if(session?.user){cloudUser=session.user;refreshPasswordAuthPanel(session.user);setTimeout(()=>{refreshAdminPanelAccess();if($('statsExpandButton').getAttribute('aria-expanded')==='true'||$('personalCabinetSettings')?.open)loadRecoveredPersonalStats()},0)}else{cloudUser=null;recoveredPersonalRequest++;recoveredPersonalStats=null;recoveredPersonalUser=null;setTimeout(()=>{refreshAdminPanelAccess();renderAllTime()},0)}});
