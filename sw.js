@@ -1,8 +1,8 @@
 // Keep shell, worker and release metadata synchronized. A worker can activate
 // automatically when tabs close. Only a persisted user decision may switch an
 // existing installation to the new shell or retire the previous release.
-const APP_VERSION='1.2.174';
-const CACHE_NAME='moy-zikr-pro-v325';
+const APP_VERSION='1.2.175';
+const CACHE_NAME='moy-zikr-pro-v326';
 const CONSENT_DB = 'mzp-update-control';
 // Historic variants stay on their reviewed migration path.
 const canonicalMigrations=new Set();
@@ -359,7 +359,7 @@ self.addEventListener('fetch',event=>{
  // Arbitrary fetches (notably fetch('./index.html')) must never overwrite
  // approved documents, consent metadata or staged releases.
  if(request.url.includes('?')||request.headers.has('authorization')||request.headers.has('range'))return;
- const immutable=/^icons\/azkar-v1-(16|32|180|192|512|maskable)\.png$/.test(path);
+ const immutable=/^icons\/azkar-v[12]-(16|32|180|192|512|maskable)\.png$/.test(path);
  if(immutable||path==='manifest.webmanifest'||path==='icons/icon-192.png'){
   event.respondWith(staticResponse(request,immutable));
  }
