@@ -2,7 +2,7 @@
 <html lang="ru" data-current-page="dashboard">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'sha256-E462DIl95DBREGONhcqsBhNMS7/q3a+D8kmk14b2evU=' 'sha256-+afFf36SFpcrUf1RakuaCMRtdZbkRcKkDXQl4GAyogs=' 'sha256-/znGkiy1NoyE1wNxaeV1dtDTux3PSFUMohDzXs6LB40=' 'sha256-vWhLUoPKDGsjxvxye8UC7dZWdRcKNzQReUCIFiZnqKs=' 'sha256-8bjzRd163Eccru5glj8Y8mn7bnDK/BOceck1xkRPJ5s=' 'sha256-XBZHHJ97xG+chjY0AFtnLQwOf+AVeQluukNU9DNc5iQ=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://npuzokbkpkabsccxazkq.supabase.co https://api.aladhan.com; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'sha256-E462DIl95DBREGONhcqsBhNMS7/q3a+D8kmk14b2evU=' 'sha256-+afFf36SFpcrUf1RakuaCMRtdZbkRcKkDXQl4GAyogs=' 'sha256-/znGkiy1NoyE1wNxaeV1dtDTux3PSFUMohDzXs6LB40=' 'sha256-Px4vJkolsjgKVQ0pIY53fowtipnrU0aEhtZ19N3n244=' 'sha256-8bjzRd163Eccru5glj8Y8mn7bnDK/BOceck1xkRPJ5s=' 'sha256-XBZHHJ97xG+chjY0AFtnLQwOf+AVeQluukNU9DNc5iQ=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://npuzokbkpkabsccxazkq.supabase.co https://api.aladhan.com; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -4603,7 +4603,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.182';
+const APP_VERSION='1.2.183';
 const $=id=>document.getElementById(id);
 document.querySelector('script[src]')?.addEventListener('load',()=>window.dispatchEvent(new Event('mzp-supabase-ready')),{once:true});
 $('morningTab').addEventListener('click',()=>setAdhkarTab('morning'));
@@ -5902,16 +5902,25 @@ const personalUsage=(()=>{
  const communityKey='mzp_community_duration_v1';
  let communitySeconds=Number(profileStore.getItem(communityKey))||0;
  let reporting=false,lastReport=-Infinity;
- function duration(seconds,approximate=false){
-  const h=Math.floor(seconds/3600),m=Math.floor(seconds/60)%60;
+ const dayForms={one:'день',few:'дня',many:'дней'};
+ const plural=new Intl.PluralRules('ru');
+ function duration(seconds,approximate=false,showDays=false){
+  const days=showDays?Math.floor(seconds/86400):0;
+  const h=Math.floor(seconds/3600)-days*24,m=Math.floor(seconds/60)%60;
   const en=document.documentElement.lang==='en';
+  if(days){
+   const parts=[days,en?(days===1?'day':'days'):dayForms[plural.select(days)]];
+   if(h)parts.push(h,en?'h':'ч');
+   if(m)parts.push(m,en?'min':'мин');
+   return parts.join(' ');
+  }
   const label=h?[h,en?'h':'ч',m,en?'min':'мин']:[m,en?'min':'мин'];
   return seconds<60?(en?'< 1 min':'< 1 мин'):(approximate?'≈ ':'')+label.join(' ');
  }
  function render(){
   const text=duration(Math.floor(state.ms/1000)+state.other+estimate,estimate);
   const community=$('communityDuration');
-  const label=communitySeconds?duration(communitySeconds):'—';
+  const label=communitySeconds?duration(communitySeconds,false,true):'—';
   if(community.textContent!==label)community.textContent=label;
   for(const node of document.querySelectorAll('[data-usage-time]'))if(node.textContent!==text)node.textContent=text;
  }
