@@ -2,7 +2,7 @@
 <html lang="ru" data-current-page="dashboard">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'sha256-E462DIl95DBREGONhcqsBhNMS7/q3a+D8kmk14b2evU=' 'sha256-+afFf36SFpcrUf1RakuaCMRtdZbkRcKkDXQl4GAyogs=' 'sha256-/znGkiy1NoyE1wNxaeV1dtDTux3PSFUMohDzXs6LB40=' 'sha256-Px4vJkolsjgKVQ0pIY53fowtipnrU0aEhtZ19N3n244=' 'sha256-8bjzRd163Eccru5glj8Y8mn7bnDK/BOceck1xkRPJ5s=' 'sha256-XBZHHJ97xG+chjY0AFtnLQwOf+AVeQluukNU9DNc5iQ=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://npuzokbkpkabsccxazkq.supabase.co https://api.aladhan.com; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'sha256-E462DIl95DBREGONhcqsBhNMS7/q3a+D8kmk14b2evU=' 'sha256-+afFf36SFpcrUf1RakuaCMRtdZbkRcKkDXQl4GAyogs=' 'sha256-/znGkiy1NoyE1wNxaeV1dtDTux3PSFUMohDzXs6LB40=' 'sha256-SXwY0PoeasfweBFjz7Af9JZPzIzZDhRFNkynxPEaTjs=' 'sha256-1zEbQmqMLvb5Qz5W96tW5ZI9V1dlBZZfRtCz5nc78SU=' 'sha256-XBZHHJ97xG+chjY0AFtnLQwOf+AVeQluukNU9DNc5iQ=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://npuzokbkpkabsccxazkq.supabase.co https://api.aladhan.com; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -4603,7 +4603,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.183';
+const APP_VERSION='1.2.184';
 const $=id=>document.getElementById(id);
 document.querySelector('script[src]')?.addEventListener('load',()=>window.dispatchEvent(new Event('mzp-supabase-ready')),{once:true});
 $('morningTab').addEventListener('click',()=>setAdhkarTab('morning'));
@@ -5328,7 +5328,6 @@ function applyPersonalCloudSnapshot(payload,preserveLocalCounts=true,mergeGuest=
  $('latitudeAdjustment').value=String(db.latitudeAdjustmentMethod||1);
  syncPrayerChoiceCards();
  applyTheme();render();renderPrayer();
- restoreReadingEstimate();
 }
 
 // Персональные пригласительные ссылки. Код из URL сохраняется до создания новой анонимной учётной записи.
@@ -5876,25 +5875,20 @@ $('adminAddMemberButton')?.addEventListener('click',async()=>{
 // The profile prefix stays fixed for the lifetime of this document. Keep usage
 // separate from progress snapshots so a running clock never creates a conflict.
 const personalUsage=(()=>{
- const key='mzp_usage_v1';
+ const key='mzp_usage_v2';
  let state,started=null,busy=false,lastAttempt=-Infinity,owner=null;
- const historyKey='mzp_reading_estimate_v1';
- let estimate=Number(profileStore.getItem(historyKey));
- if(!Number.isSafeInteger(estimate)||estimate<0)estimate=0;
- // Never upload an estimate as metered seconds from each installation.
- function includeHistory(seconds){
-  if(!Number.isSafeInteger(seconds)||seconds<=estimate)return;
-  estimate=seconds;
-  try{profileStore.setItem(historyKey,String(seconds))}catch{}
-  render();
- }
  function read(){
   try{
    const value=JSON.parse(profileStore.getItem(key));
    if(value&&typeof value.source==='string'&&Number.isSafeInteger(value.ms)&&value.ms>=0&&
       Number.isSafeInteger(value.other)&&value.other>=0&&Number.isFinite(value.end))return value;
   }catch{}
-  return state||{source:crypto.randomUUID(),ms:0,other:0,end:0};
+  if(state)return state;
+  // Retain the community watermark, never the old personal time or estimate.
+  let previous;
+  try{previous=JSON.parse(profileStore.getItem('mzp_usage_v1'))}catch{}
+  return {source:previous?.source||crypto.randomUUID(),ms:0,other:0,end:0,
+   communityMs:previous?.communityMs||0,communityOwner:previous?.communityOwner};
  }
  function save(){
   try{profileStore.setItem(key,JSON.stringify(state))}catch{}
@@ -5918,7 +5912,9 @@ const personalUsage=(()=>{
   return seconds<60?(en?'< 1 min':'< 1 мин'):(approximate?'≈ ':'')+label.join(' ');
  }
  function render(){
-  const text=duration(Math.floor(state.ms/1000)+state.other+estimate,estimate);
+  const estimate=activeAccount&&state.estimateOwner===activeAccount?state.estimate:0;
+  const seconds=Math.floor(state.ms/1000)+state.other+estimate;
+  const text=seconds<60?(document.documentElement.lang==='en'?'0 min':'0 мин'):duration(seconds,estimate);
   const community=$('communityDuration');
   const label=communitySeconds?duration(communitySeconds,false,true):'—';
   if(community.textContent!==label)community.textContent=label;
@@ -5973,7 +5969,7 @@ const personalUsage=(()=>{
   busy=true;owner=uid;lastAttempt=performance.now();
   const source=state.source;
   try{
-   const {data,error}=await cloudClient.rpc('sync_my_usage',{p_owner:uid,p_source:source,p_seconds:Math.floor(state.ms/1000)});
+   const {data,error}=await cloudClient.rpc('sync_my_usage_v2',{p_owner:uid,p_source:source,p_seconds:Math.floor(state.ms/1000)});
    if(error||!data||leavingAccount||activeAccount!==uid||accountId(storedUser())!==uid)return;
    if(!Number.isSafeInteger(data.seconds)||!Number.isSafeInteger(data.source_seconds)||
       data.seconds<data.source_seconds||data.source_seconds<0)return;
@@ -5981,6 +5977,8 @@ const personalUsage=(()=>{
    if(state.source!==source)return;
    state.ms=Math.max(state.ms,data.source_seconds*1000);
    state.other=Math.max(state.other,data.seconds-data.source_seconds);
+   state.estimateOwner=uid;
+   state.estimate=Number.isSafeInteger(data.estimate_seconds)&&data.estimate_seconds>0?data.estimate_seconds:0;
    save();render();
    if(typeof data.has_password==='boolean')setPasswordMode(data.has_password);
   }catch{ /* The local counter is retried on the next foreground sync. */ }
@@ -5999,7 +5997,7 @@ const personalUsage=(()=>{
  $('personalCabinetSettings').addEventListener('toggle',event=>{if(event.target.open)show()});
  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  tick();
- return {tick,sync,show,includeHistory};
+ return {tick,sync,show};
 })();
 let registering=false,savingPassword=false;
 const accountRedirect=location.origin+location.pathname;
@@ -7634,62 +7632,6 @@ async function loadPublishedAdhkar(){
 }
 // Restore on every local launch, even when the SDK never loads.
 restoreCachedAdhkar();
-// The first timer shipped during 29 December. Daily counters cannot split that day.
-// At 90 words/min the original catalogue averages 3 and 2200/270 words per repeat.
-function estimateReadingSeconds(data,catalog,recovered){
- const count=n=>Number.isSafeInteger(Number(n))&&n>0?Number(n):0;
- const words=text=>String(text||'').split(/\s+/).filter(w=>/\p{L}/u.test(w)).length;
- const average=2200/270;
- const lengths=new Map(catalog.map(x=>[x.id,words(azkarThreeSuraText(x)||x.arabic)]));
- const days=new Map();
- function day(date){
-  if(!days.has(date))days.set(date,{z:0,a:0,words:0});
-  return days.get(date);
- }
- for(const item of data.items||[]){
-  const length=words(item.arabic)||3;
-  for(const [date,value] of Object.entries(item.counts||{})){
-   const n=count(value),row=day(date);
-   row.z+=n;
-   // Custom morning/evening items occur in both counters but are read once.
-   if(item.group==='morning'||item.group==='evening')row.a+=n;
-   row.words+=n*length;
-  }
- }
- for(const [date,values] of Object.entries(data.adhkarCounts||{})){
-  const row=day(date);
-  for(const [id,value] of Object.entries(values||{})){
-   const n=count(value);
-   row.a+=n;
-   row.words+=n*(lengths.get(id)||average);
-  }
- }
- let total=0,datedZ=0,datedA=0;
- for(const date of new Set([...days.keys(),...Object.keys(data.history||{}),...Object.keys(recovered?.daily||{})])){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))continue;
-  const row=day(date),remote=recovered?.daily?.[date];
-  const z=Math.max(row.z,count(data.history?.[date]),count(remote?.zikr));
-  const a=Math.max(row.a,count(remote?.azkar));
-  datedZ+=z;datedA+=a;
-  if(date<'2026-12-29')total+=row.words+(z-row.z)*3+(a-row.a)*average;
- }
- // Only the remainder of legacy lifetime totals lacks daily detail.
- total+=Math.max(0,count(recovered?.zikr)-datedZ)*3+Math.max(0,count(recovered?.azkar)-datedA)*average;
- return Math.round(total*60/90);
-}
-function restoreReadingEstimate(){
- if(leavingAccount)return;
- const recovered=recoveredPersonalUser&&recoveredPersonalUser===cloudUser?.id&&accountId(cloudUser)===activeAccount?recoveredPersonalStats:null;
- // Lifetime counters can keep growing without a daily breakdown. Use that
- // undated remainder only on the first successful recovery for this profile.
- const key='mzp_reading_recovered_v1';
- const first=recovered&&profileStore.getItem(key)!==recoveredPersonalUser;
- const history=first?recovered:{daily:recovered?.daily};
- personalUsage.includeHistory(estimateReadingSeconds(db,[...BUILTIN_ADHKAR.morning,...BUILTIN_ADHKAR.evening],history));
- if(first)try{profileStore.setItem(key,recoveredPersonalUser)}catch{}
-}
-window.addEventListener('mzp-personal-stats-ready',restoreReadingEstimate);
-restoreReadingEstimate();
 let adminContentRows=[];
 let activeAdminContentType='adhkar';
 function setAdminContentType(type){
@@ -8676,7 +8618,7 @@ supportForm?.addEventListener('submit',async event=>{
   byId('mzpCabinetTodayZikr').textContent=statsFmt(activity.zikr[today]||0);
   byId('mzpCabinetTodayAzkar').textContent=statsFmt(activity.azkar[today]||0);
   const groups=[['Зикры',[['1 зикр',p.zikr>=1],['100 зикров',p.zikr>=100],['500 зикров',p.zikr>=500],['1 000 зикров',p.zikr>=1000],['5 000 зикров',p.zikr>=5000],['10 000 зикров',p.zikr>=10000],['50 000 зикров',p.zikr>=50000],['100 000 зикров',p.zikr>=100000]]],
-   ['Азкары',[['1 азкар',p.azkar>=1],['10 азкаров',p.azkar>=10],['50 азкаров',p.azkar>=50],['100 азкаров',p.azkar>=100],['500 азкаров',p.azkar>=500],['1 000 азкаров',p.azkar>=1000]]],
+   ['Азкары',[1,100,1000,5000,10000,20000].map(n=>[n===1?'1 азкар':statsFmt(n)+' азкаров',p.azkar>=n])],
    ['Активные дни',[['1 активный день',p.days>=1],['7 активных дней',p.days>=7],['30 активных дней',p.days>=30],['100 активных дней',p.days>=100],['365 активных дней',p.days>=365]]],
    ['Друзья',[['1 приглашённый друг',cabinetReferralCount>=1],['10 приглашённых друзей',cabinetReferralCount>=10],['50 приглашённых друзей',cabinetReferralCount>=50],['100 приглашённых друзей',cabinetReferralCount>=100]]]];
   const milestones=groups.flatMap(([,items])=>items);
