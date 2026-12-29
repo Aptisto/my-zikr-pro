@@ -2,7 +2,7 @@
 <html lang="ru" data-current-page="dashboard">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'sha256-E462DIl95DBREGONhcqsBhNMS7/q3a+D8kmk14b2evU=' 'sha256-+afFf36SFpcrUf1RakuaCMRtdZbkRcKkDXQl4GAyogs=' 'sha256-/znGkiy1NoyE1wNxaeV1dtDTux3PSFUMohDzXs6LB40=' 'sha256-kvgQNbr2uVgxrXw/GTOuKPIVFJk9IzTL+ND0c1EcPNU=' 'sha256-TNt2Xjs+jEXbcZWYL7EKFrn2aGVs4yQhDr0Bdbvlg5U=' 'sha256-lDREFi1WBl1/R9QXphd4yI4DcMVrHZ5h5A8aNy5551Q=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://npuzokbkpkabsccxazkq.supabase.co https://api.aladhan.com; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; script-src 'sha256-E462DIl95DBREGONhcqsBhNMS7/q3a+D8kmk14b2evU=' 'sha256-+afFf36SFpcrUf1RakuaCMRtdZbkRcKkDXQl4GAyogs=' 'sha256-/znGkiy1NoyE1wNxaeV1dtDTux3PSFUMohDzXs6LB40=' 'sha256-Ei4V+3Zk9u5CtcvQUH21XwOyNqSc9C2IS0SONqOh+1M=' 'sha256-TNt2Xjs+jEXbcZWYL7EKFrn2aGVs4yQhDr0Bdbvlg5U=' 'sha256-lDREFi1WBl1/R9QXphd4yI4DcMVrHZ5h5A8aNy5551Q=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://npuzokbkpkabsccxazkq.supabase.co https://api.aladhan.com; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
@@ -4550,7 +4550,7 @@ html[data-density="2"]{--inset:12px;--space:8px;--row:44px}
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 'use strict';
-const APP_VERSION='1.2.177';
+const APP_VERSION='1.2.178';
 const $=id=>document.getElementById(id);
 document.querySelector('script[src]')?.addEventListener('load',()=>window.dispatchEvent(new Event('mzp-supabase-ready')),{once:true});
 $('morningTab').addEventListener('click',()=>setAdhkarTab('morning'));
@@ -5462,7 +5462,7 @@ async function saveAdminRuntimeSettings(){
   adminRuntimeSettingsCache=data;status.textContent='Настройки сохранены';
   $('adminRuntimeUpdatedAt').textContent='Последнее изменение: '+new Date(data.updated_at).toLocaleString('ru-RU');
   await applyRuntimeAppSettings();
-   await loadPublicAdCampaigns();
+   await loadPublicAdCampaigns(true);
  }catch(error){status.textContent=error?.message||'Не удалось сохранить настройки'}
 }
 $('adminRuntimeSave')?.addEventListener('click',saveAdminRuntimeSettings);
@@ -6204,10 +6204,12 @@ function publicCampaignUrl(value){
   return url.protocol==='https:'&&!url.username&&!url.password?url.href:'';
  }catch(_){return ''}
 }
-let campaignRequest=null;
+let campaignRequest=null,campaignFreshUntil=0;
 const campaignObservers=new Set();
-async function loadPublicAdCampaigns(){
+async function loadPublicAdCampaigns(force=false){
  if(!cloudClient||!navigator.onLine||leavingAccount)return;
+ if(force&&campaignRequest)await campaignRequest;
+ if(!force&&performance.now()<campaignFreshUntil)return;
  if(!campaignRequest)campaignRequest=refreshCampaigns().finally(()=>{campaignRequest=null});
  return campaignRequest;
 }
@@ -6252,7 +6254,8 @@ async function refreshCampaigns(){
     trackAdCampaignEvent(c.id,'impression');
    }
   });
- }catch(error){console.warn('Public ad feed unavailable:',error)}
+  campaignFreshUntil=performance.now()+15000;
+ }catch(error){campaignFreshUntil=0;console.warn('Public ad feed unavailable:',error)}
 }
 
 async function initPersonalCloudSync(){
