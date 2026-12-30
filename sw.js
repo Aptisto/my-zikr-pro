@@ -1,7 +1,7 @@
 // Final worker for the old Pages scope only. Never migrate, clear or replay data.
 const scope=self.registration.scope;
 const page=new URL('index.html',scope).href;
-const integrity='sha256-EbIudk3qItdnKO8GFGT4tOmFk1mAYBo0XB3Ci5N/Rm4=';
+const integrity='sha256-kHfK+rsuwKePoNHeO3L86nZ2y5ch/LL1krHxpBOyDfE=';
 const cacheName='azkar-notice-'+integrity;
 const navigating=new Set();
 function showNotice(tab){
